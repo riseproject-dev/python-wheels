@@ -1,2 +1,51 @@
-status: queued
-worker: 53132995513
+status: triaged
+version: 0.62.0
+notes: |
+  Genuine riscv64 gap. dcmnorm 0.62.0 (PyPI latest, no sdist) ships per platform two
+  wheels: cp39-abi3-manylinux_2_28_{x86_64,aarch64} (pyo3 extension dcmnorm/dcmnorm.abi3.so
+  plus the dcmnorm and dcmtalk CLIs in .data/scripts) and py3-none-manylinux_2_28_* (CLIs
+  only). Both are built from Rust source, no riscv64 wheel, nothing on pypi.riseproject.dev,
+  no package/dcmnorm branch. check_versions.py --python-targets derived one target,
+  3.11-abi3:manylinux (the py3-none CLI-only wheel is not a declared target).
+
+  Source: https://github.com/pohcee/dcmnorm, tag v0.62.0 (commit 7320eec5). License
+  Apache-2.0 (LICENSE at the root, with NOTICE; pyproject license = "Apache-2.0").
+
+  Build system: maturin (>=1.8,<2.0, upstream uses 1.17.3) on bindings/python/Cargo.toml,
+  pyproject in bindings/python/. Upstream recipe in .github/workflows/release.yml:
+  1. packaging/build-linux.sh runs in quay.io/pypa/manylinux_2_28_<arch>, installs rustup,
+     `cargo build --release --locked -p dcmnorm-cli -p dcmtalk` with
+     CARGO_PROFILE_RELEASE_STRIP=symbols, checks glibc <= 2.28 and DT_NEEDED policy;
+  2. packaging/package.py --platform linux-<arch> --bin-dir <dir> --out-dir dist makes the
+     py3-none CLI wheel;
+  3. packaging/stage_cli.py dist/*.whl copies the CLIs into bindings/python/data/scripts/;
+  4. packaging/build-binding-linux.sh python <arch>: `maturin build --release --locked
+     --manifest-path bindings/python/Cargo.toml --compatibility manylinux_2_28`.
+  The scripts whitelist x86_64|aarch64 in a `case` and hard-code the image name, so the
+  port either patches that case or runs the same commands in the workflow.
+  quay.io/pypa/manylinux_2_28_riscv64 exists; rustup has a riscv64gc-unknown-linux-gnu host.
+
+  CPython floor: bindings/python/Cargo.toml has pyo3 0.23 features = ["abi3-py39"]. pyo3's
+  lower abi3 features imply the higher ones, so the build must be patched to "abi3-py311"
+  (passing an extra feature would not raise the floor). Assert the wheel tag is
+  cp311-abi3-manylinux_2_28_riscv64.
+
+  Dependency audit: no Python runtime dependencies (requires_dist empty). Cargo.lock has
+  209 crates and no C -sys crates except platform ones (windows-sys, core-foundation-sys,
+  jni-sys, napi-sys, js-sys, none built for the Python binding on Linux). All codecs are pure
+  Rust (JPEG, JPEG-LS, JPEG 2000 via j2k, JPEG XL via jxl-oxide/zune-jpegxl, own
+  MPEG-2/H.264/HEVC in crates/dcmnorm-video; FFmpeg was dropped). The only `cc` user is the
+  root build.rs, for the optional proprietary Kakadu bridge behind feature kakadu-ffi,
+  which is off by default: leave it off. SIMD code is under cfg(target_arch = x86/x86_64)
+  and a nightly-only aarch64 NEON feature, so upstream's aarch64 wheel already uses the
+  scalar paths riscv64 will take. Build deps: maturin and a stable Rust toolchain.
+
+  Tests upstream runs on the wheel: `python packaging/smoke_test.py
+  bindings/python/dist/*.whl --same-cli-as dist/*.whl` (fresh venv, both CLIs on PATH and
+  reporting the version, ct.dcm to JSON and PNG, `import dcmnorm`, MPEG-2 round trip,
+  H.264 and HEVC decode; uses test/files/ from the repository checkout).
+
+  Risks: large Rust build (the two CLIs plus the extension are each ~25 MB stripped, and
+  the workspace is compiled twice, once for the CLIs and once for the binding in a separate
+  target dir) so expect a long riscv64 job; release profile settings in Cargo.toml (LTO,
+  codegen-units) drive the time. No sdist, so build from the git tag v<version>.
