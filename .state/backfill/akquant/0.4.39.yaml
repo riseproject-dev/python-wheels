@@ -1,23 +1,23 @@
 status: backfilling
-run: 53093306864
-worker: 53114346720
+run: null
 notes: |
-  Run 53059556673 (attempt 1), job 164301012854 "Build akquant 0.4.39
-  cp311-abi3-manylinux_riscv64", failed after 34 s in "Apply patches":
-  "patch failed: Cargo.toml:13". v0.4.39 bumps pyo3 0.29.2 -> 0.30.1 and
-  numpy 0.29 -> 0.30, so the abi3-py311 patch copied from 0.4.38 no longer
-  matched its context. This is the first fix for this problem (no earlier
-  "akquant: fix build" commit).
-  Fix: the local commit "akquant: fix build" refreshes
-  patches/akquant/0.4.39/0001-*.patch to the new context. The change is
-  still abi3-py310 -> abi3-py311.
+  Run 53093306864 (attempt 1), job 164409675890 "Build akquant 0.4.39
+  cp311-abi3-manylinux_riscv64": the maturin build (the first fix, the
+  pyo3 0.30.1 abi3-py311 patch refresh of commit 0b4767aa4, worked) and
+  the wheel tag check passed; "Test wheel" failed at pytest collection
+  after 1 h 45 min of job time: tests/test_factor_{engine,logic_ops,ops}.py
+  import akquant.factor, which needs polars. Upstream lists polars only in
+  its "factor" and "dev" extras, and its test job installs "dev".
+  Fix: the local commit "akquant: fix build" adds polars to the install
+  line of the test step. This is a new problem, the first fix for it.
   Checked in porting-agent ubuntu-24.04-riscv (linux/riscv64
   sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571)
-  under QEMU, on tag v0.4.39: the old patch fails as in CI, the refreshed
-  patch applies cleanly, and cargo metadata --locked resolves. The maturin
-  build (about 2 h on the riscv64 runners for 0.3.65) was not run locally:
-  the new run on main is its first test.
+  under QEMU, with the patched v0.4.39 wheel cross-built on x86 by maturin
+  --zig (3 min 47 s): the old install line reproduces the 3 collection
+  errors; the new one resolves polars 2.1.0 + polars-runtime-32 2.1.0
+  (RISE riscv64 wheel, no source build), and the workflow's pytest
+  command gives 5698 passed, 6 skipped in 23 min 43 s.
   Next: build 0.4.39 on main. If it fails in a later step, repair that step.
-  Heads-up for 0.4.40 to 0.4.42: upstream has pyo3 0.30.1 with the extra
-  feature "multiple-pymethods" on that line, so their copied patches
-  (0.29.2 context) will fail the same way and need the same refresh.
+  Heads-up for 0.4.40 to 0.4.42: their copied patches (0.29.2 context)
+  need the same pyo3 0.30.1 refresh as 0.4.39 (upstream also adds the
+  "multiple-pymethods" feature there).
