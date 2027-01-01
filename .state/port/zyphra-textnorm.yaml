@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.4.3
 notes: |
   Gap: zyphra-textnorm 0.4.3 (latest on PyPI) ships cp39-abi3 wheels for
