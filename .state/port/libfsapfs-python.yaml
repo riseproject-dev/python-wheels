@@ -1,2 +1,38 @@
-status: queued
-worker: 53138313724
+status: triaged
+version: '20261030'
+notes: |
+  Gap: PyPI 20261030 (latest, requires-python >=3.10) ships cp310-cp315 and
+  cp314t/cp315t wheels for manylinux and musllinux x86_64/aarch64, macOS and
+  Windows, plus an sdist. No riscv64 wheel on PyPI, nothing on
+  pypi.riseproject.dev, no build workflow on main and no package/libfsapfs-python
+  pull request.
+
+  Source and license: https://github.com/libyal/libfsapfs, tag 20261030 (the tag
+  is the version). pyproject.toml.in sets license = "LGPL-3.0-or-later" with
+  COPYING (GPL-3.0) and COPYING.LESSER as license files.
+
+  Build: autotools + setuptools. _build.py (custom build_ext) runs
+  "configure --disable-nls --disable-shared-libs" and compiles the pyfsapfs C
+  extension. Upstream recipe in .github/workflows/build_wheel.yml at the tag:
+  apt install autoconf automake autopoint build-essential git libtool
+  pkg-config; ./synclibs.sh; ./autogen.sh; ./configure; make sources; then
+  cibuildwheel v4 with CIBW_TEST_COMMAND="python tests/runtests.py" and
+  CIBW_TEST_SOURCES=tests. This is the same shape as the libyal siblings that
+  main already builds: copy .github/workflows/build-libfwsi-python.yml (also
+  build-libpff-python.yml, build-libscca-python.yml) and change the names and
+  the repository to libyal/libfsapfs.
+
+  Dependencies: none at runtime or build time beyond setuptools>=74.1.0 and
+  wheel (pure Python). synclibs.sh git-clones the latest tag of the libyal
+  helper libraries (libbfio libcaes libcdata libcerror libcfile libclocale
+  libcnotify libcpath libcsplit libcthreads libfcache libfdata libfdatetime
+  libfguid libfmos libhmac libuna) and links them statically. zlib and
+  libcrypto are optional: the upstream x86_64 manylinux cp312 wheel NEEDs only
+  libc and libpthread, so the local fallbacks are used.
+
+  Risks: synclibs.sh takes the latest tag of each helper library at build time,
+  not a pinned one, so a rebuild may pick newer helpers (same as the siblings).
+  14 matrix rows, including musllinux and free-threaded 3.14t/3.15t, which
+  upstream ships for the other architectures. The libfwsi-python sibling has
+  published only its manylinux slots so far; check how its musllinux rows fared
+  if musllinux fails here.
