@@ -1,0 +1,49 @@
+From 6bb60bbf2da8b08f2398189fb40ec65ca43850d5 Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 14:22:27 +0000
+Subject: [PATCH] libev: mark a loop destroyed before ev_loop_destroy() frees
+ it
+
+Upstream-Status: To upstream [not yet submitted; the bug is not specific to riscv64 and needs an upstream issue or PR]
+
+loop.__dealloc__ in corecext.pyx called ev_set_userdata(ptr, NULL)
+after ev_loop_destroy(ptr). For a loop that is not the default one,
+ev_loop_destroy() ends with ev_free(loop), so the write lands in freed
+memory. loop.destroy() and the cffi backend (corecffi.py
+_destroy_loop) already clear the userdata first.
+
+glibc's allocator keeps the freed chunk mapped and the write goes
+unnoticed. musl's mallocng can hand a freed group back to the system
+at once, and the write then faults: with the released 26.9.0
+musllinux riscv64 wheel, creating 50 loops with default=False and
+dropping them segfaults every time, and gevent's own test suite
+crashes in test__core.test_flags_conversion and in
+test__subprocess.test_subprocess_in_native_thread, which both drop a
+non-default loop.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ src/gevent/libev/corecext.pyx | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/gevent/libev/corecext.pyx b/src/gevent/libev/corecext.pyx
+index 7c9c432..5ed0d78 100644
+--- a/src/gevent/libev/corecext.pyx
++++ b/src/gevent/libev/corecext.pyx
+@@ -569,9 +569,10 @@ cdef public class loop [object PyGeventLoopObject, type PyGeventLoop_Type]:
+                 return
+             self._stop_watchers(ptr)
+             if not self._default:
+-                libev.ev_loop_destroy(ptr)
+-                # Mark as destroyed
++                # Mark as destroyed. This must come first: for a loop that
++                # is not the default, ev_loop_destroy() frees the loop.
+                 libev.ev_set_userdata(ptr, NULL)
++                libev.ev_loop_destroy(ptr)
+ 
+     @property
+     def ptr(self):
+-- 
+2.56.1
+
