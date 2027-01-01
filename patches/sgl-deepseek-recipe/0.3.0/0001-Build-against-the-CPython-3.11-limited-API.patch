@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 00:00:00 +0000
+Subject: [PATCH] Build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py310 feature, so maturin emits a
+cp310-abi3 wheel. RISE supports CPython 3.11 and newer, so its abi3
+wheel must not promise installation on older CPython.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise older CPython compatibility]
+---
+diff --git a/deepseek-recipe-python/Cargo.toml b/deepseek-recipe-python/Cargo.toml
+index d4aa7f9..d115cd5 100644
+--- a/deepseek-recipe-python/Cargo.toml
++++ b/deepseek-recipe-python/Cargo.toml
+@@ -21,7 +21,7 @@ deepseek-recipe-image = { workspace = true, features = [
+     "reqwest-fetch",
+ ] }
+ futures = { workspace = true }
+-pyo3 = { version = "0.27", features = ["abi3-py310"] }
++pyo3 = { version = "0.27", features = ["abi3-py311"] }
+ serde = { workspace = true }
+ serde_json = { workspace = true }
+ tokenizers = { workspace = true, features = ["http"] }
+diff --git a/deepseek-recipe-python/pyproject.toml b/deepseek-recipe-python/pyproject.toml
+index fa957a5..76c0af1 100644
+--- a/deepseek-recipe-python/pyproject.toml
++++ b/deepseek-recipe-python/pyproject.toml
+@@ -11,7 +11,7 @@ name = "sgl-deepseek-recipe"
+ dynamic = ["version"]
+ description = "SGLang's build of the deepseek-recipe Python bindings"
+ readme = "README.md"
+-requires-python = ">=3.10"
++requires-python = ">=3.11"
+ license = "MIT"
+ license-files = ["LICENSE", "THIRD_PARTY_LICENSES"]
+ 
