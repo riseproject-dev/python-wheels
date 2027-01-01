@@ -12,5 +12,9 @@ versions:
   files:
   - python: 3.12-abi3:manylinux
 - version: 0.6.0
+  tag: cosmos-xenna-v0.6.0-20270101173856
   files:
   - python: 3.12-abi3:manylinux
+    filename: cosmos_xenna-0.6.0-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: 2e9f3f6c3eeabef15a27b1dff0d4c8d43a59c96660f73e17bb061733ab3c6673
+    requires-python: '>=3.12'
