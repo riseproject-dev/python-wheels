@@ -4,15 +4,21 @@ license: The Unlicense (Unlicense)
 versions:
 - version: 1.0.2
   patched: true
-  tag: ncompress-v1.0.2-20260908091116
+  tag: ncompress-v1.0.2-20270101142327
   files:
   - python: 3.11:manylinux
+    filename: ncompress-1.0.2-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: cf60c3fbf17bbbae41ab6d4a2d50f268a69b7ddd91e6d5b90834c425f3e8767b
+    requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: ncompress-1.0.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 63ca0cca1d6ae8eca3ee406a436f6d8b266567a2b31027c10f715ea7b97eff49
+    requires-python: '>=3.8'
   - python: 3.12-abi3:manylinux
     filename: ncompress-1.0.2-cp312-abi3-manylinux_2_39_riscv64.whl
-    sha256: ec1ff829839095c193b837a227749ba1e732749a7cb640df1bae6d0ec89e9203
+    sha256: c7cee6b01bfe2bb5731873884f09ee313ad7a8a17fbcd90b2b3e184018d260e0
     requires-python: '>=3.8'
   - python: 3.12-abi3:musllinux
     filename: ncompress-1.0.2-cp312-abi3-musllinux_1_2_riscv64.whl
-    sha256: 2b23352175a11d391277dd7ed0dca44a3fa22e9d53fb7c2a3f0c1885462da23d
+    sha256: 833150b1ab3b6e07b4856250bf2c693bba329cf4dd0dbb0418fcdb01a79640aa
     requires-python: '>=3.8'
