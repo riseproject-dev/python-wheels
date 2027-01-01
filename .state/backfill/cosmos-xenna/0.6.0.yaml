@@ -1,3 +1,22 @@
 status: backfilling
-run: 53115956615
-worker: 53121496735
+run: null
+notes: |
+  Run 53115956615 (job 164480235844, attempt 1) failed after about 31 minutes
+  at cibuildwheel's test install: "No matching distribution found for
+  ray>=2.56.0". Run 51681718400 failed the same way for 0.5.11.
+  Cause: the migration to _build-cibuildwheel.yml (de25a9907) dropped
+  PIP_EXTRA_INDEX_URL from cibw-environment-linux. CIBW_ENVIRONMENT_LINUX
+  replaces the generic CIBW_ENVIRONMENT that carries the registry index, so
+  pip only saw PyPI, which has no riscv64 ray. The green run 43940211565
+  (0.5.11, about 4 hours) had the index there and took ray 2.59.0 from RISE.
+  Fix: the local "cosmos-xenna: fix build" commit restates the index in
+  cibw-environment-linux. It is the first fix for this problem.
+  Check: cibuildwheel 4.2.0 options show the index missing before the fix
+  and present in the build and test environments after it. Under QEMU, in
+  ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  with a python3.12 venv, a pip --dry-run of the v0.6.0 dependencies
+  reproduced the ray error without the index and resolved with it
+  (ray 2.59.0 from RISE; grpcio builds from sdist, as in the green run).
+  The wheel itself was not rebuilt locally.
+  Next: the orchestrator dispatches 0.6.0. If the run fails again, read its
+  test phase. The pytest suite last passed on 0.5.11 in run 43940211565.
