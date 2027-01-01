@@ -3,6 +3,7 @@ source-code: https://github.com/iwsfutcmd/unicodedataplus
 license: Apache-2.0
 versions:
 - version: 16.0.0.post1
+  patched: true
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
