@@ -65,8 +65,9 @@ jobs:
       # Upstream's before-all is "yum install -y git || apt-get update &&
       # apt-get install -y git", which sh reads as (yum || apt-get update) &&
       # apt-get install: after yum succeeds it still runs apt-get, which the
-      # manylinux image lacks (exit 127). Only its yum branch applies here.
-      cibw-before-all-linux: yum install -y git
+      # manylinux image lacks (exit 127). The image already ships git, so yum
+      # runs only when it is missing.
+      cibw-before-all-linux: command -v git >/dev/null || yum install -y git
       cibw-environment-linux: LIBPG_QUERY_TAG=16-5.2.0 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
       cibw-test-requires: pytest
       cibw-test-sources: tests
