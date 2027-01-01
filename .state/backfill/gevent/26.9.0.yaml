@@ -1,38 +1,38 @@
 status: backfilling
-run: 53142633719
-worker: 53146909494
+run: null
 notes: |
-  Run 53127918387 (attempt 1): all 10 build jobs failed in before_all,
-  which ran "yum -y install libffi-devel" on both platforms.
-  - musllinux jobs (e.g. job 164517788676): no yum on Alpine, exit 127.
-  - manylinux jobs (e.g. job 164517788594): Rocky 10 mirrorlist outage,
-    "No URLs in mirrorlist" for baseos. On 2027-01-01
-    mirrors.rockylinux.org gave no URLs for BaseOS-10 on riscv64, x86_64
-    and aarch64 alike, while dl.rockylinux.org served the repos.
-    libffi-devel-3.4.4-10.el10 is already in the image.
-  Fix (the one "gevent: fix build" commit): before_all uses
-  "apk add --no-cache libffi-dev" on musllinux, as upstream's
-  make-manylinux does, and "yum -y --setopt=skip_if_unavailable=True
-  install libffi-devel" on manylinux. The test environment's
-  GEVENT_MANYLINUX_NAME now follows matrix.platform
-  (musllinux_1_2_riscv64 on musllinux), which gevent's test runner reads
-  to apply its musl skips. This is the first fix for this problem.
-  Local check on x86_64 under QEMU with cibuildwheel 4.2.0 and the
-  workflow's settings (the porting-agent image was not used: cibuildwheel
-  drives the build images themselves):
-  - manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420,
-    cp311: before_all passes, full test command green (2198 tests),
-    24 min.
-  - musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb,
-    cp312: before_all passes, wheel built in 17 min, smoke and licence
-    checks pass. The full suite gave 1-2 failed test files per run, a
-    different set in each of 3 runs: a segfault of the
-    test__socket_timeout/subprocess/thread/threadpool/timeout group,
-    test__hub_join_timeout at 11-14 ms for a 10 ms bound, and
-    test__monkey_fork_atomic over its 2 s limit. Each passes when run
-    alone (the group 3/3, the fork test in 1.1 s twice). They look like
-    emulation timing, not a defect of the wheel.
-  musllinux has never built for gevent: the 26.8.0 musllinux slots are
-  still empty too. Next: if the new build's musllinux test jobs fail, see
-  whether they are the same tests on the real runners. A failure that
-  repeats there is a real musl issue, not QEMU.
+  Run 53142633719 (attempt 1): 8 of 10 build jobs green. cp312-musllinux
+  (job 164563697594) and cp313-musllinux (job 164563697709) segfaulted
+  (code -11) in "python -m gevent.tests --second-chance", twice each:
+  - cp312: test__subprocess.test_subprocess_in_native_thread, in the
+    native thread with no Python frame, at the teardown of its hub.
+  - cp313: test__core.test_flags_conversion, on
+    core.loop(2, default=False).
+  Cause: loop.__dealloc__ in src/gevent/libev/corecext.pyx calls
+  ev_set_userdata(ptr, NULL) after ev_loop_destroy(ptr), which ev_free()s
+  a non-default loop: a write after free. musl's mallocng can unmap the
+  freed group, so the write faults; which interpreter hits it is a
+  lottery (gotcha 60). Upstream master has the same code; upstream tests
+  only test__core on emulated arches.
+  Fix (the second "gevent: fix build" commit, a new problem; the first,
+  e8a57339c, fixed before_all and was tested green on all manylinux and
+  on cp311/314/315 musllinux by this run): patch 0002 for 26.9.0 clears
+  the userdata before ev_loop_destroy(), as loop.destroy() and the cffi
+  backend already do. No workflow change: pre-build applies 00*.patch.
+  Local check under QEMU,
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb:
+  - released cp314 musllinux wheel of run 53142633719: creating 50 or 300
+    loops with default=False and dropping them segfaults every time.
+  - cibuildwheel 4.2.0, workflow settings, patches via git apply,
+    cp313-musllinux: full test command green (2198 tests, 63 files),
+    21.5 min. The patched wheel passes the same stress test.
+  Side findings, not acted on:
+  - with CI's test-source layout (gevent/setup.py ...) the runner warns
+    "No setup.py and src/greentest found" and skips the 14 monkey-patched
+    stdlib files, against what the workflow comment says. Run from the
+    project root they run, and test_socket.py's SCM_RIGHTS
+    testCmsgTrunc* fail under QEMU (likely qemu-user cmsg handling).
+  - 26.8.0 has the same bug; its musllinux slots are still empty, and it
+    will need the same patch when it is backfilled.
+  Next: if a musllinux job segfaults again in the new run, look at the
+  other corecext watcher __dealloc__ paths.
