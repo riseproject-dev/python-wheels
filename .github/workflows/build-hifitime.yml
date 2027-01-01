@@ -53,6 +53,7 @@ jobs:
       # Without this uv would reuse the runner image's system CPython for one
       # interpreter and download a standalone build for the others.
       UV_PYTHON_PREFERENCE: only-managed
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
 
     steps:
       - name: Checkout hifitime v${{ env.HIFITIME_VERSION }}
@@ -72,11 +73,25 @@ jobs:
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
-          target: riscv64gc-unknown-linux-gnu
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
           args: --release --strip -i ${{ steps.interp.outputs.value }} --out dist
-          manylinux: '2_39'
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
+
+      - name: Check wheel tag
+        run: |
+          python3 - dist/*.whl <<'EOF2'
+          import sys
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          tag = "${{ matrix.python }}"
+          expected = f"-{tag.removesuffix('t')}-{tag}-${{ matrix.platform }}_"
+          assert expected in wheels[0], (expected, wheels[0])
+          EOF2
 
       - name: Install Python
+        if: matrix.platform == 'manylinux'
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
           python-version: ${{ steps.interp.outputs.value }}
@@ -89,10 +104,21 @@ jobs:
       # (ut1 feature), never the network-backed `Ut1Provider::download_...`
       # path, so it needs no outbound access.
       - name: Unit tests
+        if: matrix.platform == 'manylinux'
         run: |
           uv pip install hifitime --no-index --find-links dist --force-reinstall
           uv pip install pytest
           pytest tests/python
+
+      # Upstream runs the musllinux wheel's tests in an Alpine container.
+      - name: Unit tests (musllinux)
+        if: matrix.platform == 'musllinux'
+        run: |
+          docker run --rm -v "$PWD:/io:ro" -w /io "$IMAGE" sh -euc '
+            ${{ steps.interp.outputs.value }} -m venv /venv
+            /venv/bin/python -m pip install hifitime --no-index --find-links dist
+            /venv/bin/python -m pip install pytest
+            /venv/bin/python -m pytest -p no:cacheprovider tests/python'
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
