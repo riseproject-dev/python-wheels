@@ -10,5 +10,9 @@ versions:
   - python: 3.14:manylinux
   - python: 3.15:manylinux
 - version: '20261020'
+  tag: pnnx-v20261020-20270101234534
   files:
   - python: 3.11:manylinux
+    filename: pnnx-20261020-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 24b97c130c24992e4f925b54e3de2ea94f23802b6d5a92f62e96ce97dc7889c1
+    requires-python: '>=3.7'
