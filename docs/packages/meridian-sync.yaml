@@ -6,605 +6,806 @@ versions:
   files:
   - python: 3.12:manylinux
 - version: 0.23.12
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.24.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.25.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.25.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.26.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.26.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.26.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.26.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.26.4
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.26.5
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.27.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.27.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.27.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.27.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.27.4
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.27.5
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.27.6
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.27.7
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.27.9
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.27.10
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.27.11
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.28.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.28.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.28.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.28.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.28.4
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.28.5
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.28.6
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.4
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.5
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.6
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.7
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.8
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.9
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.10
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.11
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.12
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.13
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.14
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.29.15
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.30.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.30.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.31.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.31.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.31.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.32.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.32.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.4
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.5
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.6
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.7
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.8
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.9
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.10
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.11
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.12
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.13
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.14
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.15
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.16
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.17
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.18
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.19
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.20
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.21
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.22
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.23
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.24
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.25
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.26
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.27
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.28
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.29
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.30
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.31
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.33.32
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.34.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.4
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.5
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.6
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.7
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.8
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.9
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.10
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.11
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.13
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.14
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.16
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.17
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.18
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.19
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.20
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.21
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.35.24
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.36.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.36.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.36.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.36.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.37.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.37.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.37.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.38.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.39.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.39.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.39.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.39.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.39.4
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.39.5
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.39.6
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.39.7
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.39.8
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.39.10
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.39.11
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.39.12
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.40.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.40.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.40.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.40.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.40.4
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.41.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.42.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.42.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.42.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.42.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.42.4
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.42.5
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.42.6
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.42.7
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.42.8
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.42.9
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.42.10
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.4
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.5
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.7
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.8
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.9
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.10
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.12
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.14
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.16
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.17
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.18
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.19
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.20
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.21
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.43.22
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.4
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.5
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.6
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.7
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.8
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.9
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.10
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.12
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.13
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.14
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.15
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.16
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.17
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.18
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.19
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.20
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.21
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.44.22
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.45.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.45.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.45.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.45.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.45.4
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.45.5
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.45.6
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.45.7
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.45.8
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.46.0
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.46.1
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.46.2
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.46.3
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.46.4
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.46.5
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.46.6
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.46.7
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.46.8
+  patched: true
   files:
   - python: 3.12:manylinux
 - version: 0.46.9
+  patched: true
   files:
   - python: 3.12:manylinux

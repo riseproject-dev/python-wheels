@@ -1,0 +1,38 @@
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 20:00:00 +0000
+Subject: [PATCH] meridian-sync: wait for the daemon before removing its executable
+
+The second case of the_exit_rules removes the copied binary as soon as the
+lock file holds a pid. The daemon reads the path of its executable only
+after that, in Daemon::new; when the removal wins the race, current_exe()
+names a deleted file, the daemon records no executable and never exits, and
+the test panics with "daemon did not exit". A slow or loaded machine loses
+the race every time. Wait for the first state.json, which the daemon writes
+after it read its executable, before removing the copy.
+
+Upstream-Status: To upstream [arch-independent test race, not reported upstream yet]
+---
+ crates/meridian-sync/tests/daemon_exit.rs | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/crates/meridian-sync/tests/daemon_exit.rs b/crates/meridian-sync/tests/daemon_exit.rs
+index 91134e3..93dd43e 100644
+--- a/crates/meridian-sync/tests/daemon_exit.rs
++++ b/crates/meridian-sync/tests/daemon_exit.rs
+@@ -52,6 +52,14 @@ fn the_exit_rules() {
+     let copy = tmp.path().join("meridian-sync-copy");
+     fs::copy(real, &copy).unwrap();
+     let child = start(&copy, &home);
++    // The daemon reads its executable's path after it takes the lock: remove the copy only
++    // once its first state file shows it got that far.
++    let state = home.join("autosync/state.json");
++    let deadline = Instant::now() + Duration::from_secs(15);
++    while !state.exists() {
++        assert!(Instant::now() < deadline, "daemon never wrote its state");
++        std::thread::sleep(Duration::from_millis(20));
++    }
+     fs::remove_file(&copy).unwrap();
+     assert_eq!(exit_code(child), Some(0));
+ 
+-- 
+2.43.0
