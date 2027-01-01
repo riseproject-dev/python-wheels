@@ -1,2 +1,49 @@
-status: queued
-worker: 53119776291
+status: triaged
+version: 0.23.12
+notes: |
+  Gap: tract 0.23.12 (latest on PyPI) ships Linux wheels only for x86_64
+  (cp39-cp315, manylinux_2_28 and musllinux_1_2), no aarch64 and no riscv64.
+  No riscv64 wheel on PyPI or pypi.riseproject.dev (404). No
+  package/tract PR, no build-tract.yml on main.
+
+  Source: https://github.com/sonos/tract, tag v0.23.12
+  (0a2327ccc9747ff19729e57322647a4ad85d3044); Python package in api/py.
+  License MIT OR Apache-2.0 (LICENSE, LICENSE-MIT, LICENSE-APACHE at the
+  root and in api/*).
+
+  Build: setuptools + setuptools-rust, RustExtension("tract.tract",
+  Binding.NoBinding, path=rust-workspace/api/ffi/Cargo.toml): a Rust cdylib
+  loaded by ctypes (tract/bindings.py); wheels are tagged cpXY-cpXY, not
+  abi3. setup.py copies ../.. into rust-workspace/ when building from the
+  checkout; the PyPI sdist already contains it. Rust edition 2024,
+  rust-toolchain.toml channel stable.
+  Upstream recipe: .github/workflows/wheels.yml runs
+  `uvx cibuildwheel --output-dir wheelhouse api/py` on ubuntu-22.04; config
+  in api/py/pyproject.toml [tool.cibuildwheel.linux]: skip "*i686 cp???t-*",
+  before-build installs "numpy>=2,<3", rustup stable if missing,
+  ./ci/setup-sccache.sh (line has a stray "]"; ci/ is not in the sdist and
+  sccache is a cache only, drop it), cargo install cargo-auditable 0.7.0 and
+  a CARGO shim. Then injects SBOMs with syft (.github/scripts/inject_wheel_sboms.py).
+  Tests: test-requires pytest, test-command `pytest {project}` (api/py/tests).
+  mobilenet_onnx_test.py and hey_snips_test.py download models from
+  s3.amazonaws.com/tract-ci-builds at test time (network needed).
+
+  riscv64: tract-linalg has riscv64 kernels (linalg/src/riscv64/, rvv.rs)
+  and upstream cross-platform.yml builds riscv64gc-unknown-linux-gnu.
+  Default ffi features pull tract-cuda (linux/windows cfg) with cudarc 0.19
+  "dynamic-loading": no CUDA toolkit needed at build time; metal is
+  Apple-only cfg. Keep upstream default features unless the cudarc build
+  fails on riscv64.
+
+  Dependencies: runtime numpy only. RISE has numpy riscv64 wheels for
+  cp311 (2.4.x) and cp312-cp315 (2.5.x), manylinux_2_38 and musllinux_1_2.
+  Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true (and UV_* equivalents, since build-frontend is
+  build[uv] and before-build uses `uv pip`) so numpy is not built from
+  source. Build deps (setuptools, setuptools-rust, wheel, toml) and pytest
+  are pure Python.
+
+  Risks: large Rust workspace compile (onnx, nnef, pulse, transformers,
+  cuda crates) per interpreter on riscv64; the cdylib does not depend on
+  the Python ABI, so consider whether upstream's per-interpreter shape can
+  reuse the cargo target dir. Free-threaded targets skipped upstream.
