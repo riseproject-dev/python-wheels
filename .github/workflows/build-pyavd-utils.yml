@@ -65,8 +65,21 @@ jobs:
       # Upstream's repair command also runs `pipx run abi3audit`; the image has no pipx.
       cibw-repair-wheel-command-linux: auditwheel repair -w {dest_dir} {wheel}
       cibw-test-requires: pytest>=8.2.0
-      cibw-test-sources: tests
-      cibw-test-command: python -m pytest tests
+      # Upstream tests with its `pytest` dependency group, which pins ruff from
+      # 0.0.12. ruff has no musllinux riscv64 wheel, so musllinux installs
+      # pytest alone and deselects the one test that runs ruff.
+      cibw-test-groups: ${{ matrix.platform == 'manylinux' && 'pytest' || '' }}
+      # pyproject.toml carries the ruff configuration that test uses.
+      cibw-test-sources: tests pyproject.toml
+      # Test sources are staged under test_cwd/pyavd-utils/. From 0.0.12 the
+      # tests import pyavd_utils_gen, which upstream builds from
+      # python/pyavd-utils-gen of the same checkout and installs before pytest.
+      cibw-test-command: >-
+        cd pyavd-utils &&
+        if [ -d {project}/python/pyavd-utils-gen ]; then
+        python -m pip install --no-deps {project}/python/pyavd-utils-gen; fi &&
+        python -m pytest tests
+        ${{ matrix.platform == 'musllinux' && '--deselect tests/schema_generation/test_python_models.py::test_regenerate_python_model_fixture' || '' }}
       timeout-minutes: 240
 
   publish:
