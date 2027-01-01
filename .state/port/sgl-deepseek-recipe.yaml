@@ -1,5 +1,6 @@
 status: porting
 version: 0.3.0
+worker: 53105469090
 notes: |
   Triaged 2027-01-01 against live PyPI 0.3.0 (Requires-Python >=3.10, no runtime Requires-Dist; extra "test" = pytest>=8,<10). Every release (0.2.1-0.3.0) ships only cp310-abi3 wheels for manylinux_2_28 x86_64/aarch64 and macOS, plus an sdist: a genuine Linux riscv64 gap. Nothing on origin/main, no package/sgl-deepseek-recipe PR, pypi.riseproject.dev/simple/sgl-deepseek-recipe/ is 404. No CUDA, GPU, x86 or vendored-binary path: the wheel holds deepseek_recipe/_native.abi3.so plus the auditwheel-grafted libopencv_core/imgproc/imgcodecs .so.412 built from source.
 
