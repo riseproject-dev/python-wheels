@@ -1,2 +1,39 @@
-status: queued
-worker: 53137179901
+status: triaged
+version: 0.7.1
+notes: |
+  Gap: PyPI pcre2 0.7.1 (2026-07-26) ships cp38-cp314 wheels for Linux
+  manylinux x86_64/aarch64 and musllinux x86_64 only (plus macOS, Windows).
+  There is no riscv64 wheel, and pypi.riseproject.dev/simple/pcre2/ returns 404.
+  There is no build-pcre2.yml on main and no package/pcre2 pull request.
+
+  Source: https://github.com/grtetrault/pcre2.py at tag v0.7.1
+  (94e8488822c24c6b698be6f4aa39acb90d3be77a). It is actively maintained.
+  It is a Cython extension (pcre2/_cy) built with scikit-build (the classic
+  setup.py flavour, skbuild.setup, cmake_languages="C") and CMake.
+  pyproject build-requires: setuptools>=42, scikit-build, Cython, cmake.
+  PCRE2 10.47 is vendored as the git submodule src/libpcre2
+  (PCRE2Project/pcre2 @ f454e231). The sdist includes it with deps/sljit.
+  The top-level CMakeLists forces PCRE2_SUPPORT_JIT=ON. The sljit in 10.47 has
+  sljitNativeRISCV_64.c, so the JIT should build on riscv64; this is the main
+  risk to verify (JIT tests under tests/). The libpcre2 CMake minimum is 3.15,
+  and the top-level minimum is 3.7.2, so both are fine with CMake 4.
+  The wheel also carries data files (bin/pcre2grep, pcre2test, headers, man
+  pages) and links libpcre2 into _cy statically.
+
+  Upstream recipe: .github/workflows/build.yml runs pypa/cibuildwheel@v3.2.1
+  with checkout submodules: recursive, CIBW_BUILD cp*-manylinux_<arch> /
+  cp*-musllinux_x86_64, CIBW_SKIP cp3??t-* (no free-threaded),
+  CIBW_TEST_REQUIRES pytest, CIBW_TEST_COMMAND "pytest {project}/tests", and
+  twine check. Build from the git tag with submodules, not the sdist: the
+  sdist lacks tests/utils.py and tests/__init__.py, which test_re_compatibility.py imports.
+
+  Dependency audit: there are no runtime dependencies (requires_dist is empty).
+  Build: cmake 4.5.2 has py3-none manylinux_2_31/musllinux_1_2 riscv64 wheels.
+  Cython, scikit-build and setuptools are py3-none-any. Test: pytest is
+  py3-none-any. requirements/test-requirements.txt also lists gitpython and
+  scalene for benchmarks, which the tests do not need.
+
+  Targets: 3.11-3.14 manylinux+musllinux, no free-threaded (upstream skips it).
+  License: the wrapper is BSD-3-Clause (LICENSE). Vendored PCRE2 is
+  BSD-3-Clause WITH PCRE2-exception (src/libpcre2/LICENCE.md SPDX line), and
+  sljit is BSD-2-Clause within that. Ship the PCRE2 licence with the wheel.
