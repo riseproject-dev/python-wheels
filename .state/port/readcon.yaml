@@ -1,2 +1,43 @@
-status: queued
-worker: 53104325077
+status: triaged
+version: 0.29.0
+notes: |
+  Genuine gap. readcon 0.29.0 (PyPI latest, 2027-01-01) ships cp310-cp315/cp314t/cp315t
+  manylinux2014 x86_64+aarch64 wheels, macOS and Windows, no musllinux and no riscv64;
+  pypi.riseproject.dev/simple/readcon/ is 404. No PR on package/readcon, no workflow on main.
+  Compiled pyo3 extension (Rust), not a universal wheel.
+
+  Source: https://github.com/lode-org/readcon-core, tag v0.29.0 (sdist readcon-0.29.0.tar.gz).
+  License MIT (LICENSE at the tag, Cargo.toml and pyproject `license = "MIT"`).
+  Build system: maturin (>=1.5,<2.0), module-name `readcon`, Cargo edition 2024,
+  rust-version 1.91.1 (upstream pins toolchain 1.91.1). pyproject features:
+  python, zstd, mimalloc-allocator (python implies parallel/rayon + mimalloc local_dynamic_tls).
+  Upstream recipe: .github/workflows/python_wheels.yml at v0.29.0, "default" variant:
+  PyO3/maturin-action `--release --out dist --features python,zstd --find-interpreter`,
+  manylinux: auto, RUSTFLAGS `-C link-arg=-fuse-ld=bfd` on Linux, plus
+  scripts/release-rustflags.sh (path remapping) and CMAKE_POLICY_VERSION_MINIMUM=3.5.
+  Ignore the "chemfiles" variant: it is the separate PyPI project readcon-chemfiles
+  (pyproject.chemfiles.toml, same import name), not this package.
+  Upstream wheel smoke test (Linux): install the cp314t wheel with numpy and
+  `import readcon; assert len(readcon.read_con("tests/fixtures/survey_frame.con")) == 1`,
+  checking Py_GIL_DISABLED. Full suite (ci_python.yml): `python -m pytest tests/python/ -q --tb=short`
+  with pytest numpy ase chemfiles MDAnalysis==2.11.0 gemmi h5py snakemake cogapp towncrier
+  and `pip install -e ase-readcon`; tests/ is not in the sdist, use the git checkout at the tag.
+  Heavy optional test deps (ase, chemfiles, MDAnalysis, gemmi, h5py, snakemake) may lack
+  riscv64 wheels: audit them in the port and skip/deselect what cannot install rather than
+  source-build (pytest.importorskip is used upstream).
+
+  Dependency audit: Requires-Dist is only the `chemfiles` extra (readcon-chemfiles==0.29.0,
+  no riscv64 wheel, optional, not needed). numpy is imported at runtime by the rust-numpy
+  crate but not declared; RISE has numpy riscv64 wheels for cp311 (2.4.3) and cp312-cp315,
+  cp314t, cp315t (2.5.5), manylinux and musllinux: use PIP_EXTRA_INDEX_URL=
+  https://pypi.riseproject.dev/simple + PIP_PREFER_BINARY=true for tests.
+  Crates (Cargo.lock, 282 pkgs): pyo3 0.29.3, numpy 0.29, mimalloc/libmimalloc-sys 3.7.3,
+  zstd-sys 2.2.1 (C, via cc), rayon. All portable. x86_64-only code in src/fast_dec.rs etc.
+  is cfg-gated with generic fallbacks (aarch64 builds already). Optional features
+  metatensor (vendored third_party/metatensor-sys tarball), chemfiles, cuda, mpi, rpc are
+  off in the wheel. Free-threaded: pyo3-ffi 0.29 supports 3.14t+; upstream ships cp314t/cp315t.
+
+  Targets (check_versions.py --python-targets): 3.11-3.15 + 3.14t, 3.15t manylinux only
+  (upstream ships no musllinux). cp310 dropped by the floor.
+  Sibling: build-readcon-db.yml (lode-org/readcon-db) is a cibuildwheel+rustup precedent,
+  and its test deselects test_append_trajectory_frames because readcon had no riscv64 wheel.
