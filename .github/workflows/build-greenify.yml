@@ -39,30 +39,35 @@ jobs:
       package: greenify
       version: ${{ inputs.version }}
 
-  # One cp39-abi3 wheel: upstream's own bdist_wheel --py-limited-api=cp39,
-  # reused across cp312/cp313/cp314. No cp314t: upstream never builds or
-  # tests a free-threaded interpreter either.
+  # One abi3 wheel, upstream's own bdist_wheel --py-limited-api, built on the
+  # floor interpreter of the setup matrix (cp311, the RISE floor) and reused
+  # across cp312/cp313/cp314. No cp314t: upstream never builds or tests a
+  # free-threaded interpreter either.
   build_abi3:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build greenify ${{ matrix.version }} cp39-abi3-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build greenify ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: "greenify"
       version: "${{ matrix.version }}"
       repository: "douban/greenify"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "cp39-abi3-manylinux_riscv64"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
 
       patches: true
 
-      cibw-build: "cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64"
-      # gevent from source takes ~15 min per interpreter on riscv64 and blows the job timeout.
-      cibw-environment-linux: "PIP_ONLY_BINARY=gevent"
+      # The abi3 wheel is built on its floor interpreter and re-tested on the newer ones.
+      cibw-build: "${{ format('{0}-{1}_riscv64 cp312-{1}_riscv64 cp313-{1}_riscv64 cp314-{1}_riscv64', matrix.python, matrix.platform) }}"
+      # CIBW_ENVIRONMENT_LINUX replaces the registry index of CIBW_ENVIRONMENT, so
+      # restate it: gevent, a hard runtime and test requirement, has riscv64
+      # wheels on the registry only. gevent from source takes ~15 min per
+      # interpreter on riscv64 and blows the job timeout.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=gevent"
       # setup_requires=["Cython"] can't be trusted to self-fetch inside
       # an isolated build env (easy_install is gone from modern
       # setuptools); install it up front and keep it visible instead.
@@ -73,9 +78,10 @@ jobs:
       cibw-before-build: "pip install Cython setuptools"
       cibw-build-frontend: "pip; args: --no-build-isolation"
       # bdist_wheel only tags abi3 when told the floor explicitly
-      # (gotcha 11); setup.py's own Py_LIMITED_API macro is already
-      # fixed at 3.9, matching upstream's own --py-limited-api=cp39.
-      cibw-config-settings: "--build-option=--py-limited-api=cp39"
+      # (gotcha 11). Upstream passes --py-limited-api=cp39; the floor of the
+      # setup matrix is cp311, and patch 0003 raises setup.py's own
+      # Py_LIMITED_API macro from 3.9 to 3.11 to match the tag.
+      cibw-config-settings: "--build-option=--py-limited-api=${{ matrix.python }}"
       # mod_http_head/setup.py imports distutils.core; cp312+ dropped
       # the stdlib module, so setuptools (which shims it) must be present.
       cibw-test-requires: "gevent setuptools"
