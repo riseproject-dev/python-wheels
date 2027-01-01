@@ -28,3 +28,8 @@ versions:
   - python: 3.12-abi3:manylinux
   - python: 3.14t:manylinux
   - python: 3.15t:manylinux
+- version: 2027.1.1
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux
