@@ -1,2 +1,58 @@
-status: queued
-worker: 53121699019
+status: triaged
+version: 3.0.0
+notes: |
+  Genuine gap. surrealdb-embedded 3.0.0 (latest on PyPI, release tag
+  v3.0.0 of surrealdb/surrealdb.py) is the compiled half of the surrealdb SDK:
+  since 3.0.0 `surrealdb` itself is py3-none-any and pulls this package in
+  through its `embedded` extra (`surrealdb-embedded==3.0.0`). PyPI ships
+  cp39-abi3 wheels for manylinux/musllinux x86_64 and aarch64, macOS, Windows
+  and an sdist; no riscv64 wheel. RISE has no surrealdb-embedded page (404).
+  No PR on package/surrealdb-embedded.
+
+  Sibling: main has build-surrealdb.yml (surrealdb 2.0.0, same repo, when the
+  Rust extension still lived in the surrealdb distribution). It is a useful
+  starting point (cibuildwheel + maturin, rustup in before-all, embedded
+  smoke test) but do not copy two things: it produces a cp39-abi3 wheel
+  (below the floor) and it skips musllinux although its package file declares
+  a musllinux target. surrealdb 2.0.0 is still unpublished on RISE.
+
+  Source: sdist is exactly the `embedded/` subdirectory of the repo at tag
+  v3.0.0 (diff -r identical apart from PKG-INFO). Build from the tag with
+  `package-dir`/working directory `embedded`. License Apache-2.0 (repo LICENSE
+  and embedded/pyproject.toml `license = "Apache-2.0"`).
+
+  Build system: maturin (>=1.0,<2.0; maturin has riscv64 manylinux/musllinux
+  wheels on PyPI), pyo3 0.29 with features ["extension-module",
+  "abi3-py39"], module surrealdb_embedded._ext, python-source src. Upstream
+  recipe: .github/workflows/build.yml, PyO3/maturin-action with
+  `--release --out dist --interpreter 3.10 3.11 3.12 3.13`,
+  working-directory embedded, targets x86_64/aarch64 gnu (manylinux auto) and
+  *-unknown-linux-musl (musllinux_1_2), Rust stable via dtolnay/rust-toolchain.
+  Release profile: lto=true, codegen-units=1, opt-level z, panic abort:
+  expect a long, memory-hungry link (surrealdb-core 4 with kv-mem and
+  kv-surrealkv, no RocksDB/TiKV/FoundationDB). Give it a generous timeout.
+
+  ABI3 floor: targets are 3.11-abi3:manylinux and 3.11-abi3:musllinux. The
+  Cargo.toml hard-codes pyo3 `abi3-py39`, so the port must genuinely build
+  against the 3.11 limited API (patch the feature to `abi3-py311` under
+  patches/surrealdb-embedded/3.0.0/, or enable pyo3/abi3-py311 through maturin
+  features) and assert the emitted tag is cp311-abi3. Never rename the wheel.
+
+  Native crates in Cargo.lock: aws-lc-sys 0.45.0 / aws-lc-rs 1.18.1 (cmake+cc,
+  has riscv64 support; needs cmake, clang/gcc in the build image), ring
+  0.17.14 (riscv64 supported), zstd-sys, lz4-sys (cc, portable). No jemalloc,
+  no RocksDB, no prebuilt-binary downloads. linux-raw-sys supports riscv64.
+  musllinux: rustup has no riscv64gc-unknown-linux-musl host toolchain; use
+  the approach other maturin musllinux ports in this repo use (see e.g.
+  build-ahocorasick-rs.yml).
+
+  Runtime deps: none (requires_dist empty). Test: upstream ci.yml
+  `test-embedded` job runs `maturin develop --release --manifest-path
+  embedded/Cargo.toml` then `pytest tests/unit_tests/connections/embedded`
+  with the surrealdb SDK installed from the repo root. The SDK's runtime
+  deps all have riscv64 wheels: aiohttp, websockets, multidict, yarl,
+  propcache (PyPI, gnu+musl), pydantic-core (PyPI manylinux; RISE has
+  musllinux), frozenlist (RISE only, gnu+musl cp311-cp314t). So test with
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true. Test deps pytest, pytest-asyncio, hypothesis are
+  pure Python (RISE also has pydantic-core 2.50.5 cp311 musllinux).
