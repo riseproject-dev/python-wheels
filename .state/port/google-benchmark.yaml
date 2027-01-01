@@ -1,2 +1,48 @@
-status: queued
-worker: 53114724489
+status: triaged
+version: 1.9.5
+notes: |
+  Gap: google-benchmark 1.9.5 (latest on PyPI) ships cp310/cp311 and
+  cp312-abi3 manylinux wheels for x86_64 and aarch64 only, plus macOS and
+  Windows; no riscv64 wheel on PyPI and nothing on pypi.riseproject.dev
+  (simple page 404). No build workflow, package file or package/google-benchmark
+  PR on main before this triage. Musllinux is skipped upstream
+  (CIBW_SKIP "*-musllinux_*"), so the targets are 3.11:manylinux and
+  3.12-abi3:manylinux (upstream py_limited_api cp312, setup.py).
+
+  Source and license: https://github.com/google/benchmark, tag v1.9.5
+  (__version__ 1.9.5 in bindings/python/google_benchmark/__init__.py).
+  LICENSE is Apache License 2.0. The C++ library supports riscv64 natively
+  (src/cycleclock.h uses RDTIME under __riscv).
+
+  Build system: setuptools with a custom build_ext (setup.py) that runs
+  `bazel run //bindings/python/google_benchmark:benchmark_stubgen` with
+  --@rules_python//python/config_settings:python_version=<X.Y> and, for 3.12+,
+  --@nanobind_bazel//:py-limited-api=cp312. Bindings use nanobind via
+  nanobind_bazel 2.9.2 (bzlmod, MODULE.bazel). .bazelversion is 8.2.1;
+  upstream's .github/install_bazel.sh downloads bazel 8.2.0 into $HOME/bin.
+  Upstream recipe: .github/workflows/wheels.yml, cibuildwheel 3.3.1,
+  CIBW_BUILD "cp310-* cp311-* cp312-*", CIBW_BUILD_FRONTEND "build[uv]",
+  CIBW_BEFORE_ALL_LINUX "bash .github/install_bazel.sh",
+  CIBW_ENVIRONMENT_LINUX PATH=$PATH:$HOME/bin, env CMAKE_GENERATOR=Ninja.
+  setup.py patches MODULE.bazel python.toolchain() calls with
+  ignore_root_user_error when CIBUILDWHEEL is set on Linux.
+
+  Dependencies: no Requires-Dist at runtime. Build needs setuptools (pure
+  Python) and bazel; nanobind, googletest and libpfm come in through bzlmod.
+  Test: upstream runs `python {project}/bindings/python/google_benchmark/example.py`
+  (CIBW_TEST_COMMAND; test_bindings.yml does the same). It imports only the
+  stdlib and google_benchmark.
+
+  Risks for the port worker:
+  - No bazel binary for riscv64: bootstrap it from the dist zip (gotcha 47).
+    bazel 8.2.0+ bootstraps on riscv64 unpatched; use 8.2.1 as .bazelversion says.
+    Needs a full JDK in the build container.
+  - rules_python 1.0.0 (MODULE.bazel, dev dependency) registers hermetic
+    python-build-standalone toolchains 3.8-3.13, and `bazel run` of the
+    stubgen target executes nanobind's stubgen with the hermetic
+    interpreter. Check that the resolved rules_python version knows the
+    riscv64-unknown-linux-gnu platform for 3.11 and 3.12 (gotchas 47, 494);
+    if not, bump or override rules_python instead of using x86_64 headers.
+  - pip.parse hub tools_pip_deps (numpy/scipy for Python 3.9, tools/) is
+    a dev dependency not used by the bindings target; it should not be
+    fetched, but watch for it.
