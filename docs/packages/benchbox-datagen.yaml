@@ -1,0 +1,8 @@
+package-name: benchbox-datagen
+source-code: https://github.com/BenchBox-dev/benchbox-datagen
+license: MIT
+versions:
+- version: 0.5.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
