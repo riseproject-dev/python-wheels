@@ -3,9 +3,25 @@ source-code: https://github.com/chemfiles/chemfiles.py
 license: BSD-3-Clause
 versions:
 - version: 0.10.4
+  tag: chemfiles-v0.10.4-20270101135425
   files:
   - python: 3.11:manylinux
+    filename: chemfiles-0.10.4-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: a031120cc2389018e29939bdd694d137a7bd31f710067727ed47be5030bf2e46
+    platform: manylinux
   - python: 3.12:manylinux
+    filename: chemfiles-0.10.4-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: a031120cc2389018e29939bdd694d137a7bd31f710067727ed47be5030bf2e46
+    platform: manylinux
   - python: 3.13:manylinux
+    filename: chemfiles-0.10.4-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: a031120cc2389018e29939bdd694d137a7bd31f710067727ed47be5030bf2e46
+    platform: manylinux
   - python: 3.14:manylinux
+    filename: chemfiles-0.10.4-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: a031120cc2389018e29939bdd694d137a7bd31f710067727ed47be5030bf2e46
+    platform: manylinux
   - python: 3.15:manylinux
+    filename: chemfiles-0.10.4-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: a031120cc2389018e29939bdd694d137a7bd31f710067727ed47be5030bf2e46
+    platform: manylinux
