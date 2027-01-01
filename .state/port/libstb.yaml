@@ -1,7 +1,6 @@
 status: porting
 version: 0.12.3
 run: 53146351790
-rerun: true
 notes: |
   Repair iteration on PR #6712 (head 211a550ac, no maintainer feedback, description kept).
   Build run 53146351790 (attempt 1): all four wheel rows green (cp311 and cp312-abi3,
