@@ -1,0 +1,8 @@
+package-name: tree-sitter-ocaml
+source-code: https://github.com/tree-sitter/tree-sitter-ocaml
+license: MIT
+versions:
+- version: 0.26.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
