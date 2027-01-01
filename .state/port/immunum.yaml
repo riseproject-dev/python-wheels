@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 2.1.1
 notes: |
   Gap: immunum 2.1.1 (latest on PyPI) ships cp39-abi3 wheels for manylinux
