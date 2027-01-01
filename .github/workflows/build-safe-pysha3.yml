@@ -53,9 +53,12 @@ jobs:
       ref: v${{ matrix.version }}
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # The reusable workflow checks the source out into safe-pysha3/, so the
+      # test sources land in safe-pysha3/ under the test directory.
       cibw-test-sources: tests.py vectors
       cibw-test-command: >-
-        python -c "import _pysha3; assert _pysha3.__file__.endswith('.so'), _pysha3.__file__"
+        cd safe-pysha3
+        && python -c "import _pysha3; assert _pysha3.__file__.endswith('.so'), _pysha3.__file__"
         && python tests.py
       timeout-minutes: 60
 
