@@ -1,62 +1,56 @@
-status: queued
-worker: 53155194555
+status: triaged
+version: 1.14.0
 notes: |
-  Triaged 2027-01-01 against PyPI penaltyblog 1.14.0 (latest; Requires-Python >=3.10).
-  Genuine gap: upstream publishes Cython-extension wheels (cp310-cp315, cp314t,
-  cp315t) for manylinux/musllinux x86_64 and aarch64, macOS and Windows, with no
-  riscv64 wheel. pypi.riseproject.dev/simple/penaltyblog/ is 404, no
-  package/penaltyblog pull request exists, and main has no package file or
-  workflow. The triaged targets would be 3.11-3.15 plus 3.14t/3.15t, each for
-  manylinux and musllinux (14 setup-matrix rows, from check_versions.py
-  --python-targets).
+  Re-triaged 2027-01-01 against PyPI penaltyblog 1.14.0 (latest; Requires-Python
+  >=3.10). Genuine gap: upstream publishes Cython-extension wheels (cp310-cp315,
+  cp314t, cp315t) for manylinux/musllinux x86_64 and aarch64, macOS and Windows,
+  and no riscv64 wheel. pypi.riseproject.dev/simple/penaltyblog/ is 404. No
+  package/penaltyblog pull request exists in any state, and main has no workflow.
+  docs/packages/penaltyblog.yaml declares 1.14.0 with the targets from
+  check_versions.py --python-targets: 3.11-3.15 plus 3.14t/3.15t, each for
+  manylinux and musllinux, which gives 14 setup-matrix rows.
 
-  Source: https://github.com/martineastwood/penaltyblog, tag v1.14.0, license
-  MIT (LICENCE file at the tag; GitHub reports MIT). Build: setuptools + Cython +
-  numpy (setup.py globs penaltyblog/{models,metrics,bayes}/*.pyx, -O3, with no
-  arch-specific code). The sdist does NOT contain the .pyx files (only
-  pre-generated .c), so setup.py finds no extensions from the sdist. Build from
-  the git tag, as upstream's .github/workflows/publish.yml does (plain
-  `cibuildwheel --output-dir wheelhouse .`, no cibuildwheel config, no
-  test-command). Upstream tests: test.yml runs `pip install .[cloud]; pip
+  Source: https://github.com/martineastwood/penaltyblog, tag v1.14.0. License
+  MIT: the LICENCE file at the tag, and pyproject license-files = ["LICENCE"].
+  Build: setuptools + Cython + numpy (pyproject build-requires "setuptools",
+  "wheel", "numpy", "Cython"). setup.py globs
+  penaltyblog/{models,metrics,bayes}/*.pyx and compiles with -O3. It has no
+  arch-specific code. The sdist does NOT contain the .pyx files, only the
+  pre-generated .c, so setup.py finds no extensions when it builds from the
+  sdist. Build from the git tag, as upstream's .github/workflows/publish.yml does:
+  plain `cibuildwheel --output-dir wheelhouse .`, with no cibuildwheel config
+  and no test-command. Upstream tests (test.yml): `pip install .[cloud]; pip
   install pytest; pytest -v test --import-mode=importlib --maxfail=1
   --disable-warnings -m "not local"`.
 
-  Blocker (runtime, unconditional in Requires-Dist, imported by
-  penaltyblog.matchflow): orjson. check_riscv64_deps.py resolves every
-  manylinux runtime dependency plus pytest for cp311-cp314, and fails only on
-  orjson for cp314t, cp315 and cp315t.
-  - orjson 3.13.0 is declared on main but pending: 3.11:manylinux, every
-    musllinux slot and 3.15:manylinux have no wheel. Only cp312-cp314
-    manylinux are published, and RISE has no musllinux orjson at all.
-  - orjson has no free-threaded wheels for any architecture (its README says
-    it "may support PEP 703 free-threading when it is stable"), so
-    docs/packages/orjson.yaml has no 3.14t/3.15t targets. A maintainer must
-    add 3.14t:manylinux/musllinux and 3.15t:manylinux/musllinux to orjson
-    3.13.0 (if orjson builds free-threaded at all), or decide to treat
-    penaltyblog's free-threaded rows differently. Until then this entry cannot
-    become available for the free-threaded rows.
-  - contourpy (via matplotlib): 1.4.0 requires >=3.12, so cp311 uses 1.3.3,
-    whose 3.11:musllinux slot on main is still pending. The bare name is
-    listed so that the entry clears once any RISE contourpy release covers
-    cp311 musllinux.
+  Dependency audit (runtime Requires-Dist is unconditional):
+  - orjson (imported by penaltyblog.matchflow): RISE now publishes orjson
+    3.13.0 for every cp311-cp315 manylinux and musllinux target. Upstream
+    orjson ships no free-threaded wheel on any architecture, only the sdist,
+    so upstream penaltyblog's cp314t/cp315t wheels on x86_64 rely on a source
+    build of orjson too. The orjson 3.13.0 sdist supports free-threading
+    (src/lib.rs sets Py_MOD_GIL_NOT_USED under cfg(Py_GIL_DISABLED)). In the
+    free-threaded test rows, expect pip to build orjson from source with
+    maturin and Rust. Provide a Rust toolchain in the test environment, or
+    deselect and justify if that proves impractical. This is not a
+    riscv64-specific gap, so it is not listed as a blocker.
+  - contourpy (via matplotlib): 1.4.0 requires >=3.12 and has RISE wheels
+    for every cp312+ target, including free-threaded. cp311 resolves to 1.3.3,
+    which RISE has for manylinux only. Its 3.11:musllinux slot is declared on
+    main and still pending. Until it is published, the cp311 musllinux test
+    falls back to a source build with meson, which PIP_PREFER_BINARY allows.
+  - numpy, pandas, scipy, matplotlib, pillow, kiwisolver and lxml resolve from
+    RISE or PyPI. pulp 4.x is native (>=3.12). RISE has manylinux wheels up to
+    4.2.0 and no musllinux, but pip falls back to pulp 3.3.2 py3-none-any.
+    socks and gcloud are sdist-only pure Python. kaleido, plotly, statsbombpy,
+    networkx and the rest are py3-none-any. wrapper-tls-requests is pure: at
+    runtime (scrapers only) it downloads bogdanfinn/tls-client's shared
+    library, and its arch map includes riscv64. That is a network path and
+    not an install blocker.
+  - Test-only extras ([cloud]: s3fs/gcsfs/adlfs/gcloud) pull in grpcio,
+    google-crc32c, cryptography and psutil, which lack some free-threaded or
+    musllinux riscv64 wheels. A port may install `.` plus pytest and the
+    extras that resolve, and deselect the cloud-storage tests.
 
-  Not listed, but checked: numpy, pandas, scipy, matplotlib, pillow,
-  kiwisolver, lxml and pulp resolve from RISE or PyPI. pulp 4.x (native, >=3.12)
-  has RISE manylinux wheels only up to 4.2.0 (4.3.1 and 4.4.0 pending) and no
-  musllinux, but pip falls back to pulp 3.3.2 py3-none-any. socks (0) and
-  gcloud are sdist-only pure Python. kaleido, plotly, statsbombpy, networkx
-  and the rest are py3-none-any. wrapper-tls-requests is pure, but at runtime
-  (scrapers only) it downloads bogdanfinn/tls-client's shared library, and its
-  arch map includes riscv64. This is a runtime/network path and not an
-  install blocker.
-  Test-only extras ([cloud]: s3fs/gcsfs/adlfs/gcloud) pull in grpcio,
-  google-crc32c, cryptography and psutil, which lack some free-threaded or
-  musllinux riscv64 wheels. A port may install `.` plus pytest and the extras
-  that resolve, and deselect the cloud-storage tests.
-
-  Condition to change: orjson 3.13.0 published for every target of
-  penaltyblog's matrix (the pending slots built, plus free-threaded targets
-  added by a maintainer), and contourpy cp311 musllinux published. Then
-  re-triage and write docs/packages/penaltyblog.yaml with the targets above.
-
-  Unblocked by the orchestrator: orjson==3.13.0, contourpy now available.
+  Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
+  PIP_PREFER_BINARY=true in the test environment.
