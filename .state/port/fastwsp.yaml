@@ -1,2 +1,38 @@
-status: queued
-worker: 53104328321
+status: triaged
+version: 0.9.24
+notes: |
+  Genuine riscv64 gap. fastwsp 0.9.24 (latest on PyPI) ships cp311-abi3 wheels
+  for manylinux2014 x86_64/aarch64, musllinux_1_2 x86_64/aarch64, macOS and
+  Windows, plus an sdist. No riscv64 wheel on PyPI; pypi.riseproject.dev has no
+  fastwsp project (404). No build-fastwsp.yml on main, no package/fastwsp PR.
+
+  Build system: maturin (>=1.16,<2), PyO3 0.30 with abi3-py311, so the target
+  is 3.11-abi3 on manylinux and musllinux. Repo layout at tag v0.9.24:
+  lib/python (crate fastwsp-py, cdylib _fastwsp, its own Cargo.lock; maturin
+  manifest-path python/Cargo.toml in the sdist) depends on lib/rust (crate
+  fastwsp, feature "trained"). Pure Rust, no C/C++, no vendored binaries, no
+  arch-specific code (only "x86_64" string literals in a tokenizer doc test).
+  Cargo.lock crates: pyo3*, libc, once_cell, portable-atomic, proc-macro2,
+  quote, syn, heck, target-lexicon, unicode-ident, all riscv64-clean.
+
+  Upstream recipe: .github/workflows/platforms.yml (called from check.yml)
+  builds each wheel with PyO3/maturin-action in lib/python,
+  args "--release --locked --out dist", manylinux: auto or musllinux_1_2.
+  release.yml builds nothing, it republishes check.yml's attested files.
+  Tests: tools/platform.sh rust out [<musl target>] (cargo tests, seed sweep,
+  identity/timing/memory runs) and tools/platform.sh python <wheel-dir>
+  <previous-version> <out>: installs the wheel in a fresh venv, then
+  `python -m unittest discover -s tests` from the repo root (stdlib only), then
+  tools/host.sh python, then regress/timing/memory runs against the previous
+  release installed with --only-binary from PyPI. That previous-version step
+  has no riscv64 wheel to install, so the port should run the wheel install +
+  unittest (+ host.sh) and skip the comparison against the previous release.
+  Musl tests run in a python:3.13-alpine container upstream.
+
+  Dependencies: requires_dist is empty; no runtime dependencies. Build deps
+  are maturin and Rust only. Nothing to port first.
+
+  License: Apache-2.0 (LICENSE and NOTICE at tag v0.9.24, pyproject
+  license = "Apache-2.0", license-files LICENSE, NOTICE). Repo not archived,
+  actively released (frequent tags; v0.9.24 latest). Risk: very frequent
+  releases mean many declared versions later; nothing else known.
