@@ -1,55 +1,45 @@
 status: porting
 version: 0.5.0
-worker: 53181040797
+run: null
 notes: |
-  Genuine gap. ddtrace-native 0.5.0 (PyPI latest) ships cp39-cp315 wheels for
-  manylinux2014 x86_64/aarch64, musllinux_1_2 x86_64/aarch64, macOS and Windows,
-  plus an sdist. It has no riscv64 wheel and pypi.riseproject.dev has none. The
-  wheel is compiled: _ddtrace_native/_native (pyo3 crate, ~16 MB), _msgpack
-  (Cython), _threads (C++) and the CMake native profiler (libdd_wrapper, _ddup,
-  _stack, _memalloc, _gc_pause, _gc_monitor). There are no free-threaded wheels.
-  It is DataDog's split of dd-trace-py's src/native and ddtrace/internal/native,
-  and the README records the provenance. ddtrace 4.18.0 does not require it yet:
-  it depends on the pure ddtrace-internal.
+  Port written on local package/ddtrace-native (one commit):
+  build-ddtrace-native.yml and patches/ddtrace-native/0.5.0/0001-0003. No PR
+  existed before this run. PyPI latest is still 0.5.0; the package file on
+  main declares 0.1.0-0.5.0, all pending, and only 0.5.0 has patches. The
+  other versions are left to backfill workers, which copy the patches.
 
-  Source: the PyPI Repository URL github.com/DataDog/datadog-apm-python returns
-  404 (private). The sdist is the only public source, so build from the PyPI
-  sdist (gotcha 156) and say so in the workflow header. It holds setup.py,
-  pyproject.toml, native/ (Cargo.toml + Cargo.lock), ext/ and
-  src/_ddtrace_native/profiling (with the bundled libdatadog v52.0.0 headers).
-  It has no tests/ directory. License: pyproject.toml has
-  `license = "BSD-3-Clause OR Apache-2.0"`. Neither the sdist nor the upstream
-  wheel ships a LICENSE file, so no license text comes with the wheel.
-  Sibling: ddtrace-native-serverless 0.5.0 is the same sdist built with
-  DD_SERVERLESS_BUILD=1 (gotchas 79/150). It is out of scope for this port.
+  Build: source pypi-sdist (the Repository URL is private), the three patches,
+  rustup stable in before-all, and the build tools preinstalled with pip
+  --no-build-isolation, because the only riscv64 wheel inside pyproject's
+  cmake<3.28 pin is RISE's cmake 3.27.7 linux_riscv64, which is linked
+  against glibc and would break the musllinux legs. cmake>=4.1 resolves to
+  PyPI's cmake 4.5.2 manylinux_2_31/musllinux wheel. Cython resolves to its
+  py3-none-any wheel, and patchelf to 0.19.3.0, a riscv64 wheel on PyPI.
+  Patches: 0001 narrows libdd-otel-thread-ctx/otel-thread-ctx to
+  x86_64/aarch64, as ddtrace's does, and gives build.rs a rerun-if-changed
+  on other arches (without it cargo rebuilt _native with fat LTO on
+  setuptools-rust's second cargo call, confirmed locally and with a
+  host-side cargo test). 0002 gates the crashtracker feature by machine.
+  0003 adds dd-trace-py v4.18.0's LICENSE/LICENSE.Apache/LICENSE.BSD3/NOTICE,
+  which the sdist omits. The riscv64 cargo metadata has no libdd-crashtracker,
+  libdd-libunwind-sys or libdd-otel-thread-ctx. A gpl_sources job (gcc) is
+  there because upstream's musllinux wheel vendors libstdc++/libgcc_s.
 
-  Build: setuptools + setuptools-rust (Rust >= 1.91.1 needed; install with rustup,
-  as build-ddtrace.yml does), Cython >=3,<4, `cmake>=3.24.2,<3.28` used through the
-  cmake PyPI package (cmake.CMAKE_BIN_DIR), and patchelf>=0.17 on Linux.
-  Dependencies on riscv64: RISE has cmake-3.27.7-py2.py3-none-linux_riscv64,
-  which satisfies the pin, so gotcha 76's --no-build-isolation workaround may
-  not be needed. Check it in the build log. RISE has patchelf 0.17.2.x
-  riscv64 and cython 3.2.9 cp311-abi3 for manylinux and musllinux.
-  setuptools-rust is pure. There are no runtime Requires-Dist.
-  Follow build-ddtrace.yml and its patches/ddtrace/4.18.0 for the same code:
-  - native/Cargo.toml has libdd-otel-thread-ctx (and the otel-thread-ctx
-    feature of libdd-library-config) under cfg(target_os = "linux"), and its
-    build.rs panics outside x86_64/aarch64 (gotcha 78). It needs the same
-    narrowing as ddtrace patch 0001, including the Rust cfg gates in
-    otel_thread_ctx.rs/lib.rs and a Python-side fallback where one is used.
-  - setup.py adds the `crashtracker` feature whenever NATIVE_PROFILING (Linux/
-    Darwin, 64-bit, Python < 3.16). libdd-crashtracker/libdd-libunwind-sys
-    only support x86_64/aarch64, so gate it by machine as ddtrace patch 0002
-    does. profiling, stats, ffe and rc-agentless do not need a gate.
-  - The Cargo deps are libdatadog git rev v52.0.0. Run
-    `cargo metadata --filter-platform riscv64gc-unknown-linux-gnu` (gotcha 78)
-    to look for any other two-arm target_arch crates. libdd-ipc uses the
-    one_way_shm_futex feature.
-  Tests: there are no public upstream tests. Smoke-test the installed wheel:
-  import _ddtrace_native._native, _msgpack (packb round trip), _threads and
-  the profiling extensions, and assert the .so files are in the wheel.
-  Crashtracker and otel-thread-ctx will be absent on riscv64.
-  Risks: building the libdatadog crate tree with LTO is slow on riscv64.
-  setup.py lets CARGO_PROFILE_RELEASE_* be overridden. The musllinux Rust
-  target may need the same -crt-static rustflag that .cargo/config.toml sets
-  for x86_64/aarch64 musl.
+  Local run: porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  under QEMU (binfmt flags POCF), cibuildwheel 4.2.0 with the workflow's
+  env, cp312-manylinux_riscv64, about 115 min in total. The Rust deps took
+  about 43 min, the first fat-LTO _native build about 28 min, then the CMake
+  profiler. cibuildwheel built and repaired
+  ddtrace_native-0.5.0-cp312-cp312-manylinux_2_39_riscv64.whl. Its test step
+  failed only on the path (test sources are staged at ddtrace-native/tests),
+  which the commit fixes. The staged smoke suite (19 tests, validated first on
+  upstream's x86_64 wheel) passed 19/19 on the riscv64-built extensions in
+  manylinux_2_39_riscv64. The redundant second _native build was seen
+  before the 0001 fix. Left to CI: the fixed test command, the post-build
+  wheel/licence assertions, every musllinux leg (the rustup musl host, and
+  whether auditwheel vendors libstdc++) and cp311/313/314/315.
+
+  Next: the orchestrator dispatches the 0.5.0 build on the PR branch. On a
+  red run, repair from its log. A wedged musllinux rustc is a known flake
+  (rerun once).
