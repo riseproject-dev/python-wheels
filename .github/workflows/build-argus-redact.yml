@@ -51,7 +51,6 @@ jobs:
       repository: "wan9yu/argus-redact"
       ref: "v${{ matrix.version }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # argus-redact's pyproject.toml ships no [tool.cibuildwheel], so the
       # Rust toolchain its maturin backend needs is installed in-container.
@@ -80,6 +79,12 @@ jobs:
       # from the checkout (upstream runs them editable), and x86-tuned wall-clock ceilings.
       # 0.8.24 renamed the source-lint tests to test_*_should_*: both names are
       # listed, and the one a version lacks matches nothing.
+      # On musllinux only, the restore GIL-release speedup test is deselected:
+      # restore allocates a 4000-entry key map per call, and musl's malloc
+      # serialises threads that allocate, so 4 threads run slower than 1
+      # (0.75x on the riscv64 runners, 0.43x natively on x86_64 musllinux;
+      # glibc passes). The binding does release the GIL (py.detach), and the
+      # detect_l1 and replace variants still run. 0.8.23 renamed the test.
       cibw-test-command: >
         cd argus-redact &&
         python -c "from argus_redact import redact; redacted, key = redact('张三的电话是13812345678', names=['张三'], lang='zh', salt=42); assert '张三' not in redacted; assert '13812345678' not in redacted" &&
@@ -151,6 +156,7 @@ jobs:
         --deselect tests/benchmark/test_performance.py::TestRegexPerformance::test_should_redact_medium_text_under_5ms
         --deselect tests/benchmark/test_performance.py::TestThroughput::test_should_process_1000_short_docs_under_1s
         --deselect tests/core/test_reserved_range_scanner.py::TestScanPerformance::test_should_scan_1kb_under_5ms
+        ${{ matrix.platform == 'musllinux' && '--deselect tests/architecture/test_gil_release.py::test_restore_releases_the_lock_so_threads_actually_parallelise --deselect tests/architecture/test_gil_release.py::test_restore_should_release_the_lock_so_threads_actually_parallelise' || '' }}
         tests
 
   publish:
