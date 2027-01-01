@@ -1,2 +1,46 @@
-status: queued
-worker: 53113844522
+status: triaged
+version: 0.5.13
+notes: |
+  Gap: PyPI grippo 0.5.13 (latest, requires-python >=3.11) ships only
+  cp311-abi3 wheels for manylinux_2_28 x86_64/aarch64, musllinux_1_2
+  x86_64/aarch64, macOS arm64 and win_amd64. It has no sdist and no riscv64
+  wheel, and pypi.riseproject.dev has no grippo. It has no runtime dependencies.
+
+  Source: https://github.com/hyperi-io/grippo-rs, tag v0.5.13 (matches the
+  PyPI version). It is Apache-2.0 (root LICENSE, and license = "Apache-2.0"
+  with license-files = ["LICENSES/*"] in grippo-py/pyproject.toml). The
+  LICENSES/ dirs hold third-party test-fixture/corpus licences.
+
+  Build: Rust/PyO3 via maturin (>=1.16,<2) from grippo-py/ (its own cargo
+  workspace with its own Cargo.lock, path dep on ../crates/grippo). It uses
+  module-name grippo._grippo, python-source "python", pyo3 0.30 with
+  abi3-py311, and release profile lto=fat, codegen-units=1. There is no
+  sdist, so build from the checkout at the tag. rust-version is 1.100 and the
+  code uses cfg_select!, so a current stable toolchain is needed.
+  rust-toolchain.toml pins stable with targets x86_64/aarch64/wasm32 only. On
+  riscv64, rustup may try to add those targets or the llvm-tools-preview
+  component, so override with RUSTUP_TOOLCHAIN or check.
+  Upstream releases via the reusable workflow
+  hyperi-io/hyperi-ci/.github/workflows/rust-ci.yml@main, configured in
+  .hyperi-ci.yaml (python_bindings: publish: true, test_pythons 3.11, 3.14t,
+  3.15). Read that reusable workflow for the exact maturin and test commands.
+
+  Arch code: the SIMD kernels (crates/grippo/src/sub/kernel/...) are gated on
+  target_arch x86_64 and aarch64 NEON. Each has a
+  not(any(x86_64, aarch64)) scalar fallback (kernel.rs cfg_select! `_ => 0`,
+  ndjson, frame, json, program.rs), so riscv64 takes the portable paths. No
+  compile_error! is gated on the arch. stacker/psm 0.1.32 support riscv64.
+
+  Targets: 3.11-abi3 manylinux and musllinux (from check_versions.py).
+
+  Tests: grippo-py/tests (pytest, 42 entries, fixtures included). Test group
+  pins hypothesis==6.173.0, mypy==2.4.1, pygrok==1.0.0, pyyaml==6.0.3,
+  regex==2026.12.19 and tzdata==2026.6. regex has riscv64 manylinux and
+  musllinux wheels on PyPI. pyyaml 6.0.3 riscv64 manylinux and musllinux
+  wheels are on RISE. mypy has a py3-none-any wheel (RISE also has cp312+
+  manylinux). The rest are pure Python. Use PIP_EXTRA_INDEX_URL RISE with
+  PIP_PREFER_BINARY=true for the test env.
+
+  Risks: the fat LTO build of a large crate may be slow on riscv64. Some
+  tests may assert timings or SIMD-specific behaviour (check
+  stubtest_allow.txt and any arch-conditional tests).
