@@ -85,8 +85,9 @@ jobs:
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # pyzmq's cp314t riscv64 wheel is only on our registry.
       cibw-test-environment: "PIP_ONLY_BINARY=:all:"
+      # The reusable workflow stages test-sources under gpudb/ in the test cwd.
       cibw-test-sources: "smoke_test.py"
-      cibw-test-command: "python smoke_test.py"
+      cibw-test-command: "python gpudb/smoke_test.py"
 
   publish:
     name: Publish gpudb ${{ matrix.version }}
