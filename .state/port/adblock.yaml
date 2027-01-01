@@ -1,2 +1,44 @@
-status: queued
-worker: 53108470633
+status: triaged
+version: 0.6.0
+notes: |
+  Gap: adblock 0.6.0 (latest on PyPI, released 2022-07-17) ships cp37-abi3
+  wheels for manylinux x86_64/aarch64/armv7l, macOS and Windows, plus an sdist.
+  No riscv64 wheel on PyPI, none on pypi.riseproject.dev (404). No musllinux
+  wheels upstream, so the only target is 3.11-abi3:manylinux. No PR on
+  package/adblock, no build workflow on main.
+
+  Source: https://github.com/ArniDagur/python-adblock, tag 0.6.0 (not archived,
+  last push 2023-03-28, effectively unmaintained). License MIT OR Apache-2.0
+  (Cargo.toml license field, LICENSE-MIT and LICENSE-APACHE in the sdist and
+  repo). Python bindings to Brave's adblock-rust crate.
+
+  Build system: maturin (pyproject build-system requires maturin>=0.12,<0.13,
+  pyproject otherwise poetry metadata only), Rust crate with pyo3 0.16
+  (features abi3-py37, extension-module) and adblock ==0.5.6 (default features
+  off, full-regex-handling + embedded-domain-resolver). Cargo.lock is in the
+  repo at the tag (pyo3 0.16.5) but NOT in the sdist; build from the git
+  checkout to use the lock. No C dependencies, no ring; the Rust dependency
+  tree is pure Rust (regex, memchr, libc, serde, etc.).
+
+  Upstream recipe: .github/workflows/ci.yml at 0.6.0. Linux job runs
+  `maturin build -i python --release --out dist --target <triple>
+  --manylinux 2010|2014` inside a manylinux container with rustup stable, then
+  `pip install adblock --no-index --find-links dist`, `pip install pytest toml`,
+  `pytest -vv` from the repo root (tests/ directory: test_engine, test_metadata,
+  test_typestubs etc.; test_metadata reads Cargo.toml/pyproject.toml with toml,
+  so tests need the checkout), plus auditwheel-symbols and twine check.
+
+  Dependencies: no runtime requires_dist. Build: maturin 0.12.x has no riscv64
+  wheel (sdist only); RISE has maturin 1.x riscv64 wheels. Test: pytest, toml
+  are pure Python.
+
+  Risks for the port:
+  - CPython floor: upstream abi3 floor is cp37, must be a genuine cp311-abi3.
+    pyo3 0.16 only offers abi3-py37..abi3-py310 and caps the abi3 minor at 3.10,
+    so a real cp311-abi3 wheel likely needs a patch bumping pyo3 (>=0.18 has
+    abi3-py311) and adapting src/ to the newer pyo3 API, and possibly maturin
+    >=0.13/1.x. Verify the emitted wheel tag; never rename the wheel.
+  - pyo3 0.16 may reject running the build on interpreters newer than it knows
+    (PYO3_USE_ABI3_FORWARD_COMPATIBILITY) if not bumped.
+  - Old pinned crates (Rust 2018 edition, 2022 lock) may need a newer lock
+    entry to build with a current stable toolchain on riscv64.
