@@ -1,22 +1,27 @@
 status: backfilling
-run: 53139182610
-worker: 53147684739
+run: null
 notes: |
-  Run 53114784300 (attempt 1) failed in all four build jobs, for two
-  deterministic causes in build-vina.yml:
-  - musllinux cp311/cp312: before-all ran `dnf` on the Alpine image
-    (`sh: dnf: not found`, exit 127).
-  - manylinux cp311/cp312: the wheel built and installed (numpy 2.4.6
-    built from sdist in the test env, about 20 min), then
-    `python test_vina.py` failed: the test-source is staged as
-    vina/test_vina.py in the test cwd.
-  Fix commit `vina: fix build` (first fix for these problems): apk add
-  boost-dev swig on musllinux, dnf unchanged on manylinux; test command
-  `python vina/test_vina.py`.
-  Local check: cibuildwheel 4.2.0 under QEMU, cp311-musllinux_riscv64,
-  quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb:
-  build, auditwheel repair (boost libs bundled) and the test passed in
-  13 min (PIP_PREFER_BINARY=1 locally only, for numpy).
-  Next: the orchestrator dispatches a new build of 1.2.7 on main. If the
-  manylinux test path still fails, compare the staged path in the
-  "Testing wheel" log (mkdir -p .../test_cwd/vina).
+  Run 53139182610 (attempt 1) tested the first `vina: fix build`
+  (7c9d61829: apk on musllinux, test path vina/test_vina.py). Both
+  musllinux jobs passed, so that fix worked. Both manylinux jobs failed
+  at before_all, before any build: dnf "Failed to download metadata for
+  repo 'baseos': Cannot prepare internal mirrorlist: No URLs in
+  mirrorlist". mirrors.rockylinux.org returns "FAILED TO CONSTRUCT
+  FALLBACK" for the riscv64 BaseOS/AppStream/CRB repos (and for x86_64),
+  while dl.rockylinux.org serves their repodata. The outage was still
+  going on during this session, so a rerun would most likely fail the
+  same way.
+  New fix commit `vina: fix build`: before_all runs
+  riscv64-before-all.sh, which pre-build writes. It runs apk on
+  musllinux. On manylinux it runs dnf, and when dnf fails it switches the
+  rocky*.repo files from mirrorlist/metalink to their commented-out
+  dl.rockylinux.org baseurl and runs dnf again.
+  Local check under QEMU, cibuildwheel 4.2.0,
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420:
+  the old command reproduced the error; cp311-manylinux took the
+  fallback, then built, repaired and passed the test in 11 min. The apk
+  branch passed in
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb.
+  Next: the orchestrator dispatches 1.2.7 on main. If dnf fails even
+  against dl.rockylinux.org, that server is also down: judge it a flake
+  (rerun), not a build defect.
