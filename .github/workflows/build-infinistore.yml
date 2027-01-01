@@ -1,0 +1,191 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+#
+# This workflow is based on: https://github.com/bd-iaas-us/infiniStore/blob/7e3fc858e3b206880a55e4ca03b8e192ec2e43d2/build_manylinux_wheels.sh (and Dockerfile.build)
+name: Build infinistore wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/infinistore.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-infinistore.yml'
+      - 'docs/packages/infinistore.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: infinistore
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build infinistore ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      INFINISTORE_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Resolve the upstream commit of ${{ env.INFINISTORE_VERSION }}
+        id: ref
+        # Upstream tags no release: setup.py versions a wheel as <last tag>.<commits since it>.
+        run: |
+          case "$INFINISTORE_VERSION" in
+            0.2.35) echo "sha=7e3fc858e3b206880a55e4ca03b8e192ec2e43d2" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::no upstream commit known for infinistore $INFINISTORE_VERSION"; exit 1 ;;
+          esac
+
+      - name: Checkout infiniStore ${{ steps.ref.outputs.sha }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: bd-iaas-us/infiniStore
+          ref: ${{ steps.ref.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The 0.2.33 tag was added after the 0.2.35 upload; with it, setup.py would version the wheel 0.2.33.2.
+      - name: Drop tags newer than the release
+        run: git tag -d 0.2.33
+
+      - name: Write the build script
+        run: |
+          cat > build.sh <<'BUILD_SCRIPT'
+          set -euxo pipefail
+          dnf install -y rdma-core-devel libuv-devel boost-devel
+          git config --global --add safe.directory '*'
+
+          build_dep() {
+            git clone --recurse-submodules "https://github.com/$1.git" "/tmp/$2"
+            git -C "/tmp/$2" -c advice.detachedHead=false checkout "$3"
+            git -C "/tmp/$2" submodule update --recursive
+            cmake -S "/tmp/$2" -B "/tmp/$2/build" -G "Unix Makefiles" "${@:4}"
+            cmake --build "/tmp/$2/build" -j"$(nproc)"
+            cmake --install "/tmp/$2/build"
+          }
+          build_dep gabime/spdlog spdlog f355b3d -DSPDLOG_BUILD_EXAMPLE=OFF
+          build_dep fmtlib/fmt fmt 9cf9f38 -DFMT_TEST=OFF -DFMT_DOC=OFF
+          # flatbuffers 33e2d80 requires CMake 2.8, which the image's CMake 4 refuses.
+          build_dep google/flatbuffers flatbuffers 33e2d80 -DFLATBUFFERS_BUILD_TESTS=OFF -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+
+          PY=/opt/python/${PYTHON_TAG}-${PYTHON_TAG}/bin/python${PYTHON_VERSION}
+          "$PY" -m pip install setuptools wheel pybind11
+
+          cp /tmp/spdlog/LICENSE LICENSE.spdlog
+          cp /tmp/fmt/LICENSE LICENSE.fmt
+          cp /tmp/flatbuffers/LICENSE.txt LICENSE.flatbuffers
+          cp "$("$PY" -c 'import pybind11, pathlib; print(pathlib.Path(pybind11.__file__).parent)')"/../pybind11-*.dist-info/licenses/LICENSE LICENSE.pybind11
+          cp /usr/share/licenses/libuv/LICENSE LICENSE.libuv
+          cp /usr/share/licenses/libuv/LICENSE-extra LICENSE.libuv-extra
+          cp /usr/share/licenses/boost-stacktrace/LICENSE_1_0.txt LICENSE.boost
+
+          make -C src clean
+          make -C src manylinux PYTHON="$PY" -j"$(nproc)"
+          "$PY" setup.py bdist_wheel
+          auditwheel repair dist/*.whl --exclude libibverbs.so.1 -w wheelhouse
+          BUILD_SCRIPT
+
+      - name: Build the wheel
+        run: |
+          docker run --rm \
+            -v "$(pwd)":/project \
+            -w /project \
+            -e PYTHON_TAG="${{ matrix.python }}" \
+            -e PYTHON_VERSION="${{ matrix.python-version }}" \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash build.sh
+
+      - name: Check the wheel
+        run: |
+          set -euo pipefail
+          ls wheelhouse
+          wheel=$(ls wheelhouse/infinistore-${INFINISTORE_VERSION}-${{ matrix.wheel-tag }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_*_riscv64.whl)
+          unzip -l "$wheel" | tee contents.txt
+          pyver="${{ matrix.python-version }}"
+          grep -E "infinistore/_infinistore\.cpython-${pyver/./}-riscv64-linux-gnu\.so$" contents.txt
+          for dep in spdlog fmt flatbuffers pybind11 libuv libuv-extra boost; do
+            grep -E "\.dist-info/licenses/LICENSE\.${dep}$" contents.txt
+          done
+          ! grep libibverbs contents.txt
+
+      - name: Test the wheel
+        # Upstream's pytest suite needs an active RDMA device, which the runners lack.
+        run: |
+          cat > test.sh <<'TEST_SCRIPT'
+          set -euxo pipefail
+          dnf install -y libibverbs
+          /opt/python/${PYTHON_TAG}-${PYTHON_TAG}/bin/python${PYTHON_VERSION} -m venv /venv
+          . /venv/bin/activate
+          pip install /project/wheelhouse/*.whl
+          cd /tmp
+          infinistore --help
+          python - <<'PY'
+          import infinistore
+          from infinistore import _infinistore
+          print(infinistore.__file__, _infinistore.__file__)
+          infinistore.Logger.set_log_level("info")
+          infinistore.Logger.info("infinistore imported")
+          infinistore.purge_kv_map()
+          assert infinistore.get_kvmap_len() == 0
+          infinistore.ClientConfig(host_addr="127.0.0.1", service_port=22345, connection_type=infinistore.TYPE_TCP).verify()
+          PY
+          TEST_SCRIPT
+          docker run --rm \
+            -v "$(pwd)":/project \
+            -e PYTHON_TAG="${{ matrix.python }}" \
+            -e PYTHON_VERSION="${{ matrix.python-version }}" \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple \
+            -e PIP_PREFER_BINARY=true \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash /project/test.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: infinistore-${{ env.INFINISTORE_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish infinistore ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: infinistore
+      version: ${{ matrix.version }}
