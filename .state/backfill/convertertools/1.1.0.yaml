@@ -1,3 +1,18 @@
 status: backfilling
-run: 53116505412
-worker: 53119768408
+run: null
+notes: |
+  Run 53116505412 (attempt 1): all 10 build jobs built and repaired their
+  wheels, then failed the test step with "ERROR: file or directory not
+  found: tests". _build-cibuildwheel.yml rewrites test-sources "tests" to
+  "convertertools/tests", and cibuildwheel copies it to
+  test_cwd/convertertools/tests, but the test command ran pytest on "tests".
+  Fix (first "convertertools: fix build" commit): the test command runs
+  pytest on convertertools/tests and ignores convertertools/tests/benchmarks.
+  Checked locally with cibuildwheel 4.2.0 under QEMU, using the job's CIBW_*
+  settings, on the v1.1.0 checkout. manylinux_2_39_riscv64@sha256:007f0400...
+  and musllinux_1_2_riscv64@sha256:05136532...: the old command reproduced
+  the CI error on cp311-manylinux. The new one passed the .so check and
+  9 tests on cp311-manylinux and cp314t-musllinux, about 3 minutes each.
+  Next: the orchestrator dispatches a new build on main. If it fails in
+  the test step again, compare the test_cwd layout in the log with the
+  paths in the test command.
