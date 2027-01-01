@@ -1,2 +1,40 @@
-status: queued
-worker: 53134528463
+status: triaged
+version: 0.9.8
+notes: |
+  Genuine riscv64 gap. 0.9.8 (latest on PyPI, tag 0.9.8 in
+  medspacy/medspacy-unqlite, master last pushed 2025-05-16, not archived)
+  ships cp38-cp313 wheels for manylinux_2_17/musllinux_1_2 x86_64, macOS and
+  Windows only, plus an sdist. pypi.riseproject.dev has nothing for it.
+  It is a fork of coleifer/unqlite-python (PyPI `unqlite`, no riscv64 wheel
+  either) used by the medspacy stack (medspacy_quickumls / medspacy).
+
+  Build: setuptools + Cython (pyproject requires setuptools, wheel,
+  cython>=3.0). One C extension `unqlite` from unqlite.pyx plus the vendored
+  single-file engine src/unqlite.c (UNQLITE_ENABLE_THREADS, links pthread).
+  The only arch-specific code (src/unqlite.c:30651, x86 rotate asm) is behind
+  `__i386__ || __x86_64__` with a portable C fallback. The sdist built a
+  cp312 wheel on x86_64 with `pyproject-build --wheel` and no extra
+  toolchain.
+
+  Upstream recipe: .github/workflows/build_publish.yml at tag 0.9.8,
+  cibuildwheel v2.23.3, CIBW_BEFORE_BUILD "pip install Cython",
+  CIBW_ENVIRONMENT CFLAGS='-O3 -g0 -mtune=generic -pipe -fPIC' LDFLAGS='-fPIC',
+  CIBW_TEST_COMMAND `python {package}/tests.py` (unittest, stdlib only).
+  sdist via `python -m build --sdist`. Build from the checkout at the tag;
+  setup.py hard-codes version 0.9.8, tag == version.
+
+  Dependencies: no runtime requirements. Build deps setuptools, wheel and
+  Cython are available for riscv64 (Cython has a pure py3-none-any wheel).
+  Test needs nothing beyond the wheel.
+
+  Targets: 3.11-3.13 x manylinux/musllinux (from check_versions, CPython
+  floor applied). Upstream builds no cp314.
+
+  License: MIT (LICENSE, Charles Leifer; LICENSE_MIT, medspacy) for the
+  bindings, BSD-2-Clause for the vendored UnQLite engine (Symisc Systems
+  header in src/unqlite.c). setup.cfg license_files ships both MIT files
+  only; the BSD notice lives in the C source header.
+
+  Risks: low. Cython 3 regenerates unqlite.c at build time (the shipped
+  pre-generated unqlite.c is only a fallback). Large single TU (~60k lines)
+  compiles at -O3 but is modest in time.
