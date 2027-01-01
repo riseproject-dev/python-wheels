@@ -1,0 +1,199 @@
+# SPDX-FileCopyrightText: 2027 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/wislertt/zerv/blob/v1.0.10/.github/workflows/build.yml
+# (`bake build`, scripts/bakefile/mixins/wheel.py) and the python job of its test.yml.
+name: Build zerv-version wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/zerv-version.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-zerv-version.yml'
+      - 'docs/packages/zerv-version.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # The maturin of upstream's uv.lock for v1.0.10.
+  MATURIN_VERSION: '1.17.3'
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: zerv-version
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build zerv-version ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+
+    env:
+      ZERV_VERSION: ${{ matrix.version }}
+      # Upstream cross-builds manylinux_2_17 with zig; the riscv64 manylinux image is 2_39.
+      COMPATIBILITY: ${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || 'manylinux_2_39' }}
+      IMAGE: quay.io/pypa/${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || 'manylinux_2_39' }}_riscv64
+      TARGET: riscv64gc-unknown-linux-${{ matrix.platform == 'musllinux' && 'musl' || 'gnu' }}
+      # Upstream's musl binaries are static; the riscv64 musl toolchain links dynamically by default.
+      RUSTFLAGS: ${{ matrix.platform == 'musllinux' && '-C target-feature=+crt-static' || '' }}
+
+    steps:
+      - name: Checkout zerv v${{ env.ZERV_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: wislertt/zerv
+          ref: v${{ env.ZERV_VERSION }}
+          persist-credentials: false
+
+      - name: Set the version
+        run: |
+          # Upstream's release stamps the tag version over the 0.0.0 placeholders.
+          for file in rust/Cargo.toml python/pyproject.toml; do
+            sed -i '0,/^version = "0.0.0"/s//version = "'"${ZERV_VERSION}"'"/' "${file}"
+            grep -qx "version = \"${ZERV_VERSION}\".*" "${file}"
+          done
+
+      - name: Build wheel
+        run: |
+          docker run --rm -i -v "${PWD}":/zerv -w /zerv \
+            -e ZERV_VERSION -e COMPATIBILITY -e MATURIN_VERSION -e TARGET -e RUSTFLAGS \
+            "${IMAGE}" bash -s <<'EOF'
+          set -euxo pipefail
+
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          . "${HOME}/.cargo/env"
+          rustup toolchain install
+          rustc -vV
+
+          /opt/python/cp312-cp312/bin/python -m pip install "maturin==${MATURIN_VERSION}"
+          cd python
+          /opt/python/cp312-cp312/bin/maturin build --release --strip --out /zerv/dist --target "${TARGET}" --compatibility "${COMPATIBILITY}"
+          EOF
+
+      - name: Check the wheel
+        run: |
+          python3 - <<'EOF'
+          import os
+          import re
+          import zipfile
+          from pathlib import Path
+
+          version = os.environ["ZERV_VERSION"]
+          compatibility = os.environ["COMPATIBILITY"]
+          wheels = sorted(Path("dist").glob("*.whl"))
+          expected = f"zerv_version-{version}-py3-none-{compatibility}_riscv64.whl"
+          assert [w.name for w in wheels] == [expected], wheels
+          with zipfile.ZipFile(wheels[0]) as zf:
+              grafted = [n for n in zf.namelist() if n.startswith(("zerv_version.libs/", "zerv_version.scripts/"))]
+              assert not grafted, f"the binary needs vendored libraries: {grafted}"
+              binary = zf.read(f"zerv_version-{version}.data/scripts/zerv")
+              zf.getinfo(f"zerv_version-{version}.dist-info/licenses/LICENSE")
+          assert binary[:4] == b"\x7fELF" and int.from_bytes(binary[18:20], "little") == 243, "not a riscv64 ELF"
+
+          # Upstream's _check_wheel_glibc: the tag has to match the binary's libc.
+          glibc = {
+              tuple(int(p) for p in m.split("."))
+              for m in re.findall(r"GLIBC_(\d+(?:\.\d+)*)", binary.decode("ascii", errors="ignore"))
+          }
+          if compatibility.startswith("musllinux"):
+              assert not glibc, f"musl binary references glibc: {sorted(glibc)}"
+              assert b"/lib/ld-musl-" not in binary, "musl binary is not static"
+          else:
+              assert max(glibc, default=(0,)) <= (2, 39), f"binary needs glibc {max(glibc)}"
+          print(wheels[0].name, len(binary), "bytes, glibc", max(glibc, default=None))
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: zerv-version-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheels:
+    name: Test zerv-version ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      ZERV_VERSION: ${{ matrix.version }}
+      IMAGE: quay.io/pypa/${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || 'manylinux_2_39' }}_riscv64
+      PYTHON: /opt/python/${{ matrix.python }}-${{ matrix.python }}/bin/python
+
+    steps:
+      - name: Checkout zerv v${{ env.ZERV_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: wislertt/zerv
+          ref: v${{ env.ZERV_VERSION }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: zerv-version-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist
+
+      - name: Test wheel
+        run: |
+          docker run --rm -i -v "${PWD}":/zerv -w /zerv -e PYTHON -e ZERV_VERSION "${IMAGE}" bash -s <<'EOF'
+          set -euxo pipefail
+          git config --global --add safe.directory /zerv
+
+          "${PYTHON}" -m venv /venv
+          /venv/bin/pip install --only-binary=:all: --find-links dist zerv-version pytest pytest-xdist
+          test "$(/venv/bin/zerv --version)" = "zerv ${ZERV_VERSION}"
+          /venv/bin/python -c 'import zerv._find_zerv as f; p = f.find_zerv_bin(); print(p); assert p.startswith("/venv/")'
+
+          # Upstream's python-package tests. Its conftest.py only symlinks a target/ build
+          # over the installed binary, which would test the checkout instead of the wheel.
+          cd python
+          /venv/bin/python -m pytest tests --noconftest -n auto
+          EOF
+
+  publish:
+    name: Publish zerv-version ${{ matrix.version }}
+    needs: [setup, build_wheels, test_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: zerv-version
+      version: ${{ matrix.version }}
