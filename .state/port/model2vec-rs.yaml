@@ -1,6 +1,6 @@
 status: porting
 version: 0.6.1
-run: null
+run: 53119601143
 notes: |
   Port implemented on package/model2vec-rs (one commit): .github/workflows/build-model2vec-rs.yml
   and patches/model2vec-rs/0.6.1/0001-python-Cargo.toml-bump-abi3-floor-to-py311.patch. No PR
