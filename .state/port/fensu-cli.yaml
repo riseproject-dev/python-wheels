@@ -1,34 +1,4 @@
-status: porting
-version: 0.33.4
-run: 53167675348
+status: queued
 notes: |
-  Triage holds: fensu-cli 0.33.4 (still the latest on PyPI) ships
-  py3-none wheels for manylinux x86_64/aarch64, macOS and Windows only; the
-  RISE index has no fensu-cli page. fensu (.state/port/fensu.yaml) waits for
-  fensu-cli==0.33.4. The package file on main declares 0.16.0..0.33.4 (the
-  orchestrator declared the older ones); this port builds 0.33.4 only. Older
-  tags checked (v0.16.0, v0.25.0) keep the same packages/fensu-cli layout.
-
-  Local package/fensu-cli adds .github/workflows/build-fensu-cli.yml only
-  (no patches, no package file change). It mirrors upstream publish.yml's
-  "Build native CLI wheel" step: maturin-action with rust 1.95.0, manylinux
-  2_39, working-directory packages/fensu-cli, --interpreter python3.12,
-  then upstream's `wheel tags --python-tag py3 --abi-tag none` retag (a
-  no-op with maturin 1.17.3, which already emits py3-none). The repo-root
-  LICENSE is copied next to packages/fensu-cli/pyproject.toml so maturin
-  includes it (upstream's wheel has none). Tests replay upstream's Rust
-  integration tests tests/init (sveltekit init writes the exact fensu.toml)
-  and tests/dupes (rust exact/renamed clones linked, unrelated not).
-
-  Local validation: full workflow build steps in
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420
-  under QEMU took 93 min and produced
-  fensu_cli-0.33.4-py3-none-manylinux_2_39_riscv64.whl (riscv64 ELF
-  .data/scripts/fensu, dist-info/licenses/LICENSE, CycloneDX SBOM); the
-  "Check wheel contents" step passed. Both test steps passed on that wheel
-  in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  (its system pip 24.0 cannot install riscv64 manylinux wheels; CI installs
-  with uv). Left to CI: the native runner build, the uv test job, publish.
-
-  Next: the orchestrator dispatches the PR build of 0.33.4; a red run gets
-  a repair worker.
+  Queued by the orchestrator. A blocked package waits for it:
+  - fensu-cli==0.33.4, for fensu

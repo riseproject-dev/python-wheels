@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 2.0.4
 notes: |
   Gap: parsing 2.0.4 (latest on PyPI, tag v2.0.4 of
