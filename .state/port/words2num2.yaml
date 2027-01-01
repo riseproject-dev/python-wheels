@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- num2words2
+status: queued
 notes: |
   Triaged 2027-01-01. Latest PyPI release is 0.11.0 (uploaded 2026-12-17). PyPI
   ships cp38-abi3 wheels for manylinux2014 x86_64/aarch64, macOS and Windows,
@@ -45,3 +43,5 @@ notes: |
   test_panic_backstop.py relies on it. The test imports are stdlib, pytest,
   words2num2 and num2words2 only. The test_multilang.py sweep is marked `slow`
   (about 40s on x86).
+
+  Unblocked by the orchestrator: num2words2 now available.
