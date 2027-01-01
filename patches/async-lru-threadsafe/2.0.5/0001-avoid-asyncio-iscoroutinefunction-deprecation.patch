@@ -1,0 +1,32 @@
+Upstream-Status: Backport [https://github.com/BobTheBuidler/faster-async-lru/commit/3bb031c52f4a6d9007db35eb7bffc38d9482d4fe]
+
+Use inspect.iscoroutinefunction on Python 3.14 and later, where
+asyncio.iscoroutinefunction is deprecated. The DeprecationWarning it emits
+is an error under the pytest filterwarnings of setup.cfg, so every cp314 and
+cp314t test run failed. The committed build/ C sources are not patched:
+mypycify regenerates them from async_lru/__init__.py at build time.
+
+diff --git a/async_lru/__init__.py b/async_lru/__init__.py
+index e1090aa..5da105c 100644
+--- a/async_lru/__init__.py
++++ b/async_lru/__init__.py
+@@ -56,6 +56,10 @@ get_running_loop: Final = asyncio.get_running_loop
+ shield: Final = asyncio.shield
+ 
+ markcoroutinefunction: Final = getattr(inspect, "markcoroutinefunction", None)
++if sys.version_info >= (3, 14):
++    iscoroutinefunction: Final = inspect.iscoroutinefunction
++else:
++    iscoroutinefunction: Final = asyncio.iscoroutinefunction
+ 
+ 
+ @final
+@@ -348,7 +352,7 @@ def _make_wrapper(
+         while isinstance(origin, (partial, partialmethod)):
+             origin = origin.func
+ 
+-        if not asyncio.iscoroutinefunction(origin) and not os.environ.get("ASYNC_LRU_ALLOW_SYNC"):
++        if not iscoroutinefunction(origin) and not os.environ.get("ASYNC_LRU_ALLOW_SYNC"):
+             raise RuntimeError(f"Coroutine function is required, got {fn!r}")
+ 
+         # functools.partialmethod support

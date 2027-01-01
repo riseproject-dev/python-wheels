@@ -3,6 +3,7 @@ source-code: https://github.com/BobTheBuidler/faster-async-lru
 license: MIT
 versions:
 - version: 2.0.5
+  patched: true
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
