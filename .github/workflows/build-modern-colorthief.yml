@@ -50,6 +50,7 @@ jobs:
 
     env:
       MODERN_COLORTHIEF_VERSION: ${{ matrix.version }}
+      IMAGE: quay.io/pypa/musllinux_1_2_riscv64
 
     steps:
       - name: Checkout modern_colorthief ${{ env.MODERN_COLORTHIEF_VERSION }}
@@ -67,13 +68,53 @@ jobs:
           echo "value=python${v:0:1}.${v:1}" >> "$GITHUB_OUTPUT"
 
       - name: Build wheel
+        if: matrix.platform == 'manylinux'
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
           target: riscv64gc-unknown-linux-gnu
           args: --release --strip -i ${{ steps.interp.outputs.value }} --out dist
           manylinux: '2_39'
 
+      # The action maps no musllinux image for a riscv64 host.
+      - name: Build wheel (musllinux)
+        if: matrix.platform == 'musllinux'
+        env:
+          INTERP: ${{ steps.interp.outputs.value }}
+        run: |
+          docker run --rm -e INTERP -v "$PWD:/io" -w /io "$IMAGE" sh -euc '
+            curl --proto "=https" --tlsv1.2 -sSf --retry 5 --retry-all-errors https://sh.rustup.rs \
+              | sh -s -- -y --profile minimal
+            export PATH="$HOME/.cargo/bin:$PATH"
+            rustc -vV
+            python3.12 -m venv /tmp/tools
+            /tmp/tools/bin/pip install "maturin>=1.4,<2.0"
+            /tmp/tools/bin/maturin build --release --strip -i "$INTERP" --out dist \
+              --target riscv64gc-unknown-linux-musl --compatibility musllinux_1_2'
+
+      - name: Check wheel tag
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import sys
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          tag = "${{ matrix.python }}"
+          expected = f"-{tag.removesuffix('t')}-{tag}-${{ matrix.platform }}_"
+          assert expected in wheels[0], (expected, wheels[0])
+          EOF
+
+      - name: Run Python unit tests (musllinux)
+        if: matrix.platform == 'musllinux'
+        env:
+          INTERP: ${{ steps.interp.outputs.value }}
+        run: |
+          docker run --rm -e INTERP -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -v "$PWD:/src:ro" -w /src "$IMAGE" sh -euc '
+              "$INTERP" -m venv /venv
+              /venv/bin/python -m pip install --only-binary pillow dist/*.whl pytest Pillow
+              /venv/bin/python -m pytest -p no:cacheprovider tests/ -v'
+
       - name: Install Python
+        if: matrix.platform == 'manylinux'
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
           python-version: ${{ steps.interp.outputs.value }}
@@ -88,6 +129,7 @@ jobs:
       # newest Pillow; this makes uv fall back to the newest release that has
       # one instead of source-building it against missing libjpeg headers.
       - name: Run Python unit tests
+        if: matrix.platform == 'manylinux'
         env:
           UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
           UV_INDEX_STRATEGY: unsafe-best-match
@@ -101,9 +143,24 @@ jobs:
           path: dist/*.whl
           if-no-files-found: error
 
+  # auditwheel vendors libgcc_s into the musllinux wheels (gotcha 409).
+  gpl_sources:
+    name: Collect GPL sources for modern-colorthief ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: modern-colorthief
+      version: ${{ matrix.version }}
+      packages: gcc
+
   publish:
     name: Publish modern-colorthief ${{ matrix.version }}
-    needs: [setup, build_wheels]
+    needs: [setup, build_wheels, gpl_sources]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: false
@@ -119,3 +176,5 @@ jobs:
       matrix: ${{ needs.setup.outputs.matrix }}
       package: modern-colorthief
       version: ${{ matrix.version }}
+      gpl-sources-artifact: modern-colorthief-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
