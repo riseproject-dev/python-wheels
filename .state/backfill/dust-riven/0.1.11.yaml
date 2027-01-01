@@ -1,6 +1,5 @@
 status: backfilling
 run: 53144819174
-rerun: true
 notes: |
   Run 53144819174 (attempt 1, on e1da1748a, after the timeout raise
   43633dfd9 "dust-riven: fix build", 60 -> 120 min): 11 of 12 build jobs
