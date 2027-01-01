@@ -44,30 +44,20 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build earshot ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
+    name: Build earshot ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        include:
-          # bindings/py/Cargo.toml hardcodes pyo3's abi3-py38 feature; the riscv64
-          # image has no cp38, so patches/ bumps it to abi3-py39.
-          - tag: cp39-abi3
-            build: >-
-              cp39-manylinux_riscv64 cp310-manylinux_riscv64
-              cp311-manylinux_riscv64 cp312-manylinux_riscv64
-              cp313-manylinux_riscv64 cp314-manylinux_riscv64
-          - tag: cp314t
-            build: cp314t-manylinux_riscv64
-
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: "earshot"
       version: "${{ matrix.version }}"
       repository: "pykeio/earshot"
       ref: "${{ matrix.version }}"
-      artifact-tag: "${{ matrix.tag }}-manylinux_riscv64"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
 
+      # Raises pyo3's abi3-py38 to abi3-py311, the RISE CPython floor.
       patches: true
       pre-build: |-
         # maturin globs LICEN[CS]E* relative to the pyproject directory, so
@@ -75,17 +65,36 @@ jobs:
         cp LICENSE-MIT LICENSE-APACHE bindings/py/
 
       cibw-package-dir: "bindings/py"
-      # musllinux is dropped: numpy, imported by the extension, has no
-      # musllinux riscv64 wheel to test against.
-      cibw-build: "${{ matrix.build }}"
+      cibw-build: >-
+        cp311-${{ matrix.platform }}_riscv64 cp312-${{ matrix.platform }}_riscv64
+        cp313-${{ matrix.platform }}_riscv64 cp314-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y"
-      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
       cibw-test-environment: "PIP_ONLY_BINARY=numpy"
-      cibw-test-command: "python -c \" import earshot, numpy as np; from earshot import Detector; assert earshot._earshot.__file__.endswith('.so'), earshot._earshot.__file__; d = Detector(); score = d.predict_i16([0] * 256); assert 0.0 <= score <= 1.0; t = np.arange(256) / 16000.0; score = d.predict_f32((0.5 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)); assert 0.0 <= score <= 1.0; print('earshot smoke test OK') \""
+      cibw-test-command: "python -c \"import earshot, numpy as np; from earshot import Detector; assert earshot._earshot.__file__.endswith('.abi3.so'), earshot._earshot.__file__; d = Detector(); score = d.predict_i16([0] * 256); assert 0.0 <= score <= 1.0; t = np.arange(256) / 16000.0; score = d.predict_f32((0.5 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)); assert 0.0 <= score <= 1.0; print('earshot smoke test OK')\""
+
+  # The musllinux wheel vendors libgcc_s.
+  gpl_sources:
+    name: Collect GPL sources for earshot ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: earshot
+      version: ${{ matrix.version }}
+      packages: gcc
 
   publish:
     name: Publish earshot ${{ matrix.version }}
-    needs: [setup, build_wheels]
+    needs: [setup, build_wheels, gpl_sources]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: false
@@ -101,3 +110,5 @@ jobs:
       matrix: ${{ needs.setup.outputs.matrix }}
       package: earshot
       version: ${{ matrix.version }}
+      gpl-sources-artifact: earshot-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
