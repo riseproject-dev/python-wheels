@@ -27000,7 +27000,7 @@
   },"3857": {
     "doc": "faster-hexbytes",
     "title": "faster-hexbytes",
-    "content": "Source code: https://github.com/BobTheBuidler/faster-hexbytes . Select version: 1.3.10 (latest) 1.3.8 pip install faster-hexbytes --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-hexbytes-v1.3.10-20261228143843 . pip install faster-hexbytes==1.3.8 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-hexbytes-v1.3.8-20261228192659 . ",
+    "content": "Source code: https://github.com/BobTheBuidler/faster-hexbytes . Select version: 1.3.10 (latest) 1.3.8 1.3.5 pip install faster-hexbytes --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-hexbytes-v1.3.10-20261228143843 . pip install faster-hexbytes==1.3.8 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-hexbytes-v1.3.8-20261228192659 . pip install faster-hexbytes==1.3.5 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-hexbytes-v1.3.5-20270101151220 . ",
     "url": "/project/faster-hexbytes/#faster-hexbytes",
     
     "relUrl": "/project/faster-hexbytes/#faster-hexbytes"
