@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- async-lru-threadsafe==2.0.5
-- typed-envs
+status: queued
 notes: |
   Genuine gap. ez-a-sync 0.34.2 (latest on PyPI, requires-python >=3.10,<3.15)
   ships Cython-compiled wheels: cp310-cp313 manylinux x86_64/i686 and
@@ -37,3 +34,5 @@ notes: |
   Triage again once both entries are available. Expected targets then:
   3.11, 3.12, 3.13 x manylinux + musllinux (derive with
   check_versions.py --python-targets).
+
+  Unblocked by the orchestrator: async-lru-threadsafe==2.0.5, typed-envs now available.
