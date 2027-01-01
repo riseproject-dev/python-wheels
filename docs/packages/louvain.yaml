@@ -3,6 +3,16 @@ source-code: https://github.com/vtraag/louvain-igraph
 license: GPL-3.0-or-later
 versions:
 - version: 0.8.2
+  tag: louvain-v0.8.2-20270101183530
   files:
   - python: 3.11:manylinux
+    filename: louvain-0.8.2-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 85a0cf5a7c9c4495692d8f113a0491ae52b4bfb2ad4197639c97902285165cf3
+    requires-python: '>=3.7'
   - python: 3.11:musllinux
+    filename: louvain-0.8.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 6f153346d5652bebc4e41e12764e3451fc7dd97652318a4ad927d446288544a2
+    requires-python: '>=3.7'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
