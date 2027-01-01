@@ -246,7 +246,7 @@ jobs:
             RELEASE_PYTHON="${PYTHON_VERSION}" \
             PYPI_WHEEL_PLAT=manylinux_2_39_riscv64 \
             pypi-wheel
-          cp wheelhouse/*.whl /work/wheelhouse/
+          install -m 0644 wheelhouse/*.whl /work/wheelhouse/
           python3 -m pip install wheelhouse/*.whl --force-reinstall
 
           # Test with only the Qt runtime bundled in the wheel.
