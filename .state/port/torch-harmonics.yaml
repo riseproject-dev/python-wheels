@@ -1,2 +1,56 @@
-status: queued
-worker: 53110617733
+status: triaged
+version: 0.9.4
+notes: |
+  Gap: torch-harmonics 0.9.4 on PyPI ships only cp311-cp314
+  manylinux_2_24/2_28 x86_64 wheels and no sdist. The wheels hold real C++
+  torch extensions (torch_harmonics/disco/_C, torch_harmonics/attention/_C,
+  disco_helpers, attention_helpers). pypi.riseproject.dev has no
+  torch-harmonics. No PR on package/torch-harmonics.
+
+  Source: https://github.com/NVIDIA/torch-harmonics, tag v0.9.4. The license is
+  BSD-3-Clause (LICENSE.txt, the only license file, no vendored third-party
+  code). It is maintained (last push 2026-12-16) and requires Python >=3.11.
+
+  Build: setuptools + setuptools-scm (version from the git tag, so use
+  SETUPTOOLS_SCM_PRETEND_VERSION or a full-history checkout). setup.py imports
+  torch and builds torch.utils.cpp_extension CppExtensions, so it needs torch
+  installed in the build env (upstream builds with --no-build-isolation,
+  .github/requirements/wheel-build-env.txt pins pip/setuptools/wheel/
+  setuptools-scm). CUDA is optional and off by default
+  (TORCH_HARMONICS_BUILD_CUDA_EXTENSION=0, and torch.cuda unavailable), so the
+  CPU-only build needs no CUDA. No x86 intrinsics in the CPU kernels. Leave
+  TORCH_HARMONICS_NATIVE_CPU_ARCH unset (it adds -march=native).
+  Upstream recipe: .github/workflows/build_wheels.yml, the "cpu" row:
+  cibuildwheel 4.2.1, manylinux_2_28 image, CIBW_BEFORE_BUILD installs the
+  wheel-build-env.txt pins, torch==2.14.1 from the PyTorch CPU index and numpy.
+  CIBW_ENVIRONMENT sets TORCH_HARMONICS_ENABLE_OPENMP=1,
+  TORCH_HARMONICS_BUILD_CUDA_EXTENSION=0, MAX_JOBS=2 and
+  SETUPTOOLS_SCM_PRETEND_VERSION=<base>+torch<ver>.cpu. The repair command runs
+  auditwheel with --exclude for every .so in torch/lib (libtorch*, libc10,
+  libgomp ...) and LD_LIBRARY_PATH=torch/lib, then strips debug info. The
+  PyPI upload is a repack: plain version 0.9.4 with Requires-Dist
+  torch>=2.14.0,<2.15.0, while pyproject.toml says torch>=2.9.0. The
+  extension is ABI-bound to the torch minor it is built with, so build against
+  torch 2.14.x and keep the <2.15 pin in the wheel metadata (pin the torch
+  requirement, not the local version label).
+
+  Dependencies on riscv64: torch 2.14.0+cpu and 2.14.1+cpu are published on
+  pypi.riseproject.dev for cp311-cp314 and cp314t manylinux_2_39 (plain 2.14.1
+  is pending in docs/packages/torch.yaml; ==2.14.1 matches 2.14.1+cpu). numpy
+  and scipy have no riscv64 wheels on PyPI but RISE has them for cp311-cp314.
+  parameterized is py2.py3-none-any. torch's own runtime deps (sympy, networkx,
+  jinja2, filelock, fsspec, typing-extensions) are pure Python. Use
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
+  PIP_PREFER_BINARY=true in build and test envs; the RISE torch wheels are
+  manylinux_2_39, so the build image must be manylinux_2_39 riscv64.
+
+  Tests: upstream's test_serial.yml installs the CPU wheel with [dev] extras
+  and runs, from outside the source tree (pytest, not python -m pytest, to
+  avoid shadowing): pytest -ra --ignore-glob="**/test_distributed_*" ./tests/
+  and pytest -ra -c pyproject.toml --doctest-modules --pyargs torch_harmonics.
+
+  Risks: the test suite is heavy on a slow riscv64 runner (torch ops,
+  torch.compile may be exercised; TORCHINDUCTOR_COMPILE_THREADS=1 is set
+  upstream), so a timeout or test selection may be needed. Compile time of the
+  torch extensions under cibuildwheel on riscv64 is significant but bounded
+  (a dozen .cpp files). No cp314t: upstream publishes none.
