@@ -1,3 +1,15 @@
 status: backfilling
-run: 53053207714
-worker: 53076096860
+run: null
+notes: |
+  Run 53053207714 (attempt 1, cancelled): 8 of 9 build jobs green in 22-33
+  min each. Job 164280392156 (cp313-musllinux_riscv64, runner
+  riscv-runner-51) started "Compiling smoldot-light v0.1.0" at 23:44:33
+  and was stopped at its 180-minute timeout at 02:22:30. On the green
+  musllinux jobs that same crate took 5-6 min (cp314 on riscv-runner-26,
+  cp311 on riscv-runner-40), so this was probably a stall on that one
+  runner and not a slow build.
+  Fix: raised the build_wheels timeout-minutes input from 180 to 360 (one
+  rung, workflow YAML validated only). This is the first fix commit for
+  this version. If cp313-musllinux times out again at 360 while the other
+  jobs take about 30 min, look into a rustc/linker hang on musllinux cp313
+  rather than raising the limit again.
