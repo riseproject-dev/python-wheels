@@ -1,2 +1,43 @@
-status: queued
-worker: 53113841125
+status: triaged
+version: 1.23.0
+notes: |
+  Gap: iced-x86 1.23.0 (PyPI latest, requires_python ~=3.11) ships
+  cp311-abi3 wheels for manylinux2014 x86_64/aarch64, musllinux_1_2 x86_64,
+  macOS universal2 and Windows, plus PyPy wheels and an sdist. No riscv64
+  wheel on PyPI; pypi.riseproject.dev/simple/iced-x86/ is 404. No workflow
+  or PR (package/iced-x86) exists. Targets: 3.11-abi3:manylinux and
+  3.11-abi3:musllinux (2 matrix rows).
+
+  What it is: Python bindings (pyo3 0.30.1, features abi3-py311 +
+  extension-module) over the pure-Rust iced-x86 crate, an x86 disassembler/
+  assembler library. It decodes x86 as data; nothing in it is host-arch
+  specific (no target_arch / SIMD code). Crate deps: iced-x86 =1.23.0
+  (features serde, mvex), bincode 1.3.3, lazy_static, serde; all portable.
+
+  Source: monorepo https://github.com/icedland/iced, tag v1.23.0, Python
+  package in src/rust/iced-x86-py. License MIT (LICENSE.txt at the root
+  and in src/rust/iced-x86-py, SPDX header in setup.py).
+
+  Build system: setuptools + setuptools-rust (pyproject build-system
+  requires setuptools, wheel, setuptools-rust; all py3-none-any). No
+  Cargo.lock is committed; dependencies resolve from crates.io.
+  Upstream release recipe: .github/workflows/lang-python.yml (release
+  input) calls build/py-build-wheels-linux.sh <manylinux image>, which
+  docker-cp's src/rust into the container and runs
+  src/rust/iced-x86-py/build-wheels.sh: installs rustup (minimal),
+  seds the `#pathci` line in Cargo.toml to `path = "<repo>/src/rust/iced-x86"`
+  so the local crate is used instead of crates.io, then with cp311 runs
+  `python -m build --wheel --config-setting=--build-option=--py-limited-api=cp311`,
+  `auditwheel repair`, and tests the wheel on cp311..cp315:
+  `pip install pytest; pip install iced-x86 --no-index -f dist/ --only-binary iced-x86; pytest`
+  run from src/rust/iced-x86-py (tests/ directory, ~10 *_test.py files).
+  Sdist is built by `./build/build-python --sdist-only`.
+
+  Runtime deps: none. Test deps: pytest only.
+  Risks: the build-wheels.sh shape is a hand-driven container script, so the
+  port drives the manylinux/musllinux riscv64 container itself or maps it to
+  cibuildwheel; keep the #pathci substitution and the cp311 limited-API
+  build; verify the wheel tag is cp311-abi3. Rust compile with lto=true and
+  codegen-units=1 of a large generated crate may be slow on riscv64 runners.
+  Tests import from the installed wheel (package_dir src/), watch for
+  checkout shadowing since pytest runs in the project dir.
