@@ -16971,10 +16971,10 @@
   {
    "downloads": 87854,
    "name": "smoldot-light",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 87821,
@@ -17211,10 +17211,10 @@
   {
    "downloads": 84662,
    "name": "mecab-ko",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 84557,
@@ -18305,5 +18305,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Friday, 01 January 2027, 13:18:19 UTC"
+ "last_update": "Friday, 01 January 2027, 13:26:03 UTC"
 }
