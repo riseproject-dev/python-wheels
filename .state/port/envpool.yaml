@@ -1,6 +1,7 @@
 status: porting
 version: 1.3.0
 run: 53135701941
+worker: 53138516891
 notes: |
   2027-01-01. Draft PR #6582, version 1.3.0 (PyPI latest is 1.4.0, which the orchestrator declares and builds on main after the merge). No review comments on the PR.
 
