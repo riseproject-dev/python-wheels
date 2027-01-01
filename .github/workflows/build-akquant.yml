@@ -118,7 +118,7 @@ jobs:
           uv pip install --force-reinstall \
             --only-binary numpy --only-binary pandas --only-binary pyarrow \
             --only-binary polars-runtime-32 --only-binary pydantic-core \
-            dist/*.whl pytest httpx
+            dist/*.whl pytest httpx polars
           cd "$RUNNER_TEMP"
           python -c 'import akquant, akquant.akquant as m; assert m.__file__.endswith(".so"), m.__file__; print(akquant.__file__)'
           python -m pytest "${GITHUB_WORKSPACE}/tests" --rootdir "${GITHUB_WORKSPACE}" -p no:cacheprovider
