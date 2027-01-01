@@ -1,2 +1,53 @@
-status: queued
-worker: 53139488131
+status: triaged
+version: 1!1.0.1
+notes: |
+  Genuine riscv64 gap. PyPI latest is 1!1.0.1 (PEP 440 epoch 1, released
+  2026-12-03), with 8 py3-none-<platform> wheels: manylinux_2_34 and
+  musllinux_1_2 for x86_64/aarch64, macOS, Windows. No sdist, no riscv64
+  wheel, nothing on pypi.riseproject.dev (404). No prior PR; main had no
+  package file or workflow.
+
+  Shape: gotcha 145 (compiled CLI in .data/scripts), not a vendor blob.
+  Each wheel holds one file, pact_python_cli-1!1.0.1.data/scripts/pact
+  (~26 MB, the Rust `pact` binary), plus METADATA/WHEEL/LICENSE/RECORD.
+  WHEEL: Generator "pact-cli build-wheels.py", Root-Is-Purelib false.
+  No Python code and no runtime dependencies (requires_dist empty).
+
+  Source and recipe: https://github.com/pact-foundation/pact-cli, tag
+  v1.0.1. The wheel version is "1!" + tag without "v" (.postN for
+  packaging rebuilds), see .github/workflows/publish-pypi.yml. The binary
+  is built by cargo-dist 0.34.0 (release.yml, [workspace.metadata.dist]
+  in Cargo.toml, profile `dist`: opt-level z, lto, strip, codegen-units
+  1) for <arch>-unknown-linux-gnu and -musl; riscv64 targets are just not
+  listed. .github/scripts/build-wheels.py (stdlib only, uv script)
+  repacks pact-<target>.tar.xz into wheels through a hard-coded TARGETS
+  map (target triple -> platform tag); riscv64gc-unknown-linux-gnu /
+  -musl entries are needed (patch, or generate the wheel with the same
+  layout). Its Linux tags are set by hand (manylinux_2_34,
+  musllinux_1_2); pick the tag that matches the riscv64 build's glibc.
+  One wheel per platform serves every interpreter (py3-none), so the
+  matrix is one manylinux and one musllinux row.
+
+  Dependency audit: no Python deps at runtime or build time beyond uv to
+  run build-wheels.py. Rust crate deps from Cargo.lock at v1.0.1 with
+  native code: ring 0.17.14, aws-lc-sys 0.47.0, openssl-sys 0.9.118,
+  zstd-sys, onig_sys, prost-build (tonic/otel grpc); all known to build
+  for riscv64 (openssl-sys needs openssl headers in the image, or the
+  vendored feature). It pins pact_verifier_cli =1.5.2,
+  pact_mock_server_cli =2.0.2, pact-stub-server =0.7.1, pact-plugin-cli
+  =0.3.1, pact-broker-cli =1.0.1 from crates.io. pact-python-ffi (the
+  pact-reference Rust FFI) is already built here, which is a precedent
+  that the pact Rust stack compiles for riscv64.
+
+  Tests upstream: publish-pypi.yml smoke-tests the wheels with
+  `pip install --no-index --find-links dist pact-python-cli && pact --help`
+  on glibc and in python:3-alpine; test.yml runs `cargo nextest run`
+  (trycmd CLI snapshots). Mirror the smoke test on both platforms.
+
+  License: MIT (LICENSE at v1.0.1, Cargo.toml license = "MIT", wheel
+  License-Expression MIT). Bundled crates are statically linked; check
+  whether any is copyleft (aws-lc/openssl are Apache/ISC/OpenSSL style).
+
+  Risks: the epoch version string "1!1.0.1" in the package file and in
+  wheel names; long LTO release build of a large crate graph on riscv64;
+  musl build needs a musl Rust target in the musllinux image.
