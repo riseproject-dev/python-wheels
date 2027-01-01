@@ -1,3 +1,21 @@
 status: backfilling
-run: 53114784300
-worker: 53122370651
+run: null
+notes: |
+  Run 53114784300 (attempt 1) failed in all four build jobs, for two
+  deterministic causes in build-vina.yml:
+  - musllinux cp311/cp312: before-all ran `dnf` on the Alpine image
+    (`sh: dnf: not found`, exit 127).
+  - manylinux cp311/cp312: the wheel built and installed (numpy 2.4.6
+    built from sdist in the test env, about 20 min), then
+    `python test_vina.py` failed: the test-source is staged as
+    vina/test_vina.py in the test cwd.
+  Fix commit `vina: fix build` (first fix for these problems): apk add
+  boost-dev swig on musllinux, dnf unchanged on manylinux; test command
+  `python vina/test_vina.py`.
+  Local check: cibuildwheel 4.2.0 under QEMU, cp311-musllinux_riscv64,
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb:
+  build, auditwheel repair (boost libs bundled) and the test passed in
+  13 min (PIP_PREFER_BINARY=1 locally only, for numpy).
+  Next: the orchestrator dispatches a new build of 1.2.7 on main. If the
+  manylinux test path still fails, compare the staged path in the
+  "Testing wheel" log (mkdir -p .../test_cwd/vina).
