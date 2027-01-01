@@ -1,4 +1,5 @@
 status: queued
+worker: 53112671352
 notes: |
   Queued by the orchestrator. A blocked package waits for it:
   - bartorch, for pulserver

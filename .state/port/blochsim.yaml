@@ -1,4 +1,5 @@
 status: queued
+worker: 53112674705
 notes: |
   Queued by the orchestrator. A blocked package waits for it:
   - blochsim==0.0.37, for pulserver
