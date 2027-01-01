@@ -11,25 +11,31 @@ versions:
   - python: 3.14t:manylinux
   - python: 3.14t:musllinux
 - version: 10.8.13
-  tag: passagemath-cddlib-v10.8.13-20261225045139
+  tag: passagemath-cddlib-v10.8.13-20270101083238
   files:
   - python: 3.11:manylinux
+    filename: passagemath_cddlib-10.8.13-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2c812fe9a5b1867c9ebdc51c393034e84e05b862fffa563931a368c9eb6e21a9
+    requires-python: <3.15,>=3.11
   - python: 3.11:musllinux
+    filename: passagemath_cddlib-10.8.13-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: f3bb1b20ac5abe40102dbd13c41a017074f7335aa561b39f4c9cb94194d3dc80
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:manylinux
     filename: passagemath_cddlib-10.8.13-cp312-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 4371ec31bb5415f58cf2458795acc08a0c366187f5f76ee075e71fee369708d6
+    sha256: e0155bb0c6c0e8ace06f7a00089176df3548c12f476c18c9feb3203b7badf819
     requires-python: <3.15,>=3.11
   - python: 3.12-abi3:musllinux
     filename: passagemath_cddlib-10.8.13-cp312-abi3-musllinux_1_2_riscv64.whl
-    sha256: fb315e7b29b0720e955a572cbca574985da1ad7667295621da5698423a595b0d
+    sha256: 79fcbfd42e9e13ee28c8ba49d7fedf42b047616bb02dc7274f72baaffa7c328d
     requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
     filename: passagemath_cddlib-10.8.13-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 72a0e8bfe6864f37ab973c2931e5a8b4da2ae4cdc7307a0aba3d5fb24e574253
+    sha256: 56e1905d574094ca9d58d366035695771b2807d7f23d30f89ac91427328a97e5
     requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
     filename: passagemath_cddlib-10.8.13-cp314-cp314t-musllinux_1_2_riscv64.whl
-    sha256: 8c3cc4c30aa3af0c0e8912ae92c744e3b52e993f2e732285f4e06922e16673ac
+    sha256: eb8114b5a0c282c852e7ab143376caca1fd606cc7b23fe6f9961277150eac2ad
     requires-python: <3.15,>=3.11
 - version: 10.8.14
   files:
