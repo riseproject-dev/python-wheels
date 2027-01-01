@@ -1,2 +1,40 @@
-status: queued
-worker: 53123540342
+status: triaged
+version: 0.0.12
+notes: |
+  Genuine gap: candle-api 0.0.12 (latest on PyPI, 2026-02-28) ships compiled
+  cp38-cp314 and cp314t wheels for manylinux_2_28 x86_64/aarch64, macOS and
+  Windows, and no riscv64 wheel; none on pypi.riseproject.dev. No musllinux
+  wheels (upstream pyproject skips *-musllinux*). No open or closed PR on
+  package/candle-api.
+
+  What it is: Python binding (pybind11, module candle_api.bindings) of a C
+  gs_usb/candleLight USB-CAN driver. Source github.com/BIRLab/candle_api, tag
+  v0.0.12 (tag = "v" + version), active (pushed 2026-11). Build: setuptools
+  setup.py with a CMakeExtension that runs cmake (build-system requires
+  setuptools, cmake). Submodules at the tag: candle_api/libusb-cmake
+  (libusb/libusb-cmake, builds libusb statically) and
+  candle_api_pybind11/pybind11; checkout needs submodules. setup.py adds
+  -DCANDLE_API_TINYCTHREADS=ON only for glibc < 2.28, so not on our image.
+
+  Upstream recipe: .github/workflows/publish-to-pypi.yml, cibuildwheel v3.3.1
+  with [tool.cibuildwheel] in pyproject.toml: build-frontend = "build",
+  skip *-musllinux*, linux before-build "dnf -y install libudev-devel". sdist
+  via `pipx run build --sdist`. Upstream runs no tests on its wheels (no test
+  suite in the repo, only examples/ that need hardware); a smoke test importing
+  candle_api and calling a device-list function with no device is the most
+  that can run.
+
+  Dependencies: no runtime Requires-Dist. Build-only: setuptools, cmake
+  (riscv64 cmake wheels exist on PyPI/RISE), system libudev-devel. No CUDA,
+  x86 or vendored binaries.
+
+  License (checked in the sdist/tag): project LICENSE is LGPL-2.1 text with
+  no "or later" notice (GitHub reports LGPL-2.1) -> LGPL-2.1-only;
+  candle_api/src/list.h is the Linux kernel list.h, SPDX GPL-2.0, compiled
+  in; vendored libusb is LGPL-2.1-or-later; pybind11 headers BSD-3-Clause.
+  Risks: upstream aarch64 wheels vendor via auditwheel libudev, libblkid,
+  libmount, libuuid, libselinux and libpcre2-8 (candle_api.libs/); the
+  riscv64 wheel will vendor the same closure, so licence files for those
+  (systemd LGPL-2.1+, util-linux, libselinux, pcre2) and a gpl_sources job
+  for the GPL/LGPL pieces are needed; cross-check against unzip -l of the
+  built wheel. 3.14t: upstream publishes cp314t, so it is declared.
