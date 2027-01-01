@@ -1,2 +1,58 @@
-status: queued
-worker: 53105472500
+status: triaged
+version: 2.8.8.1
+notes: |
+  Genuine gap. pynauty 2.8.8.1 (latest on PyPI, 2024-06-06) ships one binary
+  wheel, cp312-cp312-manylinux_2_39_x86_64, plus an sdist. No riscv64 wheel on
+  PyPI, pypi.riseproject.dev/simple/pynauty/ is 404, no package/pynauty PR, no
+  build workflow on main. The wheel holds a real C extension
+  (pynauty.nautywrap) that statically links objects of the vendored nauty
+  2.8.8 C library. check_versions.py --python-targets gives only
+  3.12:manylinux (upstream uploads only cp312 Linux x86_64); kept as derived.
+
+  Source: https://github.com/pdobsan/pynauty, tag 2.8.8.1
+  (b058b15afc01b07a7558378f678997cf483bddbc), not archived, last push
+  2024-09. The tag has the nauty sources committed under src/nauty2_8_8, so
+  a checkout is self-contained. setup.py version comes from
+  src/pynauty/__init__.py (_pynauty_version), tag == version.
+
+  Build system: plain setuptools setup.py (no pyproject.toml, no build
+  requirements beyond setuptools/wheel), custom build_ext that first runs
+  `make nauty-objects`, which runs nauty's autoconf `./configure
+  CFLAGS='-O4 -fPIC'` in src/nauty2_8_8 then `make nauty.o nautil.o
+  naugraph.o schreier.o naurng.o`; the extension links those .o files via
+  extra_objects. Needs make + gcc in the container (present in manylinux).
+  Upstream release recipe: Makefile.dist `packages` (make pynauty, tests,
+  docs, clean-nauty, setup.py bdist_wheel, src/fix-wheel-tag.sh renames the
+  linux tag) run from .github/workflows/pypi.yml on ubuntu/macos; no
+  cibuildwheel, no auditwheel repair. A cibuildwheel build from the checkout
+  is the natural riscv64 shape.
+
+  Risk: nauty's configure enables -march=native when it works and probes
+  popcnt (x86 intrinsics, -mpopcnt guarded by arch checks). For a portable
+  wheel the nauty configure must not bake in -march=native of the build
+  runner: pass --enable-generic (and likely --disable-popcnt) to configure,
+  which means a patch to src/Makefile.nauty (nauty-config target), or
+  pre-running configure in CIBW_BEFORE_BUILD so config.log exists and the
+  Makefile skips its own configure. Also note the build runs `make` inside
+  setup.py build_ext; sdist-built trees must not carry stale .o/config.log
+  (MANIFEST excludes *.o).
+
+  Dependencies: no runtime Requires-Dist at all. Build: setuptools, wheel
+  (pure). Test: pytest (pure). Nothing to port.
+
+  Tests upstream runs (build-and-test.yml): `make minimal-test` (python
+  src/pynauty/tests/test_minimal.py) and `make tests` (module-test.py import
+  check, then pytest src/pynauty/tests: test_autgrp.py, test_isomorphic.py,
+  test_minimal.py, conftest.py). Tests are also shipped inside the package
+  (package_data tests/*); run them against the installed wheel, not the
+  checkout (src/ layout, but stage the tests out of the tree).
+
+  C API: nautywrap.c uses only stable, non-removed calls (Py_BuildValue,
+  PyList_*, PyDict_Next, etc.); no known 3.12 blockers.
+
+  License: pynauty itself GPL-3.0-or-later (COPYING, "either version 3 ...
+  or any later version"); vendored nauty/Traces Apache-2.0
+  (src/nauty2_8_8/COPYRIGHT, LICENSE-2.0.txt), statically linked into the
+  extension -> GPL-3.0-or-later AND Apache-2.0. GPL wheel: the port needs
+  the gpl_sources job. Make sure the nauty COPYRIGHT/LICENSE-2.0.txt end up
+  in the wheel's license files (setup.py does not list them).
