@@ -1,3 +1,19 @@
 status: backfilling
-run: 53176591937
-worker: 53180393854
+run: null
+notes: |
+  Run 53176591937 (attempt 1): all three build jobs (cp311/cp312/cp313
+  manylinux, e.g. job 164670590047) built and repaired the wheel, then the
+  test step failed with "ERROR: file or directory not found: nle/tests"
+  (pytest exit 4). Cause: since 4938cdb25 (migration to
+  _build-cibuildwheel.yml) the checkout lives under nle/ and test-sources
+  are staged at test_cwd/nle/nle/tests, but the test command still pointed
+  at nle/tests.
+  Fix (local "nle: fix build" commit): test command now runs
+  "python -m pytest --import-mode=append nle/nle/tests". First attempt at
+  this problem.
+  Local check in porting image
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  (QEMU): cp312 wheel built in 14.5 min; old command reproduced exit 4, new
+  command: 229 passed, 12 skipped in 13 min, nle imported from site-packages.
+  Next: the orchestrator dispatches a new build on main; if it fails, read
+  the test step of the new run.
