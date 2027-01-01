@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.6.1
 notes: |
   Genuine gap: model2vec-rs 0.6.1 (latest on PyPI) ships only cp310-abi3 wheels for
