@@ -12,7 +12,7 @@
 State files:
 
 - **Needs you:** 12 needs-maintainer
-- **Moving:** 100 triaged, 70 backfilling, 12 queued, 8 porting
+- **Moving:** 101 triaged, 70 backfilling, 11 queued, 8 porting
 - **Waiting:** 156 blocked, 99 blocked-on-dependency
 - **Closed:** 358 parked, 242 no-gap, 18 not-applicable
 
@@ -53,7 +53,7 @@ State files:
 | [model2vec-rs:0.6.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/model2vec-rs/0.6.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [modern-colorthief:0.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/modern-colorthief/0.3.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [navconfig:3.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/navconfig/3.0.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [ncompress:1.0.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ncompress/1.0.2.yaml) | backfilling | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53147736986) |  |  |  |
+| [ncompress:1.0.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ncompress/1.0.2.yaml) | backfilling | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/53147736986) |  |  |  |
 | [nle:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/nle/1.3.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [nmea2000:2026.12.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/nmea2000/2026.12.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [openbabel:3.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openbabel/3.2.1.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -107,6 +107,7 @@ State files:
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462604577) |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | blocked-on-dependency |  |  |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
+| [py7zz:1.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/py7zz.yaml) | triaged |  |  |  |  | pushed: py7zz: declare v1.5.0 |
 | [adblock:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/adblock.yaml) | triaged |  |  |  |  |  |
 | [agentsview:0.53.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/agentsview.yaml) | triaged |  |  |  |  |  |
 | [arid:2.2.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/arid.yaml) | triaged |  |  |  |  |  |
@@ -216,7 +217,6 @@ State files:
 | [nglpy](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/nglpy.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53139111843) |  |  |
 | [pact-python-cli](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pact-python-cli.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53139488131) |  |  |
 | [provisa-duckdb-ext](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/provisa-duckdb-ext.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53138317687) |  |  |
-| [py7zz](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/py7zz.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53138078148) |  |  |
 | [transferqueue](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/transferqueue.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53140230254) |  |  |
 | [webai-provider](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/webai-provider.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53140749750) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  |  |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
