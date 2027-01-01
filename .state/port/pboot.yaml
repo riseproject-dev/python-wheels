@@ -1,2 +1,42 @@
-status: queued
-worker: 53106521771
+status: triaged
+version: 7.0.7
+notes: |
+  Genuine riscv64 gap. pboot 7.0.7 (latest on PyPI, 2026-12-25) ships compiled
+  cp310-cp315/cp314t/cp315t and pp311 wheels for manylinux and musllinux on
+  x86_64, i686, aarch64 and armv7l, plus macOS and Windows, and no riscv64
+  wheel. pypi.riseproject.dev has no pboot. There is no build-pboot.yml and no
+  package/pboot pull request.
+
+  pboot is a renamed fork of granian (copyright Giovanni Barillari, BSD-3-Clause
+  LICENSE kept, verified at tag v7.0.7 of github.com/pengdeyou/pboot-server).
+  The repo is not a GitHub fork and was created 2026-12-05. The Rust core
+  (src/asgi, src/rsgi, src/wsgi, ...) and the layout match granian, with the
+  Python package moved to python/pboot/server and the extension module renamed
+  pboot.server._pboot. Start from .github/workflows/build-granian.yml in this
+  repo (gotcha 150). It is built green for riscv64 manylinux here, and its
+  granian patch (tests wait for the UDS server to accept connections) may
+  apply to tests/test_uds.py.
+
+  Build: maturin (>=1.14,<2), pyo3 =0.30, Rust edition 2024 (needs Rust
+  >=1.85). Upstream's .github/workflows/build.yml and release.yml (triggered by
+  tags) run pyo3/maturin-action `build --release --features <allocator>`: the
+  jemalloc feature for CPython glibc, mimalloc for free-threaded and musllinux
+  builds. aarch64 sets JEMALLOC_SYS_WITH_LG_PAGE=16. Cargo git dependencies:
+  interprocess (kotauskas, pinned rev), pyo3-log (gi0baro, branch
+  relaxed-pyo3-pin) and tls-listener (gi0baro, branch 0.11.x, rustls-ring).
+  Cargo.lock is in the sdist. The git tag is v<version>, and the Cargo.toml
+  version matches it.
+
+  Dependencies: runtime is click>=8.1.0 (pure Python). Optional extras such as
+  uvloop, watchfiles, setproctitle and rloop are not needed by the core wheel.
+  Tests: test.yml runs `uv run --no-sync pytest -v tests` with the test group
+  (httpx~=0.28, pytest~=9.0, pytest-asyncio~=1.3, sniffio~=1.3,
+  websockets~=16.0), the same set granian's port uses. Nothing blocks the port.
+
+  Risks: the project is a month old and releases often (37 versions since
+  2026-11-02), so new versions will arrive quickly. Its README and commits are
+  in Chinese. musllinux and the 3.15/3.15t targets are declared because
+  upstream ships them, while granian's riscv64 musllinux slots here are still
+  unfilled, so check that precedent. tests/conftest.py's startup probe waits
+  20 seconds (PBOOT_TEST_BOOT_TIMEOUT), which may need raising on slow
+  runners.
