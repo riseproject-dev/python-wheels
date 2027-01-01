@@ -1,6 +1,5 @@
 status: backfilling
 run: 53206599089
-rerun: true
 notes: |
   Run 53206599089 (attempt 1) tested the second fix (7376fa784, test timing
   ceiling raised to 20 s for musllinux). That fix worked: all five musllinux
