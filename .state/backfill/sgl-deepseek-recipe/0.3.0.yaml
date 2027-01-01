@@ -1,6 +1,5 @@
 status: backfilling
 run: 53137816136
-rerun: true
 notes: |
   Run 53137816136 (attempt 1), job 164548620236 (cp311-abi3-manylinux) failed
   after about 4 minutes in cibuildwheel before_all, at its first command
