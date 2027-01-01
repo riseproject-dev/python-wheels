@@ -3,7 +3,17 @@ source-code: https://github.com/liujch1998/infini-gram
 license: Apache-2.0
 versions:
 - version: 2.6.0
+  tag: infini-gram-v2.6.0-20270101002632
   files:
   - python: 3.11:manylinux
+    filename: infini_gram-2.6.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 269ab29d5b333760e91a0c5d53924aa8b823148c2d41cbf399cf9ff22735cdde
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: infini_gram-2.6.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: c310b9a851d6a41bf9a3472eb13f6ebbf017dd4260ae3cde44bacbcefe135dac
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: infini_gram-2.6.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: a808aabdb546077e4a8a2a95a643b0eeb0fc0b5b5cff28cf4fb87b4e43420236
+    requires-python: '>=3.11'
