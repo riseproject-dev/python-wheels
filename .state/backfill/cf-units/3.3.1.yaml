@@ -1,3 +1,23 @@
 status: backfilling
-run: 53059552022
-worker: 53061873342
+run: null
+notes: |
+  Run 53059552022 (attempt 1), job 164301031486 "Build cf-units 3.3.1
+  cp311-manylinux_riscv64", failed after about 5 minutes: build isolation
+  found no numpy ("from versions: none"). Cause: since the migration to
+  _build-cibuildwheel.yml (d4225b571) cibw-environment-linux lacks
+  PIP_EXTRA_INDEX_URL, and CIBW_ENVIRONMENT_LINUX replaces the reusable
+  workflow's CIBW_ENVIRONMENT, so pip saw PyPI only (no riscv64 cp311
+  numpy wheel there). The same migration moved the source into cf-units/,
+  so before-all's LICENSE.udunits2 landed outside the package and the
+  verify job would have failed next.
+  Fix commit "cf-units: fix build" (first one for this problem): the RISE
+  index is back in cibw-environment-linux, and before-all copies the
+  COPYRIGHT to {package}/LICENSE.udunits2.
+  Local check in porting-agent image
+  sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  (nested Docker, cibuildwheel 4.2.0, CI layout with package-dir cf-units,
+  patch 0001 applied): numpy resolution failure reproduced without the
+  index; with the fix the cp311-abi3 wheel builds in about 10 minutes,
+  426 passed, 2 skipped, 1 xfailed, and the verify licence check passes.
+  Next: the orchestrator dispatches a new build of 3.3.1 on main; if it
+  fails, read the new run.
