@@ -1,3 +1,32 @@
 status: backfilling
-run: 53131345642
-worker: 53135893817
+run: null
+notes: |
+  Run 53131345642 (attempt 1): all ten build jobs failed in before_all,
+  about 3.5 minutes in.
+  - manylinux: dnf "No URLs in mirrorlist". mirrors.rockylinux.org
+    returned "FAILED TO CONSTRUCT FALLBACK" for BaseOS-10 on every arch
+    on 2027-01-01, and dl.rockylinux.org served the repos. This
+    reproduced locally.
+  - musllinux: "dnf: not found" on Alpine. musllinux and cp311 were
+    added by e763b804c and had never been built.
+  - Once before_all passed, the test step would fail: after the move to
+    _build-cibuildwheel.yml the checkout is in asyncpg/, and the pyproject
+    test-command pointed at /project/tests.
+  Fix commit "asyncpg: fix build" (first fix for this version) changes
+  only the build workflow: before_all installs with apk on Alpine, and
+  uses the dl.rockylinux.org baseurl instead of the mirrorlist on Rocky.
+  It also passes upstream's test-command as cibw-test-command, so that
+  {project} becomes /project/asyncpg.
+  Local check: cibuildwheel 4.2.0 under QEMU with the workflow's CIBW_*
+  values.
+  - cp311-manylinux (manylinux_2_39_riscv64@sha256:007f0400...8420):
+    314 tests OK, 30 minutes.
+  - cp311-musllinux (musllinux_1_2_riscv64@sha256:aaf12357...80afb):
+    314 tests OK, 33 minutes.
+  - One parallel run failed test_introspection_on_large_db, at 0.254s
+    against a 0.25s limit, under emulation load. The same test passed
+    when run alone.
+  Next: the orchestrator dispatches the build of 0.31.0 on main. If a
+  manylinux job fails in dnf again, check the Rocky baseurl. If
+  test_introspection_on_large_db fails on a runner, it is a timing
+  assertion, not a build defect.
