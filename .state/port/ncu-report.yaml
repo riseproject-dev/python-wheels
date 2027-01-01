@@ -1,2 +1,24 @@
-status: queued
-worker: 53134185110
+status: blocked
+notes: |
+  Blocked: ncu-report is a closed-source NVIDIA binary (the Nsight Compute report
+  reader) with no source to build for riscv64. The license also forbids
+  rebuilding it.
+  - Latest PyPI release is 2026.4.1 (releases 2025.3.1..2026.4.1). Every release
+    has wheels only and no sdist. The 2026.4.1 files are cp37-abi3 for
+    manylinux_2_25 x86_64/aarch64, macOS arm64/x86_64 and win amd64/arm64. It has
+    no riscv64 file on PyPI, and pypi.riseproject.dev/simple/ncu-report/ returns 404.
+  - Wheel contents (manylinux x86_64): __init__.py (a SWIG-style wrapper),
+    _ncu_report.so (17 MB) and libnvperf_host.so (34 MB), both prebuilt NVIDIA
+    binaries. readelf -d lists only glibc/libgcc_s, so no CUDA driver is linked.
+    The report reader might work without a GPU, but it cannot be compiled: no
+    source, build recipe or public repository exists. The project URLs point
+    only to docs.nvidia.com / developer.nvidia.com.
+  - License: the NVIDIA SOFTWARE LICENSE AGREEMENT (classifier Other/Proprietary).
+    Section 2.2 forbids reverse engineering or obtaining the source. Section 2.4
+    forbids distributing or creating derivative works. Section 2.10 forbids
+    translating output to a non-NVIDIA platform. RISE cannot legally produce or
+    redistribute a riscv64 build.
+  - This is the same case as cupti-python (closed NVIDIA wheel-only binary,
+    gotcha 157). No package file or patches were written.
+  Condition to revisit: NVIDIA publishes riscv64 ncu-report wheels, or releases
+  the source under a license that allows rebuilding and redistribution.
