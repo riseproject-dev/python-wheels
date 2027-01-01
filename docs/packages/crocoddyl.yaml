@@ -3,8 +3,21 @@ source-code: https://github.com/cmake-wheel/crocoddyl
 license: BSD-3-Clause
 versions:
 - version: 3.2.1.1
+  tag: crocoddyl-v3.2.1.1-20270101143700
   files:
   - python: 3.11:manylinux
+    filename: crocoddyl-3.2.1.1-0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 4dc4b84e57f587ced55387a890a32091fe2a1a4a59d70cdc392a86ae0a0fce53
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: crocoddyl-3.2.1.1-0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 2e753604ed1dcc334e3884b4e3e32cdf8ed52b273a991ec67df5f826c46ffc08
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: crocoddyl-3.2.1.1-0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: ad1c34da86da75dfb50c32be9a3f63dbeb46a44135e74da4bfc4c4fd562c7381
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: crocoddyl-3.2.1.1-0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 6456e8e2333ba1869c91b03d4b215c2f8efdbe2b6ed7df69c1440b4067b18e3d
+    requires-python: '>=3.10'
