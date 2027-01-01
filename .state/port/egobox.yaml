@@ -1,2 +1,43 @@
-status: queued
-worker: 53126273215
+status: triaged
+version: 1.3.0
+notes: |
+  Gap: egobox 1.3.0 on PyPI has Linux wheels for x86_64, i686, aarch64,
+  armv7l, ppc64le and s390x (manylinux2014 and musllinux_1_2, cp310-cp314),
+  plus an sdist, and no riscv64 wheel. pypi.riseproject.dev has no egobox.
+  main had no package file, no workflow and no package/egobox pull request.
+
+  Source: https://github.com/relf/egobox (PyPI repository URL is
+  relf/EGObox), tag 1.3.0 (beae62570ab50cc193fbca24b74807cfa62e1972).
+  Actively maintained (last push 2026-12-18). License Apache-2.0: LICENSE at
+  the tag and license.workspace in Cargo.toml.
+
+  Build system: maturin (>=1.0,<2.0), pyo3 0.30 + rust-numpy 0.30, Rust
+  edition 2024 (needs a recent stable toolchain). Root pyproject.toml sets
+  manifest-path = python/Cargo.toml, module-name egobox, feature
+  pyo3/extension-module; the git repo also has python/pyproject.toml, and
+  upstream builds with working-directory: python. Pure Rust: linfa /
+  linfa-linalg with default-features off, no BLAS by default (the optional
+  `blas` feature pulls lapack-sys; do not enable it). No vendored C/C++
+  beyond the cc crate.
+
+  Upstream wheel recipe: .github/workflows/python.yml (maturin generate-ci),
+  PyO3/maturin-action with working-directory: python,
+  `--release --out dist -i 3.10 3.11 3.12 3.13 3.14`, manylinux: auto and
+  musllinux_1_2. Mirror it narrowed to riscv64.
+
+  Runtime dependency: numpy only. RISE has riscv64 numpy wheels for cp311
+  (2.4.x) and cp312-cp314 (2.5.x), manylinux_2_38 and musllinux_1_2.
+
+  Tests: upstream .github/workflows/pytest.yml runs `uv sync --all-extras
+  --dev`, `maturin develop --release`, then `uv run pytest tests` in
+  python/. The dev group pulls matplotlib, scikit-learn, pandas, nbval, mcp
+  (notebooks/MCP only); install the wheel with pytest and numpy and run
+  python/tests from the git checkout at the tag (the sdist has no tests).
+  Optional deps self-skip: test_smt_interop skips without smt / Graphviz
+  dot, test_examples skips its pymoo case and reads python/examples.
+  test_stubs reads egobox.pyi next to the installed module, so it checks
+  that the wheel ships the stub. GP/EGO tests can be slow under riscv64;
+  consider a timeout.
+
+  Risks: edition 2024 / pyo3 0.30 need a recent rustc in the manylinux
+  riscv64 image; Rust release build of the workspace is moderately long.
