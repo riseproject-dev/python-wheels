@@ -1,2 +1,41 @@
-status: queued
-worker: 53104331586
+status: triaged
+version: 0.1.132
+notes: |
+  Gap: PyPI 0.1.132 (latest, 2026-12-31) ships cp311-abi3 wheels for
+  manylinux_2_28 x86_64/aarch64, macOS arm64 and win_amd64, plus an sdist.
+  No riscv64 wheel on PyPI; pypi.riseproject.dev/simple/inference-engine/
+  returns 404. No build workflow or PR on main.
+
+  Build system: maturin==1.17.1 (exact pin in pyproject.toml), PyO3 0.30.1
+  with abi3-py311, manifest bindings/python/Cargo.toml, python-source
+  python/, module inference_engine._native. Rust toolchain pinned to 1.99.1
+  in rust-toolchain.toml (edition 2024); riscv64gc-unknown-linux-gnu is a
+  rustup host. Wheel is a single _native.abi3.so plus Python shims; no
+  runtime Python dependencies (requires_dist empty), requires-python >=3.11.
+
+  Upstream recipe: .github/workflows/ci.yml, job "native": builds the sdist
+  (sdist-generator = "git"), then PyO3/maturin-action@v1 with
+  maturin-version from the pyproject pin, manylinux 2_28,
+  working-directory source-build, args
+  "--release --locked --out ../dist --interpreter python3.13". The
+  before-script-linux also builds a standalone CLI executable
+  (scripts/standalone.py); that is a separate release artifact, not in the
+  wheel, and can be dropped. Then scripts/check-package.py dist/*.whl,
+  twine check --strict, and scripts/test-wheel.py (installs the wheel in a
+  clean venv and runs scripts/test-python.py with unittest; stdlib only).
+
+  Dependency audit: cargo tree for inference-engine-python
+  (normal+build, riscv64 target) is pure Rust apart from blake3's cc build
+  (portable fallback on riscv64). oxrocksdb-sys/bindgen in Cargo.lock are
+  dev-dependencies only (oxigraph tests), not in the wheel graph.
+  `cargo check --locked -p inference-engine-python --target
+  riscv64gc-unknown-linux-gnu` at v0.1.132 succeeded.
+
+  Risks: build.rs uses rhusky to install git hooks, skipped when CI or
+  GITHUB_ACTIONS is set; make sure one is set inside the manylinux
+  container (maturin-action/cibuildwheel may not forward it), or it may
+  fail without a .git. The .so is ~36 MB on x86_64 with a release build;
+  expect a long riscv64 compile.
+
+  License: MIT OR Apache-2.0 (pyproject.toml, Cargo.toml workspace,
+  LICENSE-MIT and LICENSE-APACHE at tag v0.1.132).
