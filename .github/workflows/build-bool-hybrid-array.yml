@@ -68,13 +68,20 @@ jobs:
         PIP_BUILD_CONSTRAINT=/project/constraints.txt
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
+      # The demo's last line calls an undefined encode() and fails on upstream's own wheels too; it round-trips cjx instead.
       cibw-test-command: |-
         python -c "
-        import importlib
+        import importlib, pathlib
         for name in ('core', 'int_array.core', 'float_array.core', 'struct_array.core', 'twg_sort', 'cjx', 'forest'):
             path = importlib.import_module('bool_hybrid_array.' + name).__file__
             assert path.endswith('.so'), path
-        " && python -m bool_hybrid_array
+        main = pathlib.Path(importlib.import_module('bool_hybrid_array').__file__).with_name('__main__.py')
+        source = main.read_text(encoding='utf-8')
+        broken = 'print(encode(x)[:15])'
+        assert source.count(broken) == 1, main
+        source = source.replace(broken, 'assert cjx.decode(x) == ' + repr('Hello CJX\uff01' * 100))
+        exec(compile(source, str(main), 'exec'), dict(__name__='__main__', __package__='bool_hybrid_array', __file__=str(main)))
+        "
       # setup.py swallows a failed Cython build and still ships a wheel, without extensions.
       post-build: |-
         python3 - ../wheelhouse/*.whl <<'EOF'
