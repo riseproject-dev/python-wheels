@@ -1,80 +1,59 @@
 status: porting
 version: 3.9.3
-worker: 53167080249
+run: null
 notes: |
-  Gap: PyPI 3.9.3 (latest, checked 2027-01-01) ships cp312-abi3 wheels for
-  manylinux_2_28 x86_64/aarch64, macOS arm64 and win_amd64, plus an sdist
-  (36 MB). No riscv64 wheel, no musllinux wheel (pyproject skips musllinux),
-  nothing on pypi.riseproject.dev, no package/pyvalhalla PR, no workflow on main.
-  The wheel is genuinely compiled: valhalla/_valhalla.abi3.so (nanobind,
-  STABLE_ABI, wheel.py-api = "cp312"), the valhalla/bin/valhalla_* C++
-  executables, and ~50 auditwheel-vendored libs in pyvalhalla.libs/.
-  Target: 3.12-abi3:manylinux only (cp312 is upstream's floor).
+  Port committed on the local package/pyvalhalla (one commit): the workflow,
+  patches/pyvalhalla/{3.9.0,3.9.1,3.9.3}/0001-pyproject-ship-vendored-library-licences.patch
+  (license-files COPYING -> COPYING*, Upstream-Status: Inappropriate) and
+  patched: true on the three pending versions. The next step is the build that
+  the orchestrator dispatches on the pull request with version 3.9.3.
 
-  Source and license: github.com/valhalla/valhalla, tag 3.9.3
-  (5c7f918e61306521d79cc4496d40c19c5305fa4b). COPYING is MIT, and pyproject
-  has license = "MIT". The tag has 16 git submodules under third_party/
-  (rapidjson, date, libosmium, protozero, nanobind, tz, ...), so check it out
-  with submodules recursive. setuptools_scm needs the tag (fetch-tags).
+  Gap (checked 2027-01-01): PyPI 3.9.3 ships cp312-abi3 manylinux_2_28
+  x86_64/aarch64, macOS and Windows wheels only. Nothing on pypi.riseproject.dev.
 
-  Build recipe (.github/workflows/python-wheels-release.yml): python -m build
-  --sdist from the checkout, then cibuildwheel v2.23.3 from that sdist with
-  CIBW_BUILD=cp312-*. The image is ghcr.io/valhalla/manylinux:2_28_valhalla_python,
-  from the valhalla_python branch of github.com/valhalla/manylinux, which is a
-  fork of pypa/manylinux (AlmaLinux 8). It has no riscv64 build, so the port
-  must make an equivalent image on top of the riscv64 manylinux (Rocky 10)
-  image. The fork builds these from source (see docker/Dockerfile and
-  docker/build_scripts/build-*.sh): sqlite 3.49.2, geos 3.13.1,
-  librttopo 1.1.0, freexl 2.0.0, libspatialite 5.1.0, spatialite-tools 5.1.0
-  (CMake requires the spatialite and spatialite_tool executables to build
-  tz.sqlite), protobuf 3.21.12, boost 1.88.0, prime_server 0.7.2 (built with
-  CMake; needs zeromq and czmq), curl 8.13.0, and patchelf 523f401 (the distro
-  patchelf corrupted valhalla_service). It then dnf-installs ninja-build,
-  lz4-devel, czmq-devel, openssl-devel, libcurl-devel, luajit-devel,
-  libtiff-devel, libgeotiff-devel, readosm-devel, proj-devel, minizip-devel
-  and libxml2-devel. czmq, luajit, libgeotiff, readosm and proj come from EPEL,
-  and riscv64 Rocky 10 has no EPEL (gotcha 337). Build them from source too,
-  or check each package in the Rocky 10 riscv64 repos first.
-  pyproject [tool.cibuildwheel.linux] before-build installs
-  src/bindings/python/requirements-build.txt (scikit-build-core, nanobind,
-  setuptools_scm, auditwheel, ...) and runs
-  src/bindings/python/scripts/auditwheel_patch.py libexpat.so.1 libz.so.1,
-  which lets auditwheel vendor those two libs. The environment sets
-  LD_LIBRARY_PATH=/usr/local/lib:/usr/local/lib64.
-  Precedent in this repo: build-pyogrio.yml builds GEOS, PROJ and SpatiaLite
-  from source in a custom image on riscv64, build-pyzmq.yml has zeromq, and
-  protobuf and boost are already proven.
+  Workflow shape: build_sdist (ubuntu-latest, python -m build --sdist from the
+  tag with submodules, like upstream), build_image (riscv64, one job, GHA cache
+  scope manylinux_2_39_riscv64_valhalla), build_wheels (patched sdist,
+  cibuildwheel v4.2.0 in that image, upstream's before-build with {package}
+  paths plus copying /opt/licenses/COPYING.*), test_wheels
+  (python:3.12-slim-trixie container: upstream's test-command,
+  test_pyvalhalla_package.sh, then the Utrecht tiles built with the wheel's
+  tools and upstream's test/bindings/python unittest suite; numpy for the
+  typing extra comes from the RISE index with prefer-binary), gpl_sources
+  (source rpms of the copyleft libraries plus the zeromq, czmq, freexl,
+  librttopo and libspatialite tarballs), publish.
 
-  Main risk: LuaJIT. CMakeLists.txt line 325 has
-  pkg_check_modules(LuaJIT REQUIRED IMPORTED_TARGET luajit), required with the
-  data tools (mjolnir luatagtransform.cc), and the upstream wheel bundles
-  libluajit-5.1.so.2.1.0. Upstream LuaJIT (v2.1 branch) has no riscv64
-  backend: LuaJIT/LuaJIT PR #1267 "Add support for RISC-V 64 Linux" is still
-  open, and openresty/luajit2 has none either. Valhalla only uses the plain
-  Lua 5.1 C API (luaL_newstate, luaL_dostring, lua_pcall, lua_getglobal,
-  lua_next, ...), and lua/graph.lua and lua/admin.lua use no LuaJIT-only
-  feature (no bit, ffi, jit, setfenv or loadstring). One option is to build
-  PUC Lua 5.1.5 from source and point the luajit pkg-config lookup at it, with
-  a small patch or a luajit.pc shim. Lua 5.1 keeps the script semantics. Lua
-  5.4 from dnf would change number formatting (integer and float subtypes).
-  The other option is to build LuaJIT from the branch of PR #1267. If neither
-  is acceptable, set needs-maintainer. Do not turn off ENABLE_DATA_TOOLS: the
-  upstream wheel ships valhalla_build_tiles and the other data tools.
+  Image: quay.io/pypa/manylinux_2_39_riscv64 plus Rocky 10 rpms (sqlite, geos
+  3.13.1, proj 9.6.0, protobuf 3.19.6, boost 1.83, curl, tiff, lz4, libxml2)
+  and from source: PUC Lua 5.1.5 with Lua BitOp 1.0.3 behind a luajit.pc (LuaJIT
+  has no riscv64 backend; graph.lua uses bit.bor, which plain Lua 5.1 lacks),
+  zeromq 4.3.5, czmq 4.2.1, prime_server 0.7.2, libgeotiff 1.7.4, readosm
+  1.1.0a, minizip (zlib 1.3.1 contrib), freexl 2.0.0, librttopo 1.1.0,
+  libspatialite 5.1.0, spatialite-tools 5.1.0. The last layer unpacks
+  /opt/_internal/static-libs-for-embedding-only.tar.xz, as upstream's
+  valhalla/manylinux fork keeps libpython*.a: without it
+  find_package(Python ... Development) fails, and nanobind silently builds the
+  non-stable-ABI extension (the wheel check asserts _valhalla.abi3.so).
 
-  Other risks: this is a large C++ build (libvalhalla and about 10 bundled
-  executables) on top of about 15 source-built native dependencies. The image
-  build will take hours on riscv64, so build the dependencies once.
-  ENABLE_SINGLE_FILES_WERROR=OFF is already set in pyproject.
-  Licensing: the pyvalhalla code is MIT, but the wheel vendors librttopo
-  (GPL-2.0-or-later, through spatialite), libspatialite (MPL/GPL/LGPL
-  tri-license), GEOS (LGPL-2.1), zeromq and czmq (MPL-2.0), and others. The
-  gpl_sources job and the vendored LICENSE files are needed.
+  Local validation (budget 16:44-18:44 UTC):
+  - riscv64 image built under QEMU in about 46 minutes with the same
+    Dockerfile (base digest
+    sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420).
+    Its licence sweep collected 46 COPYING.* files.
+  - x86_64 rehearsal of the same Dockerfile on rockylinux:10: the patched
+    sdist built a wheel in 11 minutes; upstream's test script and all 80
+    upstream binding tests passed in python:3.12-slim-trixie, with no Lua
+    exception. The tiles match those built by upstream's LuaJIT wheel: same
+    node, edge, sign, restriction and turn-lane counts in every tile.
+  - riscv64 cibuildwheel in the image under QEMU: configure found every
+    dependency and Python with SABIModule, and the build compiled 144/291
+    targets with no error, nanobind-static-abi3 included, in about 20 minutes before
+    the budget ran out. Linking, auditwheel, the wheel check and the tests are
+    left to CI.
+  - The workflow parses and passes actionlint (only the repo-wide $/ and
+    runner-label notices). check_port_pr_scope, check_no_ai_attribution and
+    check_patch pass. The source rpm names of gpl_sources all resolve.
 
-  Tests upstream: the cibuildwheel test-command
-  python -c "from valhalla.baldr import GraphId; g = GraphId(); assert g.is_valid() == False",
-  and, in verify_wheels_linux (python:3.13-slim container, with the file
-  package), src/bindings/python/test/test_pyvalhalla_package.sh. That script
-  runs python -m valhalla --help and "<binary> -h" for every bundled
-  executable, which checks that the vendored libs link. Runtime Requires-Dist
-  is only the optional numpy extra ("typing"). Python >=3.9, and RISE builds
-  cp312-abi3.
+  Risks for CI: the runtime of the wheel build on the riscv64 runner (about
+  291 C++ targets; timeout 600 minutes), and the test_wheels container job.
+  PyPI's latest release is 3.9.3, the version of this port.
