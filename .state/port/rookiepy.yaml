@@ -1,2 +1,42 @@
-status: queued
-worker: 53129097388
+status: triaged
+version: 0.5.6
+notes: |
+  Genuine gap: rookiepy 0.5.6 (latest on PyPI, 2024-11-01) ships cp37-cp312
+  manylinux2014 wheels for x86_64, i686, aarch64, armv7l, ppc64le and s390x,
+  plus macOS/Windows and an sdist; no riscv64 wheel, no musllinux wheel, and
+  nothing on pypi.riseproject.dev. No build-rookiepy.yml on main, no earlier
+  pull request.
+
+  Source: https://github.com/thewh1teagle/rookie, tag v0.5.6. License MIT
+  (MIT-LICENSE.txt at the root; pyproject.toml license = "MIT").
+
+  Build system: maturin (requires maturin>=1.2,<2.0), pyo3 0.20.3 with
+  features pyo3/extension-module. Cargo workspace at the repo root, Python
+  binding in bindings/python (the rookie core crate is rookie-rs, a path
+  dependency). Upstream recipe: .github/workflows/publish-py.yml, job linux:
+  PyO3/maturin-action with working-directory bindings/python,
+  args --release --out dist --find-interpreter, manylinux: auto; sdist via
+  maturin sdist in bindings/python. Non-abi3, one wheel per interpreter.
+  Targets are 3.11 and 3.12 manylinux only: pyo3 0.20.3 caps at Python 3.12,
+  which is why upstream has no cp313/cp314 wheels.
+
+  Risks:
+  - The git tag has no Cargo.lock; the PyPI sdist carries one generated at
+    release time (gotcha 10). Its native pieces: libsqlite3-sys 0.28.0
+    (rusqlite "bundled", compiles the vendored SQLite C with cc), zbus 3.15.2
+    and nix 0.26.4 on Linux (pure Rust D-Bus, no libdbus link). No ring,
+    openssl-sys or asm crates. Nothing riscv64-specific expected.
+  - rookie-rs/build.rs runs `git rev-parse --short HEAD` and unwraps the
+    spawn: the build container needs a git binary (an empty result outside a
+    repo is fine).
+  - The Windows-only "appbound" path downloads paexec/unprotect binaries; it
+    is cfg(windows) only and not used on Linux.
+
+  Dependencies: no runtime Requires-Dist. Build needs only maturin, which has
+  a py3-none-manylinux_2_31_riscv64 wheel on PyPI (1.17.3), plus a Rust
+  toolchain. Nothing to block on.
+
+  Tests: upstream has no Python test suite; test-rust.yml only builds. The
+  examples/python scripts read real browser profiles. A smoke test of
+  `import rookiepy` and a call that tolerates missing browsers (for example
+  rookiepy.load() or rookiepy.firefox() in a try block) is the realistic check.
