@@ -1,0 +1,7 @@
+package-name: sqlbabel-cli
+source-code: https://github.com/sqlstack-io/sqlbabel
+license: Apache-2.0 AND MIT
+versions:
+- version: 0.177.0
+  files:
+  - python: 3.12:manylinux
