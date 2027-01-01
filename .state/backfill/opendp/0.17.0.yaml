@@ -1,33 +1,30 @@
 status: backfilling
-run: 52970732543
-worker: 53145527321
+run: null
 notes: |
-  Run 52911966381 (attempt 1): sdist and the manylinux job were green
-  (manylinux 5h31m, cargo alone 315 min; wheel
-  opendp-0.17.0-cp311-abi3-manylinux_2_39_riscv64.whl). Publish job
-  163970358539 failed: "release is incomplete; no wheel was built for:
-  3.11-abi3:musllinux". The package file declares a musllinux target for
-  0.16.0 and 0.17.0, but the workflow only built manylinux.
+  Run 52970732543 (attempt 1, on main after the first "opendp: fix build",
+  04d674614, which added the musllinux job): sdist, gpl_sources and
+  manylinux were green (manylinux 5h07m, cargo 283 min). The musllinux job
+  164007679721 hit its timeout-minutes of 1440 ("The job has exceeded
+  the maximum execution time of 24h0m0s"). It was a timeout and no build
+  error: the musl cargo build reached polars_python at 17:27, after about
+  4 h, then printed nothing for 20 h, with polars_python still compiling.
+  On the gnu toolchain polars_python takes about 61 min (16:43 to 17:44)
+  and the opendp crate about 36 min after it. So the musl-hosted rustc
+  (rustup stable, host riscv64gc-unknown-linux-musl) runs these big
+  crates at least 20x slower. The likely cause is contention on musl's
+  malloc, but that is not proven.
 
-  Fix (first "opendp: fix build" commit): build_wheels expands the setup
-  matrix (one job per platform, platform in the selectors, name and
-  artifact); CIBW_BEFORE_ALL_LINUX uses dnf on manylinux and
-  "apk add perl openssl-dev pkgconf libatomic" on musllinux, as upstream's
-  own CIBW_BEFORE_BUILD_LINUX does per image. A gpl_sources job (packages: gcc) was
-  added and wired into publish, because the musllinux wheel vendors
-  libgcc_s (upstream's musllinux x86_64 0.17.0 wheel ships
-  opendp.libs/libgcc_s-*.so.1; gotcha 409).
+  Fix (second "opendp: fix build" commit, a timeout raise): the build job
+  timeout-minutes goes from 1440 to 2880, the top rung. The input is shared
+  by both platforms. YAML validated; no local build, as for every timeout
+  raise.
 
-  Local check under QEMU in
-  quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80:
-  the musl before-all passed (59s, rustup stable 1.101.0 host
-  riscv64gc-unknown-linux-musl); a cdylib with openssl vendored
-  (openssl-src =300.3.1, opendp's pin) and -crt-static built in 24 min
-  and loads from python3.12. The full opendp build (over 5 h) was not run
-  locally. Porting image digest for reference:
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26.
-
-  Next: the build of 0.17.0 on main. The musllinux job is its first real
-  test (the polars and polars-python crates on musl riscv64 have never been
-  built here). If it fails, read that job's log; a timeout at 1440 min
-  goes to the next rung.
+  Next: the build of 0.17.0 on main. If musllinux times out again at 2880,
+  the status becomes needs-maintainer. The options for the maintainer then
+  are: (a) cut the musl compile time, for example with a lower opt-level or
+  more codegen-units for the polars crates on musl only, or with a rustc
+  that does not use musl's malloc; (b) park the musllinux target of
+  0.16.0/0.17.0. Option (b) needs a maintainer, because a target is never
+  dropped to make a build pass. The manylinux wheel was built green twice
+  (runs 52911966381 and 52970732543), but it cannot be published until the
+  musllinux slot is filled.
