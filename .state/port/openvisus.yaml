@@ -1,2 +1,45 @@
-status: queued
-worker: 53108269351
+status: blocked
+notes: |
+  Genuine riscv64 gap, but the `openvisus` distribution cannot be built
+  without a Qt 5.15 SDK, which does not exist for the riscv64 manylinux base.
+
+  Current state (2027-01-01): latest PyPI release 2.2.149 (uploaded
+  2025-10-09), wheels cp39..cp313 `cpXY-none-manylinux2014_x86_64` and
+  win_amd64 only, no sdist, never an aarch64 wheel on PyPI. Nothing on
+  pypi.riseproject.dev, no build workflow or package file on main, no
+  package/openvisus pull request. Source: github.com/sci-visus/OpenVisus,
+  tag 2.2.149 (commit 281f2bf8), BSD-3-Clause (LICENSE), still active
+  (pushes in 2026-10).
+
+  Why it is blocked:
+  - Upstream's Linux recipe (.github/workflows/build-openvisus.yml ->
+    scripts/ubuntu.sh) runs CMake with VISUS_GUI=1 and Qt5_DIR=/opt/qt515
+    inside the prebuilt image visus/portable-linux-binaries_x86_64:5.1
+    (an aarch64 variant is used only in .circleci/config.yml). CMakeLists.txt
+    does `find_package(Qt5 COMPONENTS Core Widgets Gui OpenGL REQUIRED)`
+    when VISUS_GUI is on.
+  - The distribution name itself depends on the GUI: the generated setup.py
+    names the wheel `openvisus` only when the QT_VERSION file (written by the
+    Qt build) is present, and `openvisusnogui` otherwise. A build without Qt
+    therefore cannot produce this distribution.
+  - The released wheel's _VisusGuiPy.so and bin/libVisusGui.so have DT_NEEDED
+    libQt5Core/Gui/Widgets/OpenGL.so.5 (QT_VERSION 5.15.2), satisfied at
+    runtime by `python -m OpenVisus configure`, which pip-installs
+    PyQt5~=5.15, PyQtWebEngine~=5.15 and PyQt5-sip.
+  - This repo already parked pyqt5, pyqt5-qt5 and pyqtwebengine: Rocky
+    Linux 10 (the manylinux_2_39_riscv64 base) ships no Qt5 on any arch,
+    EPEL is absent on riscv64, PyQt5-Qt5 has no source, and Qt5 WebEngine
+    (Chromium 87) does not support riscv64. A from-source Qt 5.15 SDK
+    bring-up is out of scope (gotcha 649 applies the same reasoning).
+
+  Not blocking: the rest of the tree (Kernel, Db, Dataflow, Nodes, IDX2,
+  slamcpp with vendored Eigen, lz4, zstd, libressl, curl, FreeImage) is
+  portable C/C++ with only generic arch macros; Python 3.11-3.13 wheels exist
+  upstream.
+
+  What would change this: a riscv64 Qt 5.15 SDK available in the build image
+  (and pyqt5/pyqt5-qt5 ported for the runtime GUI). Until then, the
+  portable variant of the same tree is the sibling distribution
+  `openvisusnogui` (same tag, same recipe with the Qt libraries removed),
+  which should be triaged on its own; it has the same x86_64/win_amd64-only
+  wheels at 2.2.149 and no state file.
