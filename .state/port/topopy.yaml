@@ -1,4 +1,5 @@
 status: queued
+worker: 53183101552
 notes: |
   Genuine riscv64 gap. topopy 3.0.9 (latest on PyPI, requires-python >=3.11)
   is a compiled C++ extension (nanobind, scikit-build-core + CMake,
