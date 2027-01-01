@@ -63,7 +63,9 @@ jobs:
       cibw-test-skip: ${{ case(matrix.platform == 'musllinux', '*', '') }}
       # test_proxy_dns_resolution dials the real wss://echo.websocket.org; too flaky/
       # network-dependent for this runner (same reasoning as docs/packages/uvloop.yaml's warning).
-      cibw-test-command: pytest -v tests -k "not test_proxy_dns_resolution"
+      # The reusable workflow checks the project out under picows/ and stages
+      # test-sources at that path (gotcha 36), so the suite is test_cwd/picows/tests.
+      cibw-test-command: pytest -v picows/tests -k "not test_proxy_dns_resolution"
       timeout-minutes: 60
 
   publish:
