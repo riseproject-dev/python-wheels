@@ -4,6 +4,13 @@ license: BSD-3-Clause
 versions:
 - version: 1.2.3
   patched: true
+  tag: hydride-v1.2.3-20270101202741
   files:
   - python: 3.11:manylinux
+    filename: hydride-1.2.3-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fa9b0f631d232c1f1a56ef009481afd853d5e1a68ebe8de9dc0b2de2a1c41903
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: hydride-1.2.3-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d5c82d200781a9efa7c3415814ff4f6147b1b5bdae63df870237c89484d1a521
+    requires-python: '>=3.10'
