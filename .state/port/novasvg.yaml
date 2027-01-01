@@ -1,2 +1,26 @@
-status: queued
-worker: 53107880895
+status: blocked-on-dependency
+blocked_on:
+- libstb==0.12.3
+notes: |
+  Genuine gap: novasvg 0.12.2 (latest on PyPI, MIT, https://github.com/mohammadraziei/novasvg)
+  is a C++17 library with nanobind bindings, built by scikit-build-core/CMake. Upstream ships
+  cp39-cp311 and cp312-abi3 wheels for manylinux_2_28 and musllinux_1_2 on x86_64/aarch64,
+  none for riscv64. Not ported on main; no package/novasvg pull request; not on
+  pypi.riseproject.dev.
+
+  Blocker: the wheel requires `libstb~=0.12.3` at run time and at build time
+  ([tool.polybind.deps.libstb] in pyproject.toml, runtime = true, buildtime = true): novasvg
+  links against and loads libstb's shared library from the libstb wheel. libstb
+  (https://github.com/MohammadRaziei/libstb, MIT) is itself a compiled package whose latest
+  release, 0.12.3, ships cp39-cp311 and cp312-abi3 manylinux_2_28/musllinux_1_2 wheels for
+  x86_64/aarch64 only, with no riscv64 wheel on PyPI or pypi.riseproject.dev, and main has no
+  docs/packages/libstb.yaml. It needs its own port first, with the same targets
+  (3.11, 3.12-abi3, manylinux and musllinux).
+
+  Other build dependencies are pure Python: scikit-build-core, nanobind, polybind>=0.11.0
+  (py3-none-any; resolves libstb into the build environment and writes the runtime metadata).
+  Test extras: pytest-xdist, fonttools, pillow, numpy, pypdfium2, polybind; pypdfium2 should
+  be checked for riscv64 wheels when the port is triaged again.
+
+  Condition to change: once libstb 0.12.3 has riscv64 wheels for every target, triage again
+  and declare novasvg with check_versions.py --python-targets.
