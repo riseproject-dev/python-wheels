@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.14.0
 notes: |
   Gap: merman 0.14.0 (latest on PyPI, tag v0.14.0) ships only
