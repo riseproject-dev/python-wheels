@@ -19,6 +19,13 @@ versions:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
 - version: 0.6.1
+  tag: model2vec-rs-v0.6.1-20270101191456
   files:
   - python: 3.11-abi3:manylinux
+    filename: model2vec_rs-0.6.1-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 967115ee0081fe0f28054f3036f5492ec471a6cd94cb033463d5ad5c8693c934
+    requires-python: '>=3.10'
   - python: 3.11-abi3:musllinux
+    filename: model2vec_rs-0.6.1-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 10bd1bfb2d32cd36a383171bac0d5a3b098a969d537d509b7d8e153ac943d59a
+    requires-python: '>=3.10'
