@@ -1,3 +1,17 @@
 status: backfilling
-run: 53141753971
-worker: 53144734066
+run: null
+notes: |
+  Run 53141753971 (attempt 1): all four build jobs (cp311/cp312-abi3,
+  manylinux/musllinux) built the wheel and failed the cibuildwheel test with
+  "ERROR: file or directory not found: /project/test". The test-command comes from
+  upstream's pyproject ("pytest {project}/test"), and _build-cibuildwheel.yml checks
+  the source out in ncompress/, so {project} misses it (gotcha 5).
+  Fix: the local commit "ncompress: fix build" passes
+  cibw-test-command "pytest {package}/test --color=yes -v" in build-ncompress.yml.
+  It is the first fix for this problem.
+  Local check: porting-agent ubuntu-24.04-riscv
+  @sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571 under QEMU,
+  cibuildwheel 4.2.0 on the patched v1.0.2 checkout, cp312-manylinux_riscv64. Without
+  the fix it fails with the same error. With the fix 12 tests pass and the cp312-abi3 wheel
+  passes the verify_wheels checks. cp311 and musllinux were not run locally.
+  Next: the orchestrator dispatches a new build of 1.0.2 on main.
