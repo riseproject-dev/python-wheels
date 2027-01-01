@@ -1,5 +1,36 @@
-status: queued
-worker: 53131240783
+status: triaged
+version: 2.1.16
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - checksum-dict==2.1.16, for ypricemagic
+  Genuine gap. checksum-dict 2.1.16 (latest on PyPI, requires-python
+  >=3.9,<3.15) ships mypyc-compiled cp39-cp314 and cp314t wheels for
+  manylinux x86_64, musllinux x86_64, macOS arm64 and Windows, plus an sdist.
+  No riscv64 wheel on PyPI, nothing on pypi.riseproject.dev (404), no build
+  workflow or package file on main, no package/checksum-dict PR. ypricemagic
+  waits for checksum-dict==2.1.16. Targets from check_versions.py: 3.11-3.14
+  and 3.14t x manylinux + musllinux (10 rows).
+
+  Source: https://github.com/BobTheBuidler/checksum_dict, tag v2.1.16
+  (ce350beb). LICENSE at the tag is MIT; setup.py license="MIT". Repo active,
+  not archived.
+
+  Build: setuptools + setuptools_scm + mypyc. pyproject build-system requires
+  setuptools, wheel, setuptools_scm, mypy[mypyc]==1.19.1,
+  cchecksum>=0.3.8.dev0,<1. setup.py mypycify()s checksum_dict/_utils.py,
+  base.py, default.py (strict_dunder_typing=True, group_name=checksum_dict).
+  Upstream .github/workflows/release.yaml runs cibuildwheel on ubuntu/macos/
+  windows with default selection, SETUPTOOLS_SCM_PRETEND_VERSION=<version>
+  in both env and CIBW_ENVIRONMENT (version derived from tag without 'v');
+  no CIBW test command, no pyproject [tool.cibuildwheel]. Set the pretend
+  version: the sdist/tag build otherwise relies on git metadata.
+
+  Dependencies: runtime cchecksum>=0.0.3 (ships manylinux and musllinux
+  riscv64 wheels upstream for cp39-cp315 and cp314t/cp315t; depends on
+  eth-typing, py3-none-any) and mypy_extensions (pure). Build: mypy 1.19.1
+  has only py3-none-any (fine for mypyc), cchecksum as above. Nothing to
+  port first.
+
+  Tests: tests/ (pytest.yaml) import brownie and connect to a mainnet RPC
+  node (conftest network.connect), so they cannot run in CI here; use an
+  import smoke test of checksum_dict (ChecksumAddressDict,
+  DefaultChecksumDict) and check the compiled checksum_dict__mypyc module
+  loads.
