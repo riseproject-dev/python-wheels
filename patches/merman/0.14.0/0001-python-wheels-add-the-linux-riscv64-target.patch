@@ -1,0 +1,41 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] python wheels: add the Linux riscv64 target
+
+Add riscv64gc-unknown-linux-gnu to the target set of the python-uniffi-native
+artifact profile, which build-python-uniffi-wheel.py checks the host triple
+against, and map it to the linux-riscv64 wheel platform and back from the
+linux/manylinux riscv64 platform tags in python_wheel_licenses.py.
+
+Upstream-Status: To upstream [upstream publishes no riscv64 wheel and its wheel target set lists only x86_64 and aarch64 on Linux]
+---
+--- a/capabilities/artifact-profiles-v2.json
++++ b/capabilities/artifact-profiles-v2.json
+@@ -359,6 +359,7 @@
+           "triples": [
+             "aarch64-apple-darwin",
+             "aarch64-unknown-linux-gnu",
++            "riscv64gc-unknown-linux-gnu",
+             "x86_64-apple-darwin",
+             "x86_64-pc-windows-msvc",
+             "x86_64-unknown-linux-gnu"
+--- a/scripts/python_wheel_licenses.py
++++ b/scripts/python_wheel_licenses.py
+@@ -22,6 +22,7 @@ SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+ WHEEL_PLATFORM_BY_RUST_TARGET = {
+     "aarch64-apple-darwin": "macosx-11.0-arm64",
+     "aarch64-unknown-linux-gnu": "linux-aarch64",
++    "riscv64gc-unknown-linux-gnu": "linux-riscv64",
+     "x86_64-apple-darwin": "macosx-10.13-x86_64",
+     "x86_64-pc-windows-msvc": "win-amd64",
+     "x86_64-unknown-linux-gnu": "linux-x86_64",
+@@ -177,6 +178,10 @@ def wheel_target(wheel: Path) -> str:
+             r"(?:linux|manylinux(?:1|2010|2014|_\d+_\d+))_(aarch64|x86_64)", platform
+         ):
+             candidates.add(f"{match[1]}-unknown-linux-gnu")
++        elif re.fullmatch(
++            r"(?:linux|manylinux(?:2014|_\d+_\d+))_riscv64", platform
++        ):
++            candidates.add("riscv64gc-unknown-linux-gnu")
+         else:
+             raise PythonWheelLicenseError(
+                 f"cannot map Python wheel platform tag to one supported Rust target: {wheel.name}"
