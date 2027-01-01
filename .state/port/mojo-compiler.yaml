@@ -1,2 +1,64 @@
-status: queued
-worker: 53120957374
+status: needs-maintainer
+notes: |
+  Gap: mojo-compiler 1.3.0 (PyPI latest, 2027-01-01) ships only
+  py3-none-manylinux_2_34_x86_64, py3-none-manylinux_2_34_aarch64 and
+  py3-none-macosx_13_0_arm64. There is no riscv64 wheel on PyPI or on
+  pypi.riseproject.dev (simple page 404). The wheel holds no Python extension.
+  It is a native toolchain: modular/bin/{mojo,lld,modular-crashpad-handler},
+  modular/lib/lib{LLVM,LLVMSupport,MLIR,clangBasic,KGENPassCLOptions,
+  KGENCompilerRTShared,MSupportGlobals,AsyncRTRuntimeGlobals,
+  MDriverCompilation}.so, and the `mojo` Python launcher. Its only dependency,
+  mojo-compiler-mojo-libs==1.3.0 (the stdlib), is py3-none-any, so it needs no
+  port. The `mojo` meta-package also needs mojo-lldb-libs==1.3.0, which has no
+  riscv64 wheel either.
+
+  Source: github.com/modular/modular, tag mojo/v1.3.0. The compiler is public
+  there now (Mojo/lib, Mojo/tools/mojo, AsyncRT, Support, MLRT, Init, Config).
+  MODULE.bazel says the OSS tree "builds from source" and no longer pulls a
+  prebuilt compiler. The host code already knows RISC-V
+  (Mojo/lib/Target/Host/HostTraits.h, Support/lib/MArchTarget), and the LLVM
+  RISCV backend is in the default target list (bazel/public-patches/
+  llvm_project.bzl).
+
+  Question 1, licence. PyPI gives LicenseRef-MAX-Platform-Software-License.
+  At the tag, LICENSE says Mojo code is Apache-2.0 WITH LLVM-exception and
+  parts of MAX are under the MAX License (Licenses/MAX_LICENSE). The wheel
+  links MAX-licensed code: libMDriverCompilation.so is //MLRT:Driver/
+  Compilation, and the MLRT/lib/Driver/** sources carry the MAX License
+  header. Sections 1.1 and 1.2 allow distributing derivative works in object
+  code form. The conditions: the portions of MAX stay under those terms, a
+  human-readable copy of the terms ships with the wheel, Modular's notices are
+  kept, and section 1.4(c) says a build must not imply that Modular made or
+  endorsed it. Section 1.4(d) restricts using MAX as input to AI systems to
+  produce software that substitutes for MAX, though it allows reading,
+  analysing or improving it. The wheel would be
+  "Apache-2.0 WITH LLVM-exception AND LicenseRef-MAX-License".
+  - If RISE accepts republishing MAX-licensed object code under those terms:
+    set `triaged` after writing docs/packages/mojo-compiler.yaml. See
+    question 2 first.
+  - If not: set `blocked` (licence) or `parked`.
+
+  Question 2, scope. No public recipe builds this wheel. Modular assembles the
+  wheel internally: no py_wheel or packaging target names mojo-compiler, and
+  the `rebuild_wheel` path was removed (SDLC-4549). Upstream CI
+  (.github/workflows/build_and_test.yml) only runs `./bazelw test //...` on
+  x86_64 with a BuildBuddy remote cache. A port would have to:
+  - bootstrap Bazel from the BuildBuddy fork `buildbuddy-io/5.0.503`
+    (.bazelversion), which has no riscv64 binary. bazelw only fetches
+    x86_64/arm64 bazelisk.
+  - add a riscv64 hermetic toolchain. The clang archives
+    (clang-linux-{x86_64,aarch64}, LLVM 23.1.1 on Modular's S3), the sysroots
+    (sysroot-jammy-{x86_64,aarch64}), the rules_rs Rust platform_triples and
+    the rules_python environments cover only x86_64 and aarch64 Linux and
+    macOS.
+  - compile LLVM, MLIR, clang and lldb from source with Modular's patch set,
+    plus crashpad, jemalloc and the compiler itself. libclang's bare
+    LLVM/Clang build already took about 10 hours here.
+  - lay out the wheel by hand from //Mojo/tools/mojo:mojo-full and the
+    _MOJO_DYNAMIC_DEPS libraries, matching the upstream wheel above.
+  The effort compares to jaxlib (parked) and gotcha 214's scope call.
+  - If it is worth it: answer question 1, then set `triaged` so that the
+    package file and a port are attempted. The targets are
+    py3-none-manylinux, via check_versions.py --python-targets, with the
+    version 1.3.0 or newer.
+  - Otherwise: set `parked`.
