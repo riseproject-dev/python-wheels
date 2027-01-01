@@ -1,2 +1,39 @@
-status: queued
-worker: 53104338393
+status: triaged
+version: 2.2.4
+notes: |
+  Gap: arid 2.2.4 (latest on PyPI) publishes only platform wheels, no sdist
+  and no py3-none-any wheel: py3-none-manylinux_2_17_{x86_64,aarch64},
+  macOS x86_64/arm64, win_amd64. Nothing installs on riscv64. No
+  pypi.riseproject.dev entry (404), no package/arid pull request, no
+  build-arid.yml on main.
+
+  Shape (gotcha 145, the magika case): maturin `bindings = "bin"`. The wheel
+  holds only arid-2.2.4.data/scripts/arid (6.5 MB Rust CLI), the two licence
+  files and a CycloneDX SBOM. py3-none is honest: one wheel serves every
+  interpreter, so the matrix is the single 3.11:manylinux row that
+  check_versions.py --python-targets derived; build once, smoke-test it.
+
+  Source: https://github.com/sponge-b0b/arid, tag v2.2.4 (tag = "v" +
+  Cargo.toml version, which equals the PyPI version for 2.x). Cargo crate
+  arid-cli, edition 2024, rust-toolchain.toml pins 1.97.1 (minimal profile).
+  License: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE at the tag,
+  pyproject license-files). Actively maintained (last push 2026-10-18).
+
+  Upstream recipe: .github/workflows/release.yml. PyO3/maturin-action
+  v1.51.0, maturin-version v1.14.1, manylinux 2_17,
+  args `--release --locked --compatibility pypi --out dist`, Python 3.12.
+  Tests on the wheel: pip install it into a venv, then `arid --version` and
+  `arid --help`; the post-publish check asserts
+  `arid --version` == "arid <version>". The verify-action job also runs a
+  two-identical-files fixture (left.py/right.py) expecting one duplicate
+  group; a similar CLI run on such a fixture is a cheap functional test.
+  Build dependency: maturin>=1.14,<2.0 only.
+
+  Dependencies: no Python runtime dependencies (no Requires-Dist). Cargo.lock
+  is all pure Rust (clap, rayon, ignore, serde, toml, sha2, nix, libc,
+  rustpython-ruff_python_parser/ast/text_size from a git tag
+  https://github.com/RustPython/ruff.git 0.15.19-rustpython, fetched by
+  cargo with --locked). No ring/aws-lc, no bundled C, no arch-specific
+  code found. Risks: the git dependency needs network at build time; the
+  pinned 1.97.1 toolchain must be installable for riscv64gc in the build
+  container.
