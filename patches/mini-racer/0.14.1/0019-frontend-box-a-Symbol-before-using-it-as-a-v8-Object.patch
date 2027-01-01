@@ -1,0 +1,123 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 14:29:26 +0000
+Subject: [PATCH] frontend: box a Symbol before using it as a v8::Object
+
+Once the riscv64 wheel stopped aborting in test_symbol (0017), both
+test_symbol tests failed on what they read back from the Symbol:
+
+  tests/test_objects.py::test_symbol
+    assert tuple(obj.keys()) == ()   ->   (0, 1, 2) == ()
+  tests/test_types.py::test_symbol
+    py_mini_racer._exc.JSKeyError: 'No such key'
+
+The Python side hands a Symbol (JSSymbol, a JSMappedObject) to
+GetOwnPropertyNames(), Get(), Set(), Del(), Splice() and Push() as it
+hands an object. Each casts it to v8::Object with an unchecked As<>()
+and calls v8::Object methods that read JSReceiver fields a Symbol does
+not have. What they read depends on the heap layout: with pointer
+compression, on by default on x64 and arm64 only, the keys come out
+empty by chance. On riscv64 the Symbol of Symbol("foo") lists the
+keys 0, 1 and 2, one per character of its description, and then has
+none of them.
+
+Box a value that is not an object into its wrapper object with
+v8::Value::ToObject(), as JavaScript does for Object.keys(sym) or
+sym[key], and keep the plain cast for objects. GetIdentityHash()
+keeps its own v8::Name path from 0017.
+
+Upstream-Status: To upstream [not yet submitted to bpcreech/PyMiniRacer; undefined behaviour on every architecture, only visible without pointer compression]
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ src/v8_py_frontend/object_manipulator.cc | 35 ++++++++++++++++++++----
+ 1 file changed, 29 insertions(+), 6 deletions(-)
+
+diff --git a/src/v8_py_frontend/object_manipulator.cc b/src/v8_py_frontend/object_manipulator.cc
+index ce2a426..c9ee9c8 100644
+--- a/src/v8_py_frontend/object_manipulator.cc
++++ b/src/v8_py_frontend/object_manipulator.cc
+@@ -15,6 +15,23 @@
+ 
+ namespace MiniRacer {
+ 
++namespace {
++
++// The Python side hands us a Symbol (JSSymbol) as it hands us objects, but a
++// Symbol is a primitive: v8::Value::As<v8::Object>() is an unchecked cast, and
++// v8::Object methods called on it read JSReceiver fields a Symbol does not
++// have. Box a primitive into its wrapper object, as JavaScript does for
++// Object.keys(sym) or sym[key].
++auto AsObject(v8::Local<v8::Context> context, v8::Local<v8::Value> value)
++    -> v8::Local<v8::Object> {
++  if (value->IsObject()) {
++    return value.As<v8::Object>();
++  }
++  return value->ToObject(context).ToLocalChecked();
++}
++
++}  // end anonymous namespace
++
+ ObjectManipulator::ObjectManipulator(ContextHolder* context,
+                                      ValueFactory* val_factory)
+     : context_(context), val_factory_(val_factory) {}
+@@ -53,7 +70,8 @@ auto ObjectManipulator::GetOwnPropertyNames(v8::Isolate* isolate,
+ 
+   const v8::Local<v8::Value> local_obj_val =
+       obj_ptr->ToV8Value(isolate, local_context);
+-  const v8::Local<v8::Object> local_obj = local_obj_val.As<v8::Object>();
++  const v8::Local<v8::Object> local_obj =
++      AsObject(local_context, local_obj_val);
+ 
+   const v8::Local<v8::Array> names =
+       local_obj->GetPropertyNames(local_context).ToLocalChecked();
+@@ -71,7 +89,8 @@ auto ObjectManipulator::Get(v8::Isolate* isolate,
+ 
+   const v8::Local<v8::Value> local_obj_val =
+       obj_ptr->ToV8Value(isolate, local_context);
+-  const v8::Local<v8::Object> local_obj = local_obj_val.As<v8::Object>();
++  const v8::Local<v8::Object> local_obj =
++      AsObject(local_context, local_obj_val);
+   const v8::Local<v8::Value> local_key =
+       key_ptr->ToV8Value(isolate, local_context);
+ 
+@@ -96,7 +115,8 @@ auto ObjectManipulator::Set(v8::Isolate* isolate,
+ 
+   const v8::Local<v8::Value> local_obj_val =
+       obj_ptr->ToV8Value(isolate, local_context);
+-  const v8::Local<v8::Object> local_obj = local_obj_val.As<v8::Object>();
++  const v8::Local<v8::Object> local_obj =
++      AsObject(local_context, local_obj_val);
+   const v8::Local<v8::Value> local_key =
+       key_ptr->ToV8Value(isolate, local_context);
+   const v8::Local<v8::Value> local_value =
+@@ -117,7 +137,8 @@ auto ObjectManipulator::Del(v8::Isolate* isolate,
+ 
+   const v8::Local<v8::Value> local_obj_val =
+       obj_ptr->ToV8Value(isolate, local_context);
+-  const v8::Local<v8::Object> local_obj = local_obj_val.As<v8::Object>();
++  const v8::Local<v8::Object> local_obj =
++      AsObject(local_context, local_obj_val);
+   const v8::Local<v8::Value> local_key =
+       key_ptr->ToV8Value(isolate, local_context);
+ 
+@@ -141,7 +162,8 @@ auto ObjectManipulator::Splice(v8::Isolate* isolate,
+ 
+   const v8::Local<v8::Value> local_obj_val =
+       obj_ptr->ToV8Value(isolate, local_context);
+-  const v8::Local<v8::Object> local_obj = local_obj_val.As<v8::Object>();
++  const v8::Local<v8::Object> local_obj =
++      AsObject(local_context, local_obj_val);
+ 
+   // Array.prototype.splice doesn't exist in C++ in V8. We have to find the JS
+   // function and call it:
+@@ -191,7 +213,8 @@ auto ObjectManipulator::Push(v8::Isolate* isolate,
+ 
+   const v8::Local<v8::Value> local_obj_val =
+       obj_ptr->ToV8Value(isolate, local_context);
+-  const v8::Local<v8::Object> local_obj = local_obj_val.As<v8::Object>();
++  const v8::Local<v8::Object> local_obj =
++      AsObject(local_context, local_obj_val);
+ 
+   // Array.prototype.push doesn't exist in C++ in V8. We have to find the JS
+   // function and call it:
