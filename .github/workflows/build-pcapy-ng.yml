@@ -144,6 +144,10 @@ jobs:
           export "$pw_key"
         done < "$GITHUB_ENV"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Upstream's pyproject.toml test-command, passed through the input so that
+      # its {project} follows the checkout into the pcapy-ng/ subdirectory; read
+      # from pyproject.toml, {project} is the workspace root and tests/ is missing.
+      cibw-test-command: "python {project}/tests/wheel_smoketest.py {project}/tests/96pings.pcap && python -m unittest discover -s {project}/tests -p test_fast.py -v"
       cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
       cibw-before-all-linux: "(yum install -y libpcap-devel || dnf install -y libpcap-devel || true) && (apk add --no-cache libpcap-dev || true) && bash {project}/collect-licenses.sh {project}"
 
