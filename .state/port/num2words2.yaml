@@ -1,5 +1,61 @@
-status: queued
-worker: 53135044309
+status: triaged
+version: 1.1.0
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - num2words2, for words2num2
+  Triaged 2027-01-01. words2num2 (blocked-on-dependency) waits for this
+  package as a test dependency.
+
+  State: latest PyPI release is 1.1.0 (uploaded 2026-12-17). PyPI ships
+  cp38-abi3 wheels for manylinux2014 x86_64/aarch64, macOS x86_64/arm64 and
+  win_amd64, plus an sdist. It has no riscv64 wheel, and
+  pypi.riseproject.dev/simple/num2words2/ returns 404. Before this triage, main
+  had no package file and no build workflow, and there was no
+  package/num2words2 pull request.
+
+  Gap: real. A PyO3 0.29 (abi3-py38, num-bigint) cdylib num2words2._rust,
+  built by maturin (>=1.5,<2.0). The Rust workspace is rust/ (num2words2-core
+  and num2words2-py), manifest-path rust/num2words2-py/Cargo.toml, python-source
+  ".", with a Cargo.lock. The lock has no cc, bindgen or C crates, only pure Rust
+  (regex, num-bigint, bigdecimal, lingua 1.8 with its language-model crates,
+  rayon, dashmap). No runtime dependencies (requires_dist is empty), and
+  requires-python >=3.10. The target after the floor is 3.11-abi3:manylinux,
+  which check_versions.py derived. The build has to target the 3.11 limited
+  API (e.g. set pyo3 abi3-py311 or PYO3_ABI3 accordingly) and assert the
+  cp311-abi3 tag. Do not rename a cp38-abi3 wheel.
+
+  Source caveat (gotcha 156): github.com/gladiaio/num2words2 (ex
+  jqueguiner/num2words2) is archived, last pushed 2026-10-07. Its tags stop at
+  v1.0.20. No public repository has 1.0.21 or 1.1.0. The 1.1.0 PyPI sdist is
+  self-contained: pyproject.toml, rust/ with Cargo.lock, the python package,
+  tests/ (82 files, shipped on purpose so that a source build can check
+  itself), migration/, REFERENCE.md and COPYING. The port builds from the
+  released sdist, and the workflow header must say so. This is the same shape
+  as words2num2.
+
+  Upstream recipe: .github/workflows/release.yml at v1.0.20 sets the version in
+  pyproject.toml from the tag, then runs PyO3/maturin-action with
+  `--release --out dist`, manylinux auto, in two variants. Only the slim
+  variant (`--no-default-features`, with no lingua models, about 3.5 MB wheels)
+  goes to PyPI. The full variant (default feature lang-detect, about 140 MB of
+  .so) goes only to the GitHub release. Mirror PyPI: build with
+  `--no-default-features`. The release profile is lto=fat, codegen-units=1,
+  panic=unwind and strip. Keep unwind, because every entry point is wrapped in
+  catch_unwind. Fat LTO makes the riscv64 link slow. Rust rust-version is not
+  set. PyO3 0.29 needs a recent stable Rust.
+
+  Tests: ci.yml/tox.ini at v1.0.20 run `coverage run -m unittest discover` on
+  an editable install, with deps coverage, delegator.py, pytest and langdetect.
+  tox.ini is not in the 1.1.0 sdist. For the wheel, run
+  `python -m pytest tests` (the tests mix unittest and pytest) against the
+  installed wheel. Stage tests/ away from the source tree so that it does not
+  shadow the installed package (num2words2/ sits at the sdist root). The test
+  imports are stdlib, pytest, num2words2 and tests.* only. The test suite does
+  not need words2num2, so there is no cycle. numpy is only importorskip'd in
+  test_input_normalisation.py. tests/requirements-test.txt also lists
+  tox/flake8/isort/pep8/coverage/delegator.py/pytest-cov, which are lint and
+  coverage tools and are not needed to run the tests. maturin has a riscv64
+  wheel on PyPI (py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64).
+
+  License: LGPL-2.1-only, checked in the 1.1.0 sdist: pyproject.toml
+  `license` plus license-files COPYING (LGPL 2.1 text), and the workspace
+  rust/Cargo.toml `license`. An LGPL wheel probably needs the gpl_sources job.
+  See patching-and-licensing.md.
