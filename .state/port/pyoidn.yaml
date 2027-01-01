@@ -1,2 +1,57 @@
-status: queued
-worker: 53104253682
+status: blocked
+notes: |
+  Blocked: there is a real riscv64 gap, but there is no riscv64 Intel Open Image
+  Denoise (OIDN) library to bundle, and OIDN 2.5.1 has no riscv64 code path to
+  build one from. This is not a PyPI dependency. See gotchas 35, 366 and 436 in
+  feasibility-and-triage.md.
+
+  Current state (2027-01-01): PyPI latest is 2.5.1.0. It ships no sdist and only
+  four wheels: py3-none-manylinux2014_x86_64, macosx_10_15_x86_64,
+  macosx_12_0_arm64 and win_amd64. There is no aarch64 Linux wheel either.
+  pypi.riseproject.dev/simple/pyoidn/ returns 404. main has no package file and
+  no build-pyoidn.yml, and there is no package/pyoidn pull request.
+
+  What the package is: github.com/Hyiker/pyoidn, tag v2.5.1.0, MIT (LICENSE,
+  Copyright 2025 Carbene Hu). It is a cffi ABI-mode binding (pyoidn/capi.py),
+  so the wheel compiles nothing. The py3-none-<platform> tag does matter
+  (gotcha 35): .github/workflows/release.yml runs
+  .github/workflows/scripts/download_oidn.sh, which fetches the prebuilt
+  oidn-<ver>.<arch>.<platform> archive from
+  github.com/RenderKit/oidn/releases/download/v<ver> into pyoidn/oidn/.
+  setup.py then runs bdist_wheel with a plat_name that is hard-coded to
+  manylinux2014_x86_64 on every Linux machine. oidn_version.txt is 2.5.1.
+
+  Why this is blocked:
+  - RenderKit/oidn v2.5.1 publishes only x86_64.linux, x86_64.macos,
+    arm64.macos and x64.windows binaries, plus source. No OIDN release has ever
+    published a riscv64 asset, so upstream's recipe has nothing to download.
+  - A source build of OIDN 2.5.1 also fails. cmake/oidn_platform.cmake knows
+    only two architectures: ARM64 when CMAKE_SYSTEM_PROCESSOR matches
+    arm64|aarch64, and X64 for everything else. riscv64 is therefore treated as
+    X64:
+    - common/platform.h includes xmmintrin.h/pmmintrin.h.
+    - cmake/oidn_ispc.cmake passes --arch=x86-64 to ISPC.
+    - devices/cpu/CMakeLists.txt compiles every CPU kernel, including
+      cpu_conv.ispc and the AMX conv path, for the ISPC targets
+      sse4.1/avx2/avx512skx/avx512gnr.
+    The CPU device needs ISPC and oneTBB and has no generic C++ fallback. The
+    source has no riscv references.
+  - ISPC v1.32.0 has an experimental rvv_x4 target, but it publishes no riscv64
+    release binary. Using it would mean adding a third architecture to OIDN:
+    platform detection, ISPC target lists, ISA dispatch and conv-kernel tuning.
+    That is upstream engineering work, not a patches/pyoidn/<version>/ fix, and
+    upstream has no riscv64 path for this repo to mirror (goal 2). An RVV-only
+    build would also fail on rv64gc hardware without V.
+
+  The rest would be easy once a riscv64 libOpenImageDenoise exists:
+  - The runtime dependencies are numpy and cffi>=1.0.0, plus torch as an
+    extra. RISE builds numpy and cffi.
+  - OIDN needs oneTBB, and docs/packages/tbb.yaml exists.
+  - Upstream's tests are `python -m unittest discover ./tests/` with
+    requirements-test.txt, then the same again with torch installed.
+  - Requires-Python is >=3.7, so the targets would be 3.11 and later.
+
+  What would change this: RenderKit/oidn publishes a riscv64 Linux release
+  binary, or it adds a riscv64 architecture to its CMake/ISPC build, for
+  example using ISPC's RVV target, in a tagged release. After that, a
+  maintainer can set `queued` to triage pyoidn again.
