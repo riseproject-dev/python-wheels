@@ -71,8 +71,11 @@ jobs:
         done < "$GITHUB_ENV"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # py-smoldot-light ships no [tool.cibuildwheel]; the Rust toolchain
-      # its maturin backend needs is installed in-container here.
-      cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y"
+      # its maturin backend needs is installed in-container here. rustup's
+      # musl-hosted riscv64 rustc segfaults or hangs on the final cdylib
+      # compile (gotcha 639), so musllinux uses Alpine's rustc instead.
+      cibw-before-all-linux: >-
+        ${{ matrix.platform == 'musllinux' && 'apk add --no-cache cargo' || 'curl --proto ''=https'' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y' }}
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       # smoldot's own executor/vm.rs only enables its wasmtime/Cranelift JIT
       # backend for x86_64/aarch64/s390x; riscv64 already falls back to its
