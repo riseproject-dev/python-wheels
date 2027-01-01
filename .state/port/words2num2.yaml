@@ -1,48 +1,47 @@
-status: queued
-worker: 53186182145
+status: triaged
+version: 0.11.0
 notes: |
-  Triaged 2027-01-01. Latest PyPI release is 0.11.0 (uploaded 2026-12-17). PyPI
-  ships cp38-abi3 wheels for manylinux2014 x86_64/aarch64, macOS and Windows,
-  plus an sdist. There is no riscv64 wheel, and pypi.riseproject.dev/simple/words2num2/
-  returns 404. main has no package file, no build workflow and no
-  package/words2num2 pull request. The gap is real: a pure-Rust PyO3 (abi3-py38)
-  extension words2num2._rust built with maturin (>=1.5,<2.0). Cargo.lock has no
-  C/cc/bindgen crates (regex, phonenumber, num-bigint, bigdecimal, pyo3 0.29).
-  The only toolchain it needs is stable Rust, at least 1.83. It has no runtime
-  dependencies.
+  Re-triaged 2027-01-01 after the num2words2 block cleared. The latest PyPI
+  release is still 0.11.0 (uploaded 2026-12-17). PyPI ships cp38-abi3 wheels for
+  manylinux2014 x86_64/aarch64, macOS and Windows, plus an sdist. There is no
+  riscv64 wheel, and pypi.riseproject.dev/simple/words2num2/ returns 404. main has
+  no build workflow and no package/words2num2 pull request. The gap is real: a
+  pure-Rust PyO3 extension (pyo3 0.29, abi3-py38) words2num2._rust, built with
+  maturin (>=1.5,<2.0) as a mixed Rust/Python project. Cargo.lock has no
+  C/cc/bindgen crates (regex, phonenumber, num-bigint, bigdecimal, pyo3). It
+  needs stable Rust 1.83 or newer. It has no runtime dependencies, and
+  requires-python is >=3.10.
 
-  Blocker: the test dependency num2words2 (latest 1.1.0) ships only cp38-abi3
-  wheels for x86_64/aarch64/macOS/Windows and an sdist (Rust/maturin). It has no
-  riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/num2words2/ is 404.
-  The release.yml of upstream runs `pip install pytest num2words2` and then
-  `python -m pytest tests -q` on every built wheel and on the sdist.
-  tests/test_sentence_vi_year_word.py imports num2words2 directly. Several other
-  tests (test_multilang.py, ro_o_suta, haw_okina, he_definite_teens) importorskip
-  it, so without it the suite loses its round-trip coverage. Re-triage once
-  num2words2 has a riscv64 wheel on either index.
+  Package file: check_versions.py --python-targets gives 3.11-abi3:manylinux,
+  one matrix row (cp311, manylinux). The port has to build a real cp311-abi3
+  wheel. For example, it can override the pyo3 feature to abi3-py311, or set
+  PYO3_ABI3 / the maturin interpreter, and then assert the wheel tag. Renaming
+  a cp38-abi3 wheel is not allowed.
+
+  Dependencies: maturin has
+  maturin-1.17.3-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl on
+  PyPI. The test dependency num2words2 1.1.0 (the latest) is now on RISE:
+  num2words2-1.1.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl,
+  built by build-num2words2.yml on main. Install it from
+  pypi.riseproject.dev in the test job.
 
   Source caveat (gotcha 156): both upstream repositories are archived.
-  github.com/gladiaio/words2num2 was archived after tag v0.4.11 (2026-10-23), and
-  its tags stop there. github.com/gladiaio/num2words2 (ex jqueguiner/num2words2)
-  is archived as well. No public repository has tags or commits for 0.5.0-0.11.0,
-  which were uploaded to PyPI between 2026-11-09 and 2026-12-17. The 0.11.0 PyPI
-  sdist is self-contained: pyproject.toml, rust/ workspace with Cargo.lock, the
-  python package, tests/ and REFERENCE.md. It says it ships the tests so that a
-  from-source build can check itself. So the port builds from the released sdist,
-  and the workflow header must say so. source-code stays
+  github.com/gladiaio/words2num2 was archived after tag v0.4.11 (2026-10-23),
+  and no public repository has tags for 0.5.0-0.11.0. The 0.11.0 PyPI sdist is
+  self-contained: pyproject.toml, the rust/ workspace with Cargo.lock, the
+  python package, tests/ and REFERENCE.md. So the port builds from the released
+  sdist, and the workflow header must say so (see how build-num2words2.yml
+  handles the same situation). source-code is
   https://github.com/gladiaio/words2num2, the repository that the sdist metadata
-  names. License is LGPL-2.1-only, checked in the 0.11.0 sdist: pyproject.toml
-  `license`, the workspace Cargo.toml and COPYING (LGPL 2.1 text).
+  names. The license is LGPL-2.1-only, verified in the 0.11.0 sdist
+  (pyproject.toml `license`, license-files COPYING, LGPL 2.1 text).
 
-  Handoff for the port: maturin is available, with
-  maturin-1.17.3-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl on PyPI.
-  The upstream recipe is release.yml at v0.4.11: PyO3/maturin-action with
-  `--release --out dist`, manylinux auto, and pytest on each wheel. Upstream
-  targets are cp38-abi3 manylinux only, so expect 3.11-abi3:manylinux after the
-  floor. Check with check_versions.py --python-targets when writing the file. The
-  Rust profile is lto=fat, codegen-units=1 and panic=unwind. Keep unwind:
-  test_panic_backstop.py relies on it. The test imports are stdlib, pytest,
-  words2num2 and num2words2 only. The test_multilang.py sweep is marked `slow`
-  (about 40s on x86).
-
-  Unblocked by the orchestrator: num2words2 now available.
+  Upstream recipe: release.yml at v0.4.11 uses PyO3/maturin-action with
+  `--release --out dist`, manylinux auto, then runs `pip install pytest
+  num2words2` and `python -m pytest tests -q` on every built wheel. The Rust
+  profile is lto=fat, codegen-units=1, panic=unwind. Keep unwind, because
+  test_panic_backstop.py relies on it. tests/test_sentence_vi_year_word.py
+  imports num2words2 directly, and other tests importorskip it. The
+  test_multilang.py sweep is marked `slow` (about 40s on x86, expect it to take
+  much longer on riscv64). The test imports are stdlib, pytest, words2num2 and
+  num2words2 only.
