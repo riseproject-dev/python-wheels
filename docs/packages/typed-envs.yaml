@@ -3,14 +3,45 @@ source-code: https://github.com/BobTheBuidler/typed-envs
 license: MIT
 versions:
 - version: 0.2.4
+  tag: typed-envs-v0.2.4-20270101175553
   files:
   - python: 3.11:manylinux
+    filename: typed_envs-0.2.4-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: f0af556d7a47723c413326c05ff378bd3a2f3648dfb9d92f74a4de6892b038b2
+    requires-python: '>=3.9,<4'
   - python: 3.11:musllinux
+    filename: typed_envs-0.2.4-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 513889ad74220f9ae828d7d5c4582efe5420148f5b2ab4aa5d723b778db7c405
+    requires-python: '>=3.9,<4'
   - python: 3.12:manylinux
+    filename: typed_envs-0.2.4-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a88aad51f9fb40acebf8f5e2aed5909e692e4b5f72c12424d2fcc9ef113b7804
+    requires-python: '>=3.9,<4'
   - python: 3.12:musllinux
+    filename: typed_envs-0.2.4-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: d9d6497daf6f5ea5ddcf8766226766f199938b42dd9b505af980de9840dc39fd
+    requires-python: '>=3.9,<4'
   - python: 3.13:manylinux
+    filename: typed_envs-0.2.4-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c422badfff64ab4d022ede1b1e11bc75c1b4c13121dfd7d6a3bd19d216514cc8
+    requires-python: '>=3.9,<4'
   - python: 3.13:musllinux
+    filename: typed_envs-0.2.4-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 680519c0e32db9c6cadff40f26607c78a83b2218840fb8dd4057e527f83ff906
+    requires-python: '>=3.9,<4'
   - python: 3.14:manylinux
+    filename: typed_envs-0.2.4-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: eb4e3d3bf6de764715810a3d10fcbdcfea1749a6ece7b9149affa700b25be04b
+    requires-python: '>=3.9,<4'
   - python: 3.14:musllinux
+    filename: typed_envs-0.2.4-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 1cfc56b6b4a19eba00a2cb861299262bbda023239b660a0c5870db350090e0a3
+    requires-python: '>=3.9,<4'
   - python: 3.14t:manylinux
+    filename: typed_envs-0.2.4-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7e8b51f76f512ba3674f239209bf2fa2edff6676d148b45b1fbbc2da4b956824
+    requires-python: '>=3.9,<4'
   - python: 3.14t:musllinux
+    filename: typed_envs-0.2.4-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 8bcd630eea5fdf54b08dbb274ba38c56908c76d3561a34ed31d2a94bb3dba6dc
+    requires-python: '>=3.9,<4'
