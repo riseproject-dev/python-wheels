@@ -1,0 +1,34 @@
+From 677d4831447d13a663784c6b3db55899f533a1e1 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 1 Jan 2027 20:10:19 +0000
+Subject: [PATCH] Widen license-files to cover bundled third-party licences
+
+`license-files = ["LICENSE", "COPYRIGHT"]` is an explicit PEP 639 list,
+so it replaces setuptools' default `LICEN[CS]E*` glob rather than adding
+to it: a `LICENSE.<dep>` dropped at the project root to cover a library
+`auditwheel repair` vendors into the wheel (libcurl and its transitive
+closure, OpenSSL, lz4) or the statically linked yyjson is silently
+ignored. Widening the list to also match `LICENSE.*` picks those up with
+no other packaging change.
+
+Upstream's own Linux wheels vendor the same libraries into
+webai_provider.libs/ and carry the identical gap: only LICENSE and
+COPYRIGHT ship in dist-info/licenses.
+
+Upstream-Status: To upstream [not submitted from this automated port run; needs a pull request against TahsinCr/webai-provider]
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 225274d..bb98377 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -10,3 +10,3 @@ requires-python = ">=3.10"
+ license = "GPL-3.0-only"
+-license-files = ["LICENSE", "COPYRIGHT"]
++license-files = ["LICENSE", "COPYRIGHT", "LICENSE.*"]
+ readme = "README.md"
+-- 
+2.56.1
+
