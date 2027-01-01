@@ -1,0 +1,117 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://gitee.com/BKsell/bool-hybrid-array/blob/v9.13.12/.github/workflows/publish.yml
+name: Build bool-hybrid-array wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/bool-hybrid-array.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-bool-hybrid-array.yml'
+      - 'docs/packages/bool-hybrid-array.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: bool-hybrid-array
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build bool-hybrid-array ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: bool-hybrid-array
+      version: ${{ matrix.version }}
+      repository: ${{ github.repository }}
+      ref: ${{ github.sha }}
+      checkout-sparse-checkout: docs/packages/bool-hybrid-array.yaml
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 360
+      # Upstream's GitHub repository is gone; Gitee carries the same tags.
+      pre-build: |-
+        find . -mindepth 1 -delete
+        git clone -q --depth 1 --branch 'v${{ matrix.version }}' https://gitee.com/BKsell/bool-hybrid-array.git .
+        grep -qx '        version="${{ matrix.version }}",' bool-hybrid-array/setup.py
+        printf 'cython<3.3\n' > constraints.txt
+      cibw-package-dir: bool-hybrid-array
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-build: python -m pip install "numpy>=1.19.0"
+      cibw-environment-linux: >-
+        PIP_CONSTRAINT=/project/constraints.txt
+        PIP_BUILD_CONSTRAINT=/project/constraints.txt
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      # The demo's last line calls an undefined encode() and fails on upstream's own wheels too; it round-trips cjx instead.
+      cibw-test-command: |-
+        python -c "
+        import importlib, pathlib
+        for name in ('core', 'int_array.core', 'float_array.core', 'struct_array.core', 'twg_sort', 'cjx', 'forest'):
+            path = importlib.import_module('bool_hybrid_array.' + name).__file__
+            assert path.endswith('.so'), path
+        main = pathlib.Path(importlib.import_module('bool_hybrid_array').__file__).with_name('__main__.py')
+        source = main.read_text(encoding='utf-8')
+        broken = 'print(encode(x)[:15])'
+        assert source.count(broken) == 1, main
+        source = source.replace(broken, 'assert cjx.decode(x) == ' + repr('Hello CJX\uff01' * 100))
+        exec(compile(source, str(main), 'exec'), dict(__name__='__main__', __package__='bool_hybrid_array', __file__=str(main)))
+        "
+      # setup.py swallows a failed Cython build and still ships a wheel, without extensions.
+      post-build: |-
+        python3 - ../wheelhouse/*.whl <<'EOF'
+        import re, sys, zipfile
+        assert len(sys.argv) == 2, sys.argv
+        wheel = sys.argv[1]
+        assert re.search(r'-${{ matrix.wheel-tag }}-${{ matrix.platform }}_[0-9_]+_riscv64(\.|$)', wheel.removesuffix('.whl')), wheel
+        names = zipfile.ZipFile(wheel).namelist()
+        for module in ('core', 'int_array/core', 'float_array/core', 'struct_array/core', 'twg_sort', 'cjx', 'forest'):
+            pattern = rf'bool_hybrid_array/{module}\.cpython-3[0-9]+t?-riscv64-linux-(gnu|musl)\.so'
+            assert any(re.fullmatch(pattern, n) for n in names), module
+        licenses = {n.split('.dist-info/licenses/', 1)[1] for n in names if '.dist-info/licenses/' in n and not n.endswith('/')}
+        assert licenses == {'LICENSE', 'LICENSE-MulanPSL2', 'NOTICE'}, licenses
+        EOF
+
+  publish:
+    name: Publish bool-hybrid-array ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: bool-hybrid-array
+      version: ${{ matrix.version }}
