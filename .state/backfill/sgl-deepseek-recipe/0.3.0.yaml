@@ -1,3 +1,19 @@
 status: backfilling
 run: 53137816136
-worker: 53139103447
+rerun: true
+notes: |
+  Run 53137816136 (attempt 1), job 164548620236 (cp311-abi3-manylinux) failed
+  after about 4 minutes in cibuildwheel before_all, at its first command
+  `dnf install -y clang`: "Failed to download metadata for repo 'baseos':
+  Cannot prepare internal mirrorlist: No URLs in mirrorlist". No build step ran.
+  Cause: an outage of the Rocky Linux mirror manager, outside this package.
+  On 2027-01-01, https://mirrors.rockylinux.org/mirrorlist?arch=riscv64&repo=BaseOS-10
+  answered "# FAILED TO CONSTRUCT FALLBACK", and x86_64 and AppStream-10 gave
+  the same answer. The green PR build run 53118741562 (09:22 UTC the same day)
+  used the same image quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420
+  and its dnf step downloaded BaseOS and AppStream metadata and completed.
+  This is a download failure, so it is judged a flake: rerun the failed job.
+  No fix commit. No earlier "sgl-deepseek-recipe: fix build" commits.
+  Next: if the rerun fails the same way, check the mirrorlist URL above first.
+  If Rocky's mirror manager is still down, wait for it or point dnf at a baseurl
+  in the workflow's before-all. Any other failure is a new problem to diagnose.
