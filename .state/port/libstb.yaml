@@ -1,5 +1,46 @@
-status: queued
-worker: 53121246292
+status: triaged
+version: 0.12.3
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - libstb==0.12.3, for novasvg
+  Waited for by novasvg (blocked-on-dependency on libstb==0.12.3): novasvg links against
+  and loads the shared library of the libstb wheel at build and run time, so the port should
+  keep libstb.so in the wheel exactly as upstream installs it.
+
+  Gap: libstb 0.12.3 (latest on PyPI, released 2026-12-13) ships cp39-cp311 and cp312-abi3
+  wheels for manylinux_2_27/2_28 and musllinux_1_2 on x86_64/aarch64, plus macOS and
+  Windows; none for riscv64. Not on pypi.riseproject.dev, no build-libstb.yml on main, no
+  package/libstb pull request.
+
+  Source: https://github.com/MohammadRaziei/libstb, tag v0.12.3 (annotated, commit
+  9b72c7af127b37fcc2a2e093f4b2059acef7ce29). Version comes from the LIBSTB_VERSION_* macros
+  in include/stb.h (0.12.3 at the tag), via scikit-build-core's regex provider.
+  License: MIT (LICENSE.txt). NOTICE.md credits stb (MIT option), jo_jpeg (PD/MIT), and
+  FreeType-derived rasterizer code under the FreeType License (FTL), which asks for a credit
+  and the license text with redistribution; nothing is vendored verbatim. Check which
+  license files the wheel ships.
+
+  Build: C++17, scikit-build-core>=0.10 + nanobind>=2.11.0 (both pure Python; nanobind
+  3.1.0 is py3-none-any), CMake with STB_BUILD_PYTHON=ON, STB_BUILD_TESTS=OFF,
+  install.strip. No system dependencies. cp312+ is tagged cp312-abi3 through a
+  [[tool.scikit-build.overrides]] (wheel.py-api = "cp312"); 3.11 is a regular per-version
+  wheel. Upstream recipe: .github/workflows/wheels.yml, cibuildwheel v3.4.1 with
+  CIBW_BUILD "cp39-* cp310-* cp311-* cp312-*", CIBW_SKIP pp*; narrow to cp311/cp312 from
+  the setup matrix on riscv64.
+  SIMD: runtime dispatch (avx2/sse2/scalar) is gated on __x86_64__ (src/image/simd.hpp),
+  stb-derived JPEG/resize SIMD on x86/NEON macros, -march=native only for x86 with
+  ENABLE_NATIVE. aarch64 builds upstream, so riscv64 should take the scalar paths.
+  Upstream's "emulate" job is x86 QEMU only: drop it.
+
+  Tests: [tool.cibuildwheel] test-command "pytest {project}/tests/python", test-extras
+  ["test"] = pytest, uharfbuzz, numpy, pillow, pytest-memray (marker limits memray to
+  x86_64/arm64, so it is not installed on riscv64). A musllinux override runs test_blend.py
+  with faulthandler and tests/tools/wheel_diag.py first (marked TEMPORARY upstream);
+  mirror it. pytest ini sets filterwarnings=error and --strict-config.
+  Test deps on riscv64: no riscv64 wheels on PyPI for numpy/pillow/uharfbuzz, but RISE has
+  numpy (2.4.3 cp311, 2.5.x cp312+), pillow 13.0.0 cp311/cp312 and uharfbuzz 0.57.0
+  cp311-abi3, manylinux and musllinux: use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+  with PIP_PREFER_BINARY=true in the test environment. Test modules importorskip numpy and
+  uharfbuzz.
+
+  Risks: -O3 + LTO under GCC on riscv64 is untested upstream; the musllinux segfault
+  upstream fixed (static libstdc++ in nanobind) may reappear; cp312-abi3 test coverage for
+  newer interpreters relies on the abi3 wheel.
