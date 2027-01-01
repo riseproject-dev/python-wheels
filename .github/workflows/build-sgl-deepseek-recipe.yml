@@ -1,0 +1,128 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheel` and `test` jobs of
+# https://github.com/sgl-project/deepseek-recipe/blob/sgl-v0.3.0/.github/workflows/wheels.yml
+# and its .github/scripts/build-wheel.sh.
+name: Build sgl-deepseek-recipe wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/sgl-deepseek-recipe.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-sgl-deepseek-recipe.yml'
+      - 'docs/packages/sgl-deepseek-recipe.yaml'
+      - 'patches/sgl-deepseek-recipe/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: sgl-deepseek-recipe
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build sgl-deepseek-recipe ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "sgl-deepseek-recipe"
+      version: "${{ matrix.version }}"
+      repository: "sgl-project/deepseek-recipe"
+      ref: "sgl-v${{ matrix.version }}"
+      # Upstream selects pyo3's abi3-py310; the patch moves it to abi3-py311
+      # so the wheel genuinely targets the CPython 3.11 limited API.
+      patches: true
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 600
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-package-dir: deepseek-recipe-python
+      # The opencv 0.93 bindings do not compile when libclang 22, the image's
+      # only one, generates them: the riscv64 libclang 18 wheel does, as
+      # upstream's pinned clang-18 does. The generator still needs a clang
+      # driver for the system include paths.
+      cibw-before-all-linux: >
+        dnf install -y clang &&
+        /opt/python/cp312-cp312/bin/pip install --only-binary=:all:
+        --index-url https://pypi.riseproject.dev/simple --target /opt/libclang libclang==18.1.1 &&
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+        sh -s -- -y --profile minimal --default-toolchain none &&
+        cd {project} && "$HOME/.cargo/bin/rustup" toolchain install &&
+        .github/scripts/build-opencv.sh /opt/opencv-min
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        LIBCLANG_PATH=/opt/libclang/clang/native
+        OPENCV_INCLUDE_PATHS=/opt/opencv-min/include/opencv4
+        OPENCV_LINK_PATHS=/opt/opencv-min/lib
+        OPENCV_LINK_LIBS=opencv_core,opencv_imgproc,opencv_imgcodecs
+        RUSTFLAGS="-L/opt/opencv-min/lib -C link-arg=-Wl,-rpath,/opt/opencv-min/lib"
+        MATURIN_PEP517_ARGS=--locked
+      cibw-test-requires: "pytest>=8,<10"
+      cibw-test-sources: "deepseek-recipe-python/tests static"
+      cibw-test-command: >
+        python -c "import importlib.metadata, deepseek_recipe, deepseek_recipe._native as n;
+        v = importlib.metadata.version('sgl-deepseek-recipe');
+        assert deepseek_recipe.__version__ == v, (deepseek_recipe.__version__, v);
+        assert 'site-packages' in deepseek_recipe.__file__, deepseek_recipe.__file__;
+        assert n.__file__.endswith('.abi3.so'), n.__file__; print(v, n.__file__)" &&
+        python -m pytest -q sgl-deepseek-recipe/deepseek-recipe-python/tests
+      post-build: |-
+        python3 - "${{ matrix.wheel-tag }}" "${{ matrix.platform }}" $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
+        import os, sys, zipfile
+        tag, platform, wheels = sys.argv[1], sys.argv[2], sys.argv[3:]
+        assert len(wheels) == 1, wheels
+        name = os.path.basename(wheels[0])
+        assert f"-{tag}-{platform}_" in name and name.endswith("_riscv64.whl"), name
+        names = zipfile.ZipFile(wheels[0]).namelist()
+        assert "deepseek_recipe/_native.abi3.so" in names, names
+        for lib in ("opencv_core", "opencv_imgproc", "opencv_imgcodecs"):
+            assert any(f"/lib{lib}-" in n and ".so" in n for n in names), (lib, names)
+        for lic in ("LICENSE", "THIRD_PARTY_LICENSES"):
+            assert any(n.endswith(f".dist-info/licenses/{lic}") for n in names), names
+        metadata = next(n for n in names if n.endswith(".dist-info/METADATA"))
+        assert "Requires-Python: >=3.11" in zipfile.ZipFile(wheels[0]).read(metadata).decode(), metadata
+        print(name, names)
+        EOF2
+
+  publish:
+    name: Publish sgl-deepseek-recipe ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: sgl-deepseek-recipe
+      version: ${{ matrix.version }}
