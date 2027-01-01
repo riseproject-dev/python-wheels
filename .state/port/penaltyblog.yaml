@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- orjson==3.13.0
-- contourpy
+status: queued
 notes: |
   Triaged 2027-01-01 against PyPI penaltyblog 1.14.0 (latest; Requires-Python >=3.10).
   Genuine gap: upstream publishes Cython-extension wheels (cp310-cp315, cp314t,
@@ -60,3 +57,5 @@ notes: |
   penaltyblog's matrix (the pending slots built, plus free-threaded targets
   added by a maintainer), and contourpy cp311 musllinux published. Then
   re-triage and write docs/packages/penaltyblog.yaml with the targets above.
+
+  Unblocked by the orchestrator: orjson==3.13.0, contourpy now available.
