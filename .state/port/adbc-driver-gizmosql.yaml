@@ -1,49 +1,49 @@
-status: queued
-worker: 53152675808
+status: triaged
+version: 2.0.19
 notes: |
   Genuine riscv64 gap. Latest PyPI release is 2.0.19 (requires-python >=3.10).
   It ships only py3-none-<platform> wheels (manylinux x86_64/aarch64, macOS,
   Windows) and no sdist, and no riscv64 wheel. Each wheel bundles a real
-  compiled cgo shared library, adbc_driver_gizmosql/libadbc_driver_gizmosql.so
-  (~50 MB), built from Go. This is the same shape as adbc-driver-flightsql,
-  which main already builds. pypi.riseproject.dev has no release. No
-  package/adbc-driver-gizmosql pull request exists.
+  compiled cgo shared library, adbc_driver_gizmosql/libadbc_driver_gizmosql.so,
+  built from Go (gotchas 81, 530). This is the same shape as
+  adbc-driver-flightsql, which main already builds, and go/go.mod uses the
+  same arrow-adbc v1.13.0 / arrow-go v18 / grpc stack. pypi.riseproject.dev
+  has no release. No package/adbc-driver-gizmosql pull request exists.
 
   Targets: check_versions.py --python-targets gives a single 3.11:manylinux
-  target (one py3-none wheel), and the setup matrix has one row, cp311 manylinux.
+  target (one py3-none wheel); the setup matrix has one row, cp311 manylinux.
 
-  Blocker: the runtime dependency adbc-driver-manager>=1.13.0 (python>=3.11)
-  has no cp311 riscv64 wheel. docs/packages/adbc-driver-manager.yaml declares
-  1.13.0 with a 3.11:manylinux slot that is still pending (3.12-3.14t are
-  published). Once cp311 is published, this entry is available and the package
-  can be triaged again, and it should then reach triaged.
-
-  Other dependencies: pyarrow>=14 has cp311-cp315t manylinux and musllinux
-  riscv64 wheels on RISE (26.0.1). Test dependency cryptography has
-  cp311-abi3 riscv64 wheels on RISE (51.0.1). Test dependency gizmosql 1.42.5
-  is py3-none-any, but its Server fixture downloads a gizmosql_server binary
-  from the gizmodata/gizmosql GitHub release. That release has linux
-  amd64/arm64 assets only and none for riscv64. So the integration tests
-  (tests/*_integration.py) cannot run on riscv64, but tests/*_unit.py and
-  python/smoke_test_dylib.py can.
+  Dependencies (all available for cp311 manylinux riscv64):
+  - adbc-driver-manager>=1.13.0: RISE publishes 1.13.0 cp311-cp315t
+    manylinux_2_39_riscv64 (main builds it).
+  - pyarrow>=14: RISE has 26.0.1 cp311 manylinux and musllinux riscv64.
+  - Test: cryptography has cp311-abi3 riscv64 wheels on RISE. gizmosql
+    1.42.x is py3-none-any, but its Server fixture downloads a
+    gizmosql_server binary from the gizmodata/gizmosql GitHub release, which
+    has linux amd64/arm64 assets only. So the integration tests
+    (tests/*_integration.py) cannot run on riscv64; tests/*_unit.py and
+    python/smoke_test_dylib.py can.
 
   Handoff for the port:
-  - Source: https://github.com/gizmodata/gizmosql-adbc, tag v2.0.19
-    (05b97d46). LICENSE is Apache-2.0, and pyproject says license = "Apache-2.0".
+  - Source: https://github.com/gizmodata/gizmosql-adbc, tag v2.0.19 (annotated
+    tag object 80640824, commit 05b97d46). LICENSE is Apache-2.0, and
+    python/pyproject.toml says license = "Apache-2.0".
   - Build recipe (.github/workflows/release.yml, build-libs job): setup-go
     with go-version-file go/go.mod (go 1.26.10), then scripts/build_lib.sh
-    (go build -buildmode=c-shared -tags driverlib plus an exports check). Copy
-    go/build/libadbc_driver_gizmosql.so into python/src/adbc_driver_gizmosql/,
-    run python -m build --wheel in python/ (setuptools; setup.py forces
-    py3-none-<plat>), then auditwheel repair, scripts/check_glibc.sh and
-    scripts/check_wheel_tag.sh.
-  - Risk: build_lib.sh only accepts GOARCH amd64/arm64. On Linux it requires
-    zig cc with a glibc 2.17 target (zig 0.17.1). For riscv64 it needs a patch,
-    either a riscv64 case or the host gcc. check_glibc.sh enforces a 2.17
-    ceiling, which riscv64 cannot meet (its glibc floor is 2.27), so that check
-    also needs a patch or has to be skipped for riscv64.
+    (go build -buildmode=c-shared -tags driverlib plus an exports check via
+    go run ./internal/checkexports). Copy go/build/libadbc_driver_gizmosql.so
+    into python/src/adbc_driver_gizmosql/, run python -m build --wheel in
+    python/ (setuptools; setup.py forces py3-none-<plat>), then auditwheel
+    repair, scripts/check_glibc.sh and scripts/check_wheel_tag.sh.
+  - Risk: build_lib.sh only accepts GOARCH amd64/arm64 (case at line ~44,
+    "unsupported GOARCH" otherwise), and on Linux requires zig cc targeting
+    glibc 2.17. For riscv64 it needs a patch: a riscv64 case or the host gcc.
+    check_glibc.sh enforces a 2.17 ceiling, which riscv64 cannot meet (its
+    manylinux floor is 2.27+), so that check needs a patch or is skipped for
+    riscv64. Look at build-adbc-driver-flightsql.yml for how a Go c-shared
+    ADBC driver is built here.
   - Tests upstream runs on the wheel (ci.yml wheel-python-versions): pip
     install dist/*.whl pytest "gizmosql>=1.42.2,<2" cryptography, then
-    python -m pytest tests. On riscv64, select the unit tests only.
-
-  Unblocked by the orchestrator: adbc-driver-manager==1.13.0 now available.
+    python -m pytest tests. On riscv64, select the unit tests only. Use
+    PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
+    PIP_PREFER_BINARY=true for adbc-driver-manager, pyarrow and cryptography.
