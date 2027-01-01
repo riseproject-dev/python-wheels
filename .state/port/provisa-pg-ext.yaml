@@ -1,2 +1,38 @@
-status: queued
-worker: 53115244228
+status: parked
+notes: |
+  Triaged 2027-01-01 against live PyPI 0.4.0 (Requires-Python >=3.10, no
+  requires_dist, no license metadata). No build-provisa-pg-ext.yml on main,
+  no docs/packages file, no PR on package/provisa-pg-ext in any state, and
+  pypi.riseproject.dev/simple/provisa-pg-ext/ returns 404.
+
+  What it is: a data carrier for Provisa's embedded tier
+  (github.com/simpleishard-llc/provisa, packaging/pg-ext/). The wheels are
+  py3-none-{manylinux_2_35_x86_64,manylinux_2_35_aarch64,macosx_15_0_arm64,win_amd64};
+  no sdist. Each holds one platform's prebuilt PostgreSQL 16 extension bundle
+  under provisa_pg_ext/_ext/<os>-<arch>/ (file_fdw, postgres_fdw,
+  fuzzystrmatch, sqlite_fdw, mysql_fdw + bundled MariaDB Connector/C, pg_duckdb
+  + libduckdb.so, pg_clickhouse, plpython3, parquet_fdw, parquet_s3_fdw,
+  pg_analytics; ~200 MB unpacked), plus a one-function locator __init__.py.
+  The platform tag is load-bearing (gotcha 35): nothing is compiled by the
+  wheel build; scripts/ci/build_pg_extensions.sh compiles the bundle from
+  PostgreSQL 16.11 sources, several extension git repos, vcpkg Arrow/AWS SDK,
+  python-build-standalone and a patched DuckDB, and its uname -m table knows
+  only arm64/aarch64 and x86_64 (PBS_TRIPLE table likewise).
+
+  Why parked (licence, not build): the repository LICENSE is Business Source
+  License 1.1 (Licensor SimpleIsHard LLC; Additional Use Grant limits production
+  use to organizations under 100 people and 1M USD revenue; Change Date four
+  years after each release; Change License GPL-2.0-or-later), and
+  provisa_pg_ext/__init__.py carries the same BSL 1.1 header. The BSL text
+  states it is not an Open Source license. Same situation as
+  flyteplugins-union, where the maintainer decided not to republish BSL
+  work; arxyne (BSL) is parked too.
+
+  Also a large technical lift if reconsidered: a riscv64 port means
+  reimplementing upstream's multi-project native build (DuckDB, Arrow,
+  aws-sdk-cpp, Rust pg_analytics with vendored DuckDB 1.1.1) for a new
+  arch upstream does not build, and the bundle is only useful with
+  pixeltable-pgserver/pgserver PostgreSQL 16 running on riscv64.
+
+  Reconsider if the licensor approves redistribution (or a release reaches its
+  GPL-2.0-or-later Change Date) and the maintainer wants the port.
