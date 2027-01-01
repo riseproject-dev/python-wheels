@@ -12,7 +12,7 @@
 State files:
 
 - **Needs you:** 7 needs-maintainer
-- **Moving:** 83 backfilling, 50 queued, 18 triaged, 8 porting
+- **Moving:** 84 backfilling, 50 queued, 18 triaged, 8 porting
 - **Waiting:** 138 blocked, 85 blocked-on-dependency
 - **Closed:** 351 parked, 239 no-gap, 18 not-applicable
 
@@ -48,11 +48,12 @@ State files:
 | [greenify:0.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/greenify/0.5.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [hifitime:4.3.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/hifitime/4.3.3.yaml) | backfilling |  |  |  |  | build waits for room |
 | [hydride:1.2.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/hydride/1.2.3.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53056509049) |  |  |  |
+| [infinistore:0.2.35](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/infinistore/0.2.35.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/53113567833) |  |  | build dispatched |
 | [joulescope:1.7.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/joulescope/1.7.4.yaml) | backfilling |  |  |  |  | build waits for room |
 | [louvain:0.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/louvain/0.8.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [mecab-ko:1.0.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mecab-ko/1.0.3.yaml) | backfilling |  |  |  |  | build waits for room |
 | [mini-racer:0.14.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mini-racer/0.14.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52945801085) |  |  |  |
-| [mocpy:0.21.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mocpy/0.21.0.yaml) | backfilling |  |  |  |  | build waits for room |
+| [mocpy:0.21.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mocpy/0.21.0.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/53113583484) |  |  | build dispatched |
 | [modern-colorthief:0.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/modern-colorthief/0.3.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [navconfig:3.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/navconfig/3.0.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [nle:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/nle/1.3.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -63,12 +64,12 @@ State files:
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openrsxl/0.5.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [optimaru:0.22.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/optimaru/0.22.0.yaml) | backfilling | 8 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53110437984) |  |  |  |
 | [oxbow:0.8.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/oxbow/0.8.4.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-cddlib:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cddlib/10.8.13.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53108912430) |  |  |  |
+| [passagemath-cddlib:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cddlib/10.8.13.yaml) | backfilling | 0 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53108912430) |  |  |  |
 | [passagemath-cliquer:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-cliquer:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-combinat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-combinat/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-libbraiding:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-libbraiding/10.8.13.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53106234044) |  |  |  |
+| [passagemath-cliquer:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.17.yaml) | backfilling |  |  |  |  | dispatch failed |
+| [passagemath-combinat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-combinat/10.8.17.yaml) | backfilling |  |  |  |  | dispatch failed |
+| [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling |  |  |  |  | dispatch failed |
+| [passagemath-libbraiding:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-libbraiding/10.8.13.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53106234044) |  |  |  |
 | [passagemath-lrslib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-lrslib/10.8.17.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53106369429) |  |  |  |
 | [passagemath-rubiks:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-rubiks/10.8.17.yaml) | backfilling | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53109790117) |  |  |  |
 | [passagemath-sympow:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-sympow/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -85,11 +86,11 @@ State files:
 | [pydivsufsort:0.0.23](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pydivsufsort/0.0.23.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pyfvs:0.3.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyfvs/0.3.10.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pykvfinder:0.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pykvfinder/0.9.7.yaml) | backfilling |  |  |  |  | build waits for room |
-| [pypulseqpp:0.0.111](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pypulseqpp/0.0.111.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/53113164513) |  |  | build dispatched |
+| [pypulseqpp:0.0.111](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pypulseqpp/0.0.111.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53113164513) |  |  |  |
 | [pyside6:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6/6.12.0.yaml) | backfilling |  |  |  |  | dispatch failed |
 | [pyside6-addons:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-addons/6.12.0.yaml) | backfilling |  |  |  |  | dispatch failed |
 | [pyside6-qtads:5.1.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-qtads/5.1.1.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [pytetwild:0.4.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytetwild/0.4.2.yaml) | backfilling | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53102718091) |  |  |  |
+| [pytetwild:0.4.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytetwild/0.4.2.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53102718091) |  |  |  |
 | [python-lzo:1.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/python-lzo/1.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [roaringbitmap:0.7.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/roaringbitmap/0.7.4.yaml) | backfilling |  |  |  |  | build waits for room |
 | [robust-laplacian:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/robust-laplacian/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -111,13 +112,14 @@ State files:
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52854923759) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53037932673) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [frizbee:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/frizbee.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53105699409) |  |  |
-| [infinistore:0.2.35](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/infinistore.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53110424473) |  | [#6700](https://github.com/riseproject-dev/python-wheels/pull/6700) |  |
 | [merman:0.14.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/merman.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53106517946) |  |  |
 | [model2vec-rs:0.6.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/model2vec-rs.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53105963782) |  |  |
+| [pg-query-python:0.1.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pg-query-python.yaml) | porting |  |  |  |  | worker launched |
 | [sgl-deepseek-recipe:0.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sgl-deepseek-recipe.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53105469090) |  |  |
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462604577) |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | blocked-on-dependency |  |  |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
+| [xoscar:0.13.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xoscar.yaml) | triaged |  |  |  |  | pushed: xoscar: declare 16 versions |
 | [ddtrace-native:0.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ddtrace-native.yaml) | triaged |  |  |  |  |  |
 | [fast-blurhash:0.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/fast-blurhash.yaml) | triaged |  |  |  |  |  |
 | [immunum:2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/immunum.yaml) | triaged |  |  |  |  |  |
@@ -126,7 +128,6 @@ State files:
 | [newmean-pii:1.7.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/newmean-pii.yaml) | triaged |  |  |  |  |  |
 | [omega-cognitive-kernel:10.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/omega-cognitive-kernel.yaml) | triaged |  |  |  |  |  |
 | [parsing:2.0.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/parsing.yaml) | triaged |  |  |  |  |  |
-| [pg-query-python:0.1.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pg-query-python.yaml) | triaged |  |  |  |  |  |
 | [pyvalhalla:3.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyvalhalla.yaml) | triaged |  |  |  |  |  |
 | [relate-db:1.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/relate-db.yaml) | triaged |  |  |  |  |  |
 | [sqlbabel-cli:0.177.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sqlbabel-cli.yaml) | triaged |  |  |  |  |  |
@@ -166,6 +167,7 @@ State files:
 | [nvidia-nvtiff-cu12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/nvidia-nvtiff-cu12.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53104314919) |  |  |
 | [omnipython-audiodsp](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/omnipython-audiodsp.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53104341782) |  |  |
 | [openvisus](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openvisus.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53108269351) |  |  |
+| [paddle2onnx](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/paddle2onnx.yaml) | queued |  |  |  |  | triage worker launched |
 | [parsanol](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/parsanol.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53111976602) |  |  |
 | [pboot](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pboot.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53106521771) |  |  |
 | [pic-scale](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pic-scale.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53107102476) |  |  |
@@ -183,10 +185,10 @@ State files:
 | [tree-sitter-ada](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/tree-sitter-ada.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53111384370) |  |  |
 | [unrar2-cffi](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/unrar2-cffi.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53104311766) |  |  |
 | [xlspy](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xlspy.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53104345067) |  |  |
-| [xoscar](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xoscar.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53104296687) |  |  |
 | [zaft](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zaft.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53109137077) |  |  |
 | [zetify](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zetify.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53106905681) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  |  |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
+| [infinistore:0.2.35](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/infinistore.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/53110424473) |  | [#6700](https://github.com/riseproject-dev/python-wheels/pull/6700) | merged |
