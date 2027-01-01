@@ -33,11 +33,15 @@ the exact error chain seen in CI; also verified under qemu-riscv64 that the
 resulting padded SIMD widths are sane (2 for double, 4 for float - the fixed
 128-bit emulated batch, as intended).
 
-diff --git a/include/finufft/finufft_utils.hpp b/include/finufft/finufft_utils.hpp
+Refreshed for v2.6.0: upstream moved these helpers, and the emulated
+fallback itself, into include/finufft/simd.hpp and renamed
+GetPaddedSIMDWidth to get_padded_simd_width; the change is the same.
+
+diff --git a/include/finufft/simd.hpp b/include/finufft/simd.hpp
 index 0000000..0000000 100644
---- a/include/finufft/finufft_utils.hpp
-+++ b/include/finufft/finufft_utils.hpp
-@@ -18,7 +18,14 @@ namespace finufft::utils {
+--- a/include/finufft/simd.hpp
++++ b/include/finufft/simd.hpp
+@@ -31,7 +31,14 @@ namespace finufft::utils {
  template<class T, uint8_t N = 1> constexpr uint8_t min_simd_width() {
    // finds the smallest simd width that can handle N elements
    // simd size is batch size the SIMD width in xsimd terminology
@@ -53,10 +57,10 @@ index 0000000..0000000 100644
      return min_simd_width<T, N * 2>();
    } else {
      return N;
-@@ -47,7 +54,15 @@ template<class T, uint8_t N> constexpr std::size_t GetPaddedSIMDWidth() {
+@@ -60,7 +67,15 @@ template<class T, uint8_t N> constexpr std::size_t get_padded_simd_width() {
    // helper function to get the SIMD width with padding for the given number of elements
    // that minimizes the number of iterations
-
+ 
 -  return xsimd::make_sized_batch<T, find_optimal_simd_width<T, N>()>::type::size;
 +  constexpr std::size_t width = find_optimal_simd_width<T, N>();
 +  // same fallback as min_simd_width: no native xsimd architecture matches
@@ -70,19 +74,16 @@ index 0000000..0000000 100644
  }
  template<class T, uint8_t ns>
  constexpr std::size_t get_simd_width_helper(uint8_t runtime_ns) {
-diff --git a/src/spreadinterp.cpp b/src/spreadinterp.cpp
-index 0000000..0000000 100644
---- a/src/spreadinterp.cpp
-+++ b/src/spreadinterp.cpp
-@@ -70,7 +70,10 @@ template<class T, uint8_t N, uint8_t K = N> constexpr auto BestSIMDHelper() {
+@@ -137,8 +152,10 @@ template<class T, uint8_t N, uint8_t K = N> constexpr auto best_simd_helper() {
  }
-
+ 
  template<class T, uint8_t N>
--using PaddedSIMD = typename xsimd::make_sized_batch<T, GetPaddedSIMDWidth<T, N>()>::type;
+-using PaddedSIMD =
+-    typename xsimd::make_sized_batch<T, get_padded_simd_width<T, N>()>::type;
 +using PaddedSIMD = std::conditional_t<
-+    std::is_void_v<xsimd::make_sized_batch_t<T, GetPaddedSIMDWidth<T, N>()>>,
++    std::is_void_v<xsimd::make_sized_batch_t<T, get_padded_simd_width<T, N>()>>,
 +    xsimd::batch<T, xsimd::default_arch>,
-+    typename xsimd::make_sized_batch<T, GetPaddedSIMDWidth<T, N>()>::type>;
-
++    typename xsimd::make_sized_batch<T, get_padded_simd_width<T, N>()>::type>;
+ 
  template<class T, uint8_t ns> constexpr auto get_padding() {
-   constexpr uint8_t width = GetPaddedSIMDWidth<T, ns>();
+   constexpr uint8_t width = get_padded_simd_width<T, ns>();
