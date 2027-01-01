@@ -1,2 +1,37 @@
-status: queued
-worker: 53104187568
+status: triaged
+version: 0.6.1
+notes: |
+  Genuine gap: model2vec-rs 0.6.1 (latest on PyPI) ships only cp310-abi3 wheels for
+  manylinux_2_28/musllinux_1_2 x86_64+aarch64, macOS and Windows, plus an sdist. No
+  riscv64 wheel on PyPI; pypi.riseproject.dev/simple/model2vec-rs/ is 404. No PR on
+  package/model2vec-rs. Repo active, not archived.
+
+  Source and license: https://github.com/MinishLab/model2vec-rs, Python releases are
+  tagged py-v<version> (py-v0.6.1); the plain v<version> tags are the Rust crate. MIT
+  (LICENSE at py-v0.6.1, python/Cargo.toml license = "MIT").
+
+  Build system: maturin (>=1.9,<2.0), pyo3 0.29.3 with abi3-py310, rust-version 1.88,
+  edition 2024. Upstream recipe: .github/workflows/release-python.yaml, PyO3/maturin-action
+  with working-directory python, `--release --out dist`, manylinux 2_28 and musllinux_1_2.
+  The pyproject.toml is at the repo root with manifest-path = "python/Cargo.toml"; the
+  sdist job builds with `maturin sdist` from python/.
+
+  ABI3 floor: upstream is cp310-abi3; the package file declares 3.11-abi3 (manylinux and
+  musllinux). The port must really build against the 3.11 limited API (e.g. pyo3 feature
+  abi3-py311 via patch of python/Cargo.toml, or PYO3 cfg) and assert the cp311-abi3 tag;
+  never rename a cp310 wheel.
+
+  Rust deps audited in python/Cargo.lock: tokenizers 0.21.4 (default features onig +
+  esaxx_fast: onig_sys 69.9.3 and esaxx-rs 0.1.10 compile C/C++ via cc, portable),
+  hf-hub/ureq with rustls 0.23.45 + ring 0.17.14 (riscv64 supported), rayon, safetensors,
+  numpy crate 0.29. No CUDA/x86/ARM-only paths, no vendored binaries.
+
+  Runtime dependency: numpy only. PyPI numpy has no riscv64 wheels; RISE has cp311
+  manylinux_2_38 and musllinux_1_2 riscv64 wheels (e.g. 2.4.3), so tests need
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
+  Test dep: pytest (pure).
+
+  Tests: upstream runs `python -m pip install pytest <wheel>; python -m pytest tests` from
+  python/. python/tests/test_bindings.py loads fixtures from the repo root tests/fixtures
+  (excluded from the sdist), so test from a checkout at the tag; check for tests needing
+  network (HF hub) and skip only those if the runner cannot reach it.
