@@ -1,2 +1,46 @@
-status: queued
-worker: 53107102476
+status: triaged
+version: 0.7.19
+notes: |
+  Genuine gap: pic-scale 0.7.19 (PyPI latest, 2026-12) ships compiled
+  cpXY wheels for manylinux/musllinux x86_64, i686, aarch64, armv7l,
+  ppc64le, s390x (cp39-cp315, cp314t, cp315t, pypy), none for riscv64.
+  No RISE wheels yet, no package/pic-scale PR.
+
+  Build system: maturin (>=1.5,<2), PyO3 0.30.1 extension
+  pic_scale._pic_scale. The Python crate is pic-scale-py/ (own
+  Cargo.lock), python-source = "python", root pyproject.toml points
+  manifest-path at pic-scale-py/Cargo.toml. Root rust-toolchain.toml
+  pins channel "nightly", but upstream builds the non-aarch64 Linux
+  wheels with toolchain stable (rust-version 1.89, edition 2024).
+  SIMD backends are cfg(target_arch)-gated (neon/sse/avx/wasm), with
+  scalar fallback; upstream already builds the library for
+  riscv64gc-unknown-linux-gnu in build_push.yml and ships ppc64le/s390x
+  wheels with features "" (no SIMD features), the recipe for riscv64.
+  Rust deps (num-traits, pxfm, novtb, pyo3) are pure Rust.
+
+  Upstream recipe: .github/workflows/publish_pypi.yml at tag 0.7.19
+  (git tag 0.7.19, no v prefix; npm tags are npm0.7.x). It is maturin
+  generate-ci: PyO3/maturin-action, working-directory ./pic-scale-py,
+  args --release --out dist --find-interpreter, manylinux auto and
+  musllinux_1_2 jobs. Per-target `features`; use "" like ppc64le/s390x.
+
+  Tests (build_push.yml python_bindings job): pip install maturin
+  pytest numpy Pillow; maturin develop --release in pic-scale-py;
+  pytest tests/test_pic_scale.py -v (in pic-scale-py/tests, not in the
+  root; the sdist includes it).
+
+  Dependency audit: runtime Pillow>=9.0. Pillow has no riscv64 wheel
+  on PyPI; RISE has pillow 13.0.0 cp311-cp315t manylinux+musllinux.
+  Test dep numpy: PyPI 2.6.0 has no riscv64; RISE has 2.5.5 for
+  cp312-cp315t and 2.4.3 for cp311, manylinux+musllinux. maturin has a
+  riscv64 py3-none wheel on PyPI. Use
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true for the test installs.
+
+  License: LICENSE.md (BSD-3-Clause) and LICENSE-APACHE.md at the tag;
+  both Cargo.toml files declare "BSD-3-Clause OR Apache-2.0"; the
+  pyproject and PyPI metadata say only BSD-3-Clause.
+
+  Risks: free-threaded cp314t/cp315t builds rely on PyO3 0.30 support
+  (upstream ships them, so it works); LTO fat + codegen-units 1 makes
+  the release build slow under riscv64.
