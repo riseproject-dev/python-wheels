@@ -69,7 +69,9 @@ jobs:
       # imported by any test); torch and torchvision have no riscv64 wheels, so
       # those paths are left to skip rather than installed. onnxruntime does
       # have a riscv64 wheel on our registry, but only from cp312 (matrix.onnxruntime).
-      cibw-test-requires: pytest pytest-xdist ${{ case(matrix.python == 'cp311', '', matrix.python == 'cp312', 'onnxruntime', '') }}
+      # 0.3.x's setup.cfg adds --nbval --current-env to pytest's addopts, and
+      # upstream's CIBW_TEST_REQUIRES_LINUX lists nbval for it.
+      cibw-test-requires: pytest pytest-xdist ${{ case(matrix.python == 'cp311', '', matrix.python == 'cp312', 'onnxruntime', '') }} ${{ case(startsWith(matrix.version, '0.3.'), 'nbval', '') }}
       # The checkout sits in the onnxoptimizer/ subdirectory of {project}, so
       # upstream's {project}/onnxoptimizer/test is {package}/onnxoptimizer/test here.
       cibw-test-command: pytest {package}/onnxoptimizer/test/

@@ -13,6 +13,9 @@ warning: 'onnxoptimizer vendors onnx and protobuf as git submodules and links bo
 
   '
 versions:
+- version: 0.3.13
+  files:
+  - python: 3.11:manylinux
 - version: 0.4.2
   tag: onnxoptimizer-v0.4.2-20261231141352
   files:
