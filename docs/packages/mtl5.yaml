@@ -2,6 +2,314 @@ package-name: mtl5
 source-code: https://github.com/stillwater-sc/mtl5-python
 license: MIT
 versions:
+- version: 5.13.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.14.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.15.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.17.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.18.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.18.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.19.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.19.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.19.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.19.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.20.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.20.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.20.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.22.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.24.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.24.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.24.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.24.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.24.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.6
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.7
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.8
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.9
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.10
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.11
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.12
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.13
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.14
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.15
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.16
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.25.17
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.26.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.26.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.26.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.26.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.26.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.26.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.26.6
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.26.7
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.26.8
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.26.9
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.27.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.27.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.6
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.7
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.8
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.9
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.10
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.11
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.12
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.13
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.14
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.16
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.17
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.18
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.19
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.20
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.21
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.22
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.23
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.24
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.25
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.26
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.27
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.28
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.29
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 5.28.30
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
 - version: 5.28.31
   files:
   - python: 3.11:manylinux
