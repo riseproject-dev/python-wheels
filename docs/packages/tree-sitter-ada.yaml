@@ -1,0 +1,8 @@
+package-name: tree-sitter-ada
+source-code: https://github.com/briot/tree-sitter-ada
+license: MIT
+versions:
+- version: 0.9.2
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
