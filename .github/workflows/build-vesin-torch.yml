@@ -72,7 +72,11 @@ jobs:
       cibw-package-dir: "python/vesin_torch"
       cibw-build: "cp312-manylinux_riscv64"
       cibw-build-frontend: "build"
+      # CIBW_ENVIRONMENT_LINUX replaces the reusable workflow's
+      # CIBW_ENVIRONMENT, so it must carry the registry index itself
+      # (gotcha 107): riscv64 torch is only on pypi.riseproject.dev.
       cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_ONLY_BINARY=cmake,torch,numpy
         VESIN_TORCH_BUILD_WITH_TORCH_VERSION=2.13.*
       # vesin_torch links libtorch/libc10 (provided by the torch wheel at
