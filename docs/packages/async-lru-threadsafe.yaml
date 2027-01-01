@@ -4,14 +4,45 @@ license: MIT
 versions:
 - version: 2.0.5
   patched: true
+  tag: async-lru-threadsafe-v2.0.5-20270101164720
   files:
   - python: 3.11:manylinux
+    filename: async_lru_threadsafe-2.0.5-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: de11d13488feb04aef703e53da54ee5ca7fb596a535f0a78be6554108af9f5c6
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: async_lru_threadsafe-2.0.5-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 57c7457664905299dae318ca91fdfc63a5d8c9d479c66c1e041d9e50f72d8ece
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: async_lru_threadsafe-2.0.5-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a95072dc4c30c68bfed3782a7f661c32cab977b2d49c7e93f4f37a3fa848787d
+    requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: async_lru_threadsafe-2.0.5-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 2cd289bb3158749515b195ab9819a76383c9e2881e58aca6f27c7288ee05d513
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: async_lru_threadsafe-2.0.5-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8638073085023d7300b9c713a6104578d5d70e4d6b7253bc104b773b248f10dd
+    requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: async_lru_threadsafe-2.0.5-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 4c2a0d65e77a9aec0603addfab76ce39e3540f1b55ff9d600b82c0619711ef51
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: async_lru_threadsafe-2.0.5-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e760ce26e2e2760c671a16f2d10fb74e198de8352392a2fc360a6bc67d29e674
+    requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: async_lru_threadsafe-2.0.5-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 6a0d4d871db95c764270ff394d863ddf3583fbbb6971289a69e122b53b9a10e0
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
+    filename: async_lru_threadsafe-2.0.5-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: bc8622ed073f53d0dc61b23207b3b05e4bc4a15e9ff1393c643238aee86ab3d2
+    requires-python: '>=3.10'
   - python: 3.14t:musllinux
+    filename: async_lru_threadsafe-2.0.5-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 2543ce34a705e85907adab69c90087ddedd12c85d2f8f7a12ce18f8fc9e10455
+    requires-python: '>=3.10'
