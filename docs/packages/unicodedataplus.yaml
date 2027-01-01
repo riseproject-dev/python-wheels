@@ -1,0 +1,12 @@
+package-name: unicodedataplus
+source-code: https://github.com/iwsfutcmd/unicodedataplus
+license: Apache-2.0
+versions:
+- version: 16.0.0.post1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
