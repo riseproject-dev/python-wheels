@@ -1,9 +1,4 @@
-status: blocked-on-dependency
-run: null
-blocked_on:
-- pyjoulescope-driver==2.5.9
-- pyjls==0.19.4
-- pymonocypher==4.0.3.7
+status: backfilling
 notes: |
   Run 53168582268 (attempt 1): all four build jobs (cp312..cp315 manylinux)
   failed installing the build requirements, "No matching distribution found
@@ -24,3 +19,5 @@ notes: |
   3.12-3.15 manylinux slots. numpy (2.5.5 cp312-cp315) and psutil (cp311-abi3)
   are available. Next: once they are published, the build runs with the fix;
   a new failure gets a new worker.
+
+  Unblocked by the orchestrator: pyjoulescope-driver==2.5.9, pyjls==0.19.4, pymonocypher==4.0.3.7 now available.
