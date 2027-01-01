@@ -1,0 +1,108 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux`, `musllinux` and `tests` jobs of
+# https://github.com/herzceo/fast-blurhash/blob/v0.4.0/.github/workflows/ci.yml
+# and the `tests` session of
+# https://github.com/herzceo/fast-blurhash/blob/v0.4.0/noxfile.py
+name: Build fast-blurhash wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/fast-blurhash.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-fast-blurhash.yml'
+      - 'docs/packages/fast-blurhash.yaml'
+      - 'patches/fast-blurhash/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: fast-blurhash
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build fast-blurhash ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "fast-blurhash"
+      version: "${{ matrix.version }}"
+      repository: "herzceo/fast-blurhash"
+      ref: "v${{ matrix.version }}"
+      # Upstream selects pyo3's abi3-py310; the patch moves it to abi3-py311
+      # so the wheel genuinely targets the CPython 3.11 limited API.
+      patches: true
+      patches-required: true
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      cibw-test-requires: "pytest pytest-xdist"
+      cibw-test-sources: "tests pyproject.toml"
+      # Upstream runs the suite with the dev group, then with every group,
+      # which adds Pillow and blurhash-python for the comparison tests.
+      cibw-test-command: >
+        python -c "import fast_blurhash._fast_blurhash as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        python -m pytest fast-blurhash/tests -n=10 &&
+        python -m pip install pillow blurhash-python &&
+        python -m pytest fast-blurhash/tests -n=10
+      post-build: |-
+        python3 - "${{ matrix.wheel-tag }}" "${{ matrix.platform }}" $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
+        import os, sys, zipfile
+        tag, platform, wheels = sys.argv[1], sys.argv[2], sys.argv[3:]
+        assert len(wheels) == 1, wheels
+        name = os.path.basename(wheels[0])
+        assert f"-{tag}-{platform}_" in name and name.endswith("_riscv64.whl"), name
+        names = zipfile.ZipFile(wheels[0]).namelist()
+        assert any(n.startswith("fast_blurhash/") and n.endswith(".abi3.so") for n in names), names
+        assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names), names
+        EOF2
+
+  publish:
+    name: Publish fast-blurhash ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: fast-blurhash
+      version: ${{ matrix.version }}
