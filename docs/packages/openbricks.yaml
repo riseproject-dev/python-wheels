@@ -198,8 +198,21 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 4.36.0
+  tag: openbricks-v4.36.0-20270101185517
   files:
   - python: 3.11:manylinux
+    filename: openbricks-4.36.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 76b0c433970b4733438c09592367197bd63934919ec0bebc73fed8df3b6218fd
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: openbricks-4.36.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 12935c1302464ebfe4e035432a9c854d58dc0f5bb782023d3a84e0e6a11664fb
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: openbricks-4.36.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6686e4fbed7cf1250807ecd0c84598ac99affa05f959aa5115984a1e5bad7cf7
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
+    filename: openbricks-4.36.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4e9cd1a462237706244416c05389736573abdd15dcd10e6924a7755311370583
+    requires-python: '>=3.9'
