@@ -1,2 +1,49 @@
-status: queued
-worker: 53118891776
+status: triaged
+version: 0.6.3
+notes: |
+  Gap: vernier 0.6.3 (latest on PyPI) ships cp310-abi3 wheels for manylinux2014
+  and musllinux_1_2 on x86_64/aarch64 only, plus an sdist. No riscv64 wheel on
+  PyPI; pypi.riseproject.dev/simple/vernier/ returns 404. No build-vernier.yml on
+  main and no package/vernier pull request.
+
+  Build: maturin (>=1.13,<2.0), PyO3 0.30 mixed Rust/Python, module
+  vernier._core, manifest crates/vernier-ffi/Cargo.toml, python-source python/.
+  Source https://github.com/NoeFontana/vernier, tag v0.6.3 (annotated, commit
+  f005779f). Upstream release recipe: .github/workflows/wheels.yml, job linux:
+  PyO3/maturin-action with manylinux auto and musllinux_1_2, args
+  `--release --out dist`; aarch64 builds natively because the cross image's old
+  GCC cannot compile mimalloc (ADR-0070). MSRV 1.88.
+
+  ABI3 floor: upstream sets pyo3 feature `abi3-py310` in the workspace
+  Cargo.toml ([workspace.dependencies] pyo3). RISE targets are 3.11-abi3, so the
+  port must genuinely build against the 3.11 limited API (patch the feature to
+  abi3-py311, or an equivalent supported knob) and assert the cp311-abi3 tag;
+  never rename a cp310 wheel.
+
+  riscv64 checks: `cargo check --locked --release -p vernier-ffi --target
+  riscv64gc-unknown-linux-gnu --no-default-features` passes (cross, x86_64
+  host). The default feature adds mimalloc (libmimalloc-sys 0.1.49, C, features
+  local_dynamic_tls + v2), portable to riscv64 but not covered by that check.
+  SIMD uses pulp 0.22.3 (runtime dispatch, scalar fallback) and one
+  cfg(target_arch = "x86_64") path in vernier-panoptic/src/pixel_pack.rs with a
+  generic fallback. No CUDA, no vendored binaries.
+
+  Runtime deps: numpy>=1.26 and pyarrow>=15. Both are built here and RISE has
+  cp311..cp314 (and cp314t) riscv64 wheels for manylinux and musllinux, so an
+  abi3 wheel is covered on both platforms.
+
+  Tests: upstream wheels.yml smoke job installs the wheel and runs
+  tools/dev/wheel_smoke.py (load, evaluate sequential/threaded, fork while a
+  thread evaluates; checks the allocator). musl smoke in python:3.13-alpine.
+  ci.yml test-py runs `uv sync --all-extras --no-install-project`, installs the
+  wheel, then `pytest -m "not slow"` (addopts use -n auto, xdist). --all-extras
+  pulls torch, rfdetr==1.13.0, transformers, timm, torchmetrics, polars,
+  plotly; the dev group pins pycocotools==2.0.11 (RISE has it),
+  opencv-python==5.1.0.95 (RISE has only 5.0.0.93), lvis==0.5.3,
+  Pillow==13.0.0 (RISE has it); polars has no riscv64 wheel on RISE. Mirror
+  the smoke test at minimum, and run the pytest subset whose deps resolve on
+  riscv64; tests needing opencv/polars/torch extras may have to be deselected.
+
+  License: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE at the tag;
+  Cargo workspace license field agrees). The crate licenses linked into the
+  wheel were not audited at triage.
