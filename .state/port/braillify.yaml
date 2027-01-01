@@ -1,2 +1,60 @@
-status: queued
-worker: 53110977223
+status: triaged
+version: 2.5.3
+notes: |
+  Genuine riscv64 gap. braillify 2.5.3 (latest on PyPI) ships cp39-cp315
+  plus cp314t/cp315t and PyPy wheels for manylinux and musllinux on x86_64,
+  i686, aarch64, armv7l and ppc64le, plus macOS and Windows. It has no
+  riscv64 wheel and no sdist on PyPI. pypi.riseproject.dev has no braillify
+  (404). No build-braillify.yml on main and no package/braillify pull request.
+
+  Source: https://github.com/dev-five-git/braillify, a monorepo of bindings
+  (c, dotnet, go, jvm, node, python, ruby) over the Rust core libs/braillify.
+  The release tag of the Python package is literally
+  `braillify(packages/python/pyproject.toml)@2.5.3` (commit b5ad9d4b2aac),
+  made by changepacks: derive it from matrix.version with that format and
+  URL-quote it where needed. Other bindings tag separately, e.g.
+  `braillify(packages/node/package.json)@2.5.3`.
+
+  Build system: maturin (>=1.8,<2.0; the wheels say maturin 1.17.1) with pyo3
+  0.30.1 and features = ["pyo3/extension-module"], in packages/python (crate
+  `python`, lib name `braillify`, not abi3: one wheel per interpreter). The
+  workspace Cargo.toml sets rust-version = "1.98", edition 2024, resolver 3,
+  and release profile lto = "thin", codegen-units = 1: use a current stable
+  rustup toolchain. Upstream recipe: job `python-build` of
+  .github/workflows/publish.yml, PyO3/maturin-action with
+  `args: --release --out dist --find-interpreter`,
+  `working-directory: packages/python`, manylinux: auto and musllinux_1_2.
+  Cargo.lock is at the repo root and pins every crate.
+
+  Portability: pure Rust. The core crate depends on phf, unicode-normalization,
+  hyphenation (embed_en-us), and under the default `cli` feature on clap,
+  anyhow and rustyline (which pulls nix and libc). All of these support
+  riscv64. libs/braillify/build.rs only sorts the bundled CMUdict into OUT_DIR
+  and embeds a manifest on Windows; it downloads nothing. No C/C++, no SIMD,
+  no vendored binary. The wheel holds one .so (about 6.7 MB on aarch64) and a
+  console script `braillify = braillify:cli`.
+
+  Dependencies: no runtime Requires-Dist. Build: maturin, which has a
+  py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64 wheel on PyPI (1.17.3).
+  Test: pytest only (pure Python).
+
+  Tests: upstream runs `bun run test:python`, i.e.
+  `cd py-test && uv run --locked pytest`; py-test/test_braillify.py holds 13
+  parametrized smoke tests of encode/encode_to_unicode/encode_to_braille_font
+  that need only the installed wheel and pytest. Run it against the built
+  wheel (copy py-test/test_braillify.py outside the checkout, install the
+  wheel plus pytest, run pytest) rather than through the uv workspace, which
+  would rebuild the package from source.
+
+  License: Apache-2.0 (LICENSE at the repo root; libs/braillify/Cargo.toml
+  says Apache-2.0; PyPI metadata carries no license field). NOTICE lists
+  bundled data compiled into the library: the CMU Pronouncing Dictionary
+  (BSD-2-Clause) and Unihan-derived hanja readings (Unicode-3.0). Upstream's
+  wheels ship no license file: the port should add LICENSE and NOTICE to the
+  wheel or the publish, per references/patching-and-licensing.md. Nothing GPL.
+
+  Risks: the odd tag format with parentheses and slashes; rust-version 1.98
+  needs a recent toolchain in the manylinux/musllinux riscv64 images; cp315
+  and cp315t need a pyo3 that supports them (upstream already ships these
+  wheels with pyo3 0.30.1); a thin-LTO, codegen-units=1 build of a crate
+  with large embedded dictionaries may be slow on riscv64 runners.
