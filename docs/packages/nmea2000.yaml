@@ -35,9 +35,19 @@ versions:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
 - version: 2026.12.2
+  tag: nmea2000-v2026.12.2-20270101182912
   files:
   - python: 3.11-abi3:manylinux
+    filename: nmea2000-2026.12.2-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 3b12894d352f1596b953725cc01fde92215b48f9d471cc48477ff11c9d236737
+    requires-python: '>=3.11'
   - python: 3.11-abi3:musllinux
+    filename: nmea2000-2026.12.2-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 07acbba98b9c95b1a0712d22d4f56d4035e7992547647ed313bd3dda61c1b829
+    requires-python: '>=3.11'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
 - version: 2026.12.3
   files:
   - python: 3.11-abi3:manylinux
