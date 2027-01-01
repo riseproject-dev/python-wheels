@@ -1,4 +1,5 @@
 status: queued
+worker: 53121246292
 notes: |
   Queued by the orchestrator. A blocked package waits for it:
   - libstb==0.12.3, for novasvg
