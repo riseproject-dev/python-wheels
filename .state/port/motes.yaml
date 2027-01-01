@@ -1,2 +1,51 @@
-status: queued
-worker: 53116990981
+status: triaged
+version: 8.0.3
+notes: |
+  Genuine gap: motes 8.0.3 (latest on PyPI) ships cp310-abi3 wheels for
+  manylinux x86_64/aarch64, macOS universal2 and win_amd64, plus an sdist;
+  no riscv64 wheel on PyPI, nothing on pypi.riseproject.dev, no
+  package/motes branch or pull request. The extension is compiled Rust
+  (pyo3), not a universal wheel.
+
+  Source: https://github.com/Mearman/motes, tag v8.0.3. The Python package
+  is crates/motes-py (maturin, bindings = "pyo3", module-name motes._motes,
+  python-source = "python"). License MIT (LICENSE at the repo root,
+  license = "MIT" in pyproject.toml and the Cargo workspace).
+
+  Upstream recipe (.github/workflows/ci.yml, job `wheels`): `rustup
+  toolchain install` (rust-toolchain.toml pins 1.99.1, rust-version 1.99),
+  `node scripts/stamp-version.ts "$TAG"` stamps the tag's version into the
+  workspace (Cargo.toml has version 0.0.0), then PyO3/maturin-action with
+  working-directory crates/motes-py, manylinux auto, args
+  `--release --locked --out dist`. The sdist job does the same stamp and
+  `maturin sdist`. The stamp needs Node (upstream uses node 26; the script
+  is TypeScript run directly by node) and cargo.
+
+  ABI3: pyo3 0.30.1 with feature abi3-py310. Upstream floor cp310-abi3 is
+  clamped to 3.11-abi3: the build must really target the 3.11 limited API
+  (e.g. PYO3 abi3-py311 via a patch of crates/motes-py/Cargo.toml, or the
+  equivalent maturin/pyo3 setting) and the wheel tag cp311-abi3 must be
+  asserted; never rename a cp310 wheel. Matrix: one row, 3.11-abi3:manylinux
+  (upstream ships no musllinux).
+
+  Dependencies: runtime none on >=3.11 (typing_extensions only below 3.11).
+  Build: maturin>=1.9.4,<2 (upstream uses maturin 1.16.0) and Rust. Cargo.lock
+  has 58 small crates (serde, serde_json, pyo3, clap, wasm-bindgen family for
+  other members, libc, portable-atomic); nothing architecture-specific or
+  prebuilt. Rust 1.99.1 is available for riscv64gc-unknown-linux-gnu.
+
+  Tests (job `python`): build with `uvx maturin@1.16.0 build --release
+  --locked --out dist` in crates/motes-py, install the wheel into a venv,
+  run tests/import_modules.py, then `uv pip install --group dev` (mypy
+  2.4.1, pytest 9.2.0, ruff 0.17.7) and `python -m pytest` from
+  crates/motes-py (testpaths = tests). Only pytest is needed to test the
+  wheel; skip ruff/mypy lint steps.
+
+  Risks: the engine claims bit-exact determinism on every platform and
+  the tests compare golden digests, so riscv64 float differences would
+  surface as test failures (upstream passes on x86_64, aarch64, macOS,
+  Windows). Some Python tests consume the document corpus printed as
+  Python by a TypeScript job (ci.yml around line 571, "Every program of
+  the document corpus printed as Python ..."): check whether pytest skips
+  or requires them (tests/no_skips.py may forbid skips) and generate or
+  deselect accordingly. Repo build needs Node only for the version stamp.
