@@ -16,5 +16,10 @@ versions:
   files:
   - python: 3.11:manylinux
 - version: 0.7.0
+  tag: vesin-torch-v0.7.0-20270101135001
   files:
   - python: 3.11:manylinux
+    filename: vesin_torch-0.7.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 28a5bb6dac9cb6abbc0b5fef1b42b93e78e6140c9d3d76f8aea4f6e0cd65f40a
+    platform: manylinux
+    requires-python: '>=3.11'
