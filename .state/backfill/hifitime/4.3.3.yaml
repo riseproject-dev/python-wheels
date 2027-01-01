@@ -1,3 +1,24 @@
 status: backfilling
-run: 53167168396
-worker: 53177620129
+run: null
+notes: |
+  Run 53167168396 (attempt 1): all 14 build jobs green, publish job
+  164672502780 failed with "release is incomplete; no wheel was built for"
+  every musllinux target. build-hifitime.yml passed the gnu target and
+  manylinux 2_39 to maturin-action whatever matrix.platform was, so the
+  musllinux jobs uploaded manylinux_2_39 wheels (job 164640810733 log:
+  hifitime-4.3.3-cp311-cp311-manylinux_2_39_riscv64.whl). This is the
+  first fix for this problem. No version of the package was ever
+  published, and 4.3.1 and 4.3.2 declare musllinux targets too, so they
+  had the same defect.
+  Fix (local commit "hifitime: fix build"): target, compatibility and
+  container follow matrix.platform (musllinux_1_2 in
+  quay.io/pypa/musllinux_1_2_riscv64), a wheel tag check, and the
+  musllinux unit tests run in the musllinux image.
+  Local check under QEMU in
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:14704cd444738966e99381b4c7a1d82199cc413cd274130c6e873f3447c94f90:
+  cp311 musllinux_1_2_riscv64 wheel built in 28 min, tag check passed,
+  pytest tests/python 17 passed. Porting image digest
+  sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26.
+  Next: the orchestrator dispatches the build of 4.3.3 on main. If a
+  musllinux job fails there, check for the musl-hosted rustc crashes
+  that gotcha 639 describes.
