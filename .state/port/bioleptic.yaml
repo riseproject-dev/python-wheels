@@ -1,2 +1,46 @@
-status: queued
-worker: 53137727223
+status: triaged
+version: 0.4.2
+notes: |
+  Genuine riscv64 gap: bioleptic 0.4.2 (latest on PyPI) ships cp39-cp315t
+  manylinux/musllinux wheels for x86_64, i686, aarch64, armv7l, ppc64le and
+  s390x, but none for riscv64. Not on pypi.riseproject.dev. No build workflow
+  on main and no package/bioleptic pull request.
+
+  Source: https://github.com/awxkee/bioleptic (active, tag 0.4.2). The
+  published sdist matches the tag tree (root crate bioleptic + workspace
+  member bioleptic-py, Cargo.lock committed).
+  License: the Python package declares BSD-3-Clause (bioleptic-py/pyproject.toml
+  at 0.4.2, LICENSE.md is BSD-3-Clause); the Rust crates say
+  "BSD-3-Clause OR Apache-2.0" and LICENSE-APACHE.md is also shipped.
+
+  Build system: maturin (>=1.16) with pyo3 0.30.1 + rust numpy 0.30.0,
+  edition 2024, rust-version 1.89. pyproject.toml is in bioleptic-py/
+  (manifest-path bioleptic-py/Cargo.toml, module bioleptic.bioleptic); the
+  root pyproject.toml of the sdist is the same configuration. Not abi3: one
+  wheel per interpreter, including cp314t/cp315t.
+  Upstream recipe: .github/workflows/py_publisher.yml (maturin-generated),
+  PyO3/maturin-action with `--release --out dist --find-interpreter`,
+  manylinux: auto and musllinux_1_2, working-directory ./bioleptic-py.
+  Upstream runs no test on its wheels and the tag tree has no Python tests;
+  a smoke test (import bioleptic, compress/decompress a numpy float32 array,
+  see bioleptic-py/README.md) is the best available check.
+
+  Architecture: pure Rust. SIMD paths (src/fft.rs, src/mla.rs) are cfg-gated
+  on x86_64/aarch64/wasm32 with scalar fallbacks, as the ppc64le/s390x/armv7l
+  wheels prove. Crates (34 in Cargo.lock: flate2, zlib-rs, miniz_oxide,
+  osclet, ndarray, matrixmultiply, portable-atomic, ...) have no known
+  riscv64 problem.
+
+  Dependencies: runtime numpy>=1.24 only. RISE registry has numpy riscv64
+  wheels for every target row (cp311 manylinux/musllinux up to 2.4.3;
+  cp312-cp315 and cp314t/cp315t manylinux/musllinux up to 2.5.5). Public
+  PyPI numpy 2.6.0 has no riscv64 wheel, so the test step needs
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
+  PIP_PREFER_BINARY=true. Build dependency maturin 1.17.3 ships
+  py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64 on PyPI. numpy is
+  not needed at build time (the rust numpy crate links nothing).
+
+  Targets: 3.11-3.15 plus 3.14t/3.15t, manylinux and musllinux (14 rows).
+  Risks: cp315/cp315t need a pyo3 that knows 3.15 (0.30.1 works upstream for
+  other arches); free-threaded rows depend on the RISE numpy cp314t/cp315t
+  wheels.
