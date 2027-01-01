@@ -2,6 +2,162 @@ package-name: zerv-version
 source-code: https://github.com/wislertt/zerv
 license: Apache-2.0
 versions:
+- version: 0.8.31
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.32
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.33
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.34
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.35
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.36
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.37
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.38
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.39
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.40
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.41
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.42
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.43
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.44
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.45
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.46
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.47
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.48
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.49
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.50
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.51
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.52
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.53
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.54
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.55
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.56
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.57
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.58
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.59
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.8.60
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 1.0.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 1.0.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 1.0.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 1.0.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 1.0.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 1.0.6
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 1.0.7
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 1.0.8
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 1.0.9
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
 - version: 1.0.10
   files:
   - python: 3.11:manylinux
