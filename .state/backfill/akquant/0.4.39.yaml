@@ -1,24 +1,32 @@
 status: backfilling
 run: 53118959479
-worker: 53130974382
+rerun: true
 notes: |
-  Run 53093306864 (attempt 1), job 164409675890 "Build akquant 0.4.39
-  cp311-abi3-manylinux_riscv64": the maturin build (the first fix, the
-  pyo3 0.30.1 abi3-py311 patch refresh of commit 0b4767aa4, worked) and
-  the wheel tag check passed; "Test wheel" failed at pytest collection
-  after 1 h 45 min of job time: tests/test_factor_{engine,logic_ops,ops}.py
-  import akquant.factor, which needs polars. Upstream lists polars only in
-  its "factor" and "dev" extras, and its test job installs "dev".
-  Fix: the local commit "akquant: fix build" adds polars to the install
-  line of the test step. This is a new problem, the first fix for it.
-  Checked in porting-agent ubuntu-24.04-riscv (linux/riscv64
-  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571)
-  under QEMU, with the patched v0.4.39 wheel cross-built on x86 by maturin
-  --zig (3 min 47 s): the old install line reproduces the 3 collection
-  errors; the new one resolves polars 2.1.0 + polars-runtime-32 2.1.0
-  (RISE riscv64 wheel, no source build), and the workflow's pytest
-  command gives 5698 passed, 6 skipped in 23 min 43 s.
-  Next: build 0.4.39 on main. If it fails in a later step, repair that step.
-  Heads-up for 0.4.40 to 0.4.42: their copied patches (0.29.2 context)
-  need the same pyo3 0.30.1 refresh as 0.4.39 (upstream also adds the
-  "multiple-pymethods" feature there).
+  Run 53118959479 (attempt 1), job 164489682343 "Build akquant 0.4.39
+  cp311-abi3-manylinux_riscv64" tested the polars fix (commit f1b2e30c0). That
+  fix worked: the 3 collection errors are gone. The maturin build (1 h 35 min)
+  and the tag check passed. "Test wheel" gave 1 failed, 5697 passed, 6 skipped
+  in 13 min 23 s. The one failure is a wall-clock assertion:
+  tests/test_history_refresh.py::test_stop_request_during_the_wait_is_not_delayed
+  asserts the session stops < 2.5 s after a helper thread calls
+  _thread.interrupt_main() 0.3 s into a 6 s history_provider wait. On the
+  runner the interrupt was not taken during the wait: the log says "已等 6.0 秒",
+  and the session stopped right after, at 6.08 s. No build or code error.
+  Local check in porting-agent ubuntu-24.04-riscv:latest (linux/riscv64,
+  repo digest sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26)
+  under QEMU, with the patched v0.4.39 wheel cross-built by maturin --zig
+  (3 min 57 s): the test passed 15/15 on its own, and the whole module passed
+  twice (64 passed, 13 s). The previous worker's full-suite local run passed it
+  too. It fails only with artificial CPU saturation (2×nproc busy loops): 10/10
+  at about 3 s, a different shape from CI (there the stop was taken, the run was
+  just slow). SIGINT is not ignored in the container (SigIgn 0). zccache's logs
+  show interrupt_main does reach the main thread on these runners.
+  Verdict: a timing-sensitive test failed once on attempt 1. I judge it a runner
+  flake and made no fix commit.
+  Next: if the rerun fails the same test in the same way, the failure is
+  deterministic on the riscv64 runners. Then find why the pending interrupt is
+  not handled inside _call's 0.5 s Event.wait slices on the engine (main)
+  thread. Do not weaken or deselect the test without a maintainer's decision.
+  Heads-up for 0.4.40 to 0.4.42: their copied patches (0.29.2 context) need the
+  same pyo3 0.30.1 refresh as 0.4.39, and the test step needs polars (done in
+  the workflow already).
