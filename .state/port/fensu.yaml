@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- fensu-cli==0.33.4
+status: queued
 notes: |
   There is a real riscv64 gap. fensu 0.33.4 (latest on PyPI, requires-python
   >=3.12) ships cp312-abi3 wheels for manylinux x86_64/aarch64, macOS and
@@ -45,3 +43,5 @@ notes: |
     3.12-abi3:manylinux.
   Condition to clear: fensu-cli 0.33.4 has a riscv64 manylinux wheel on
   PyPI or pypi.riseproject.dev.
+
+  Unblocked by the orchestrator: fensu-cli==0.33.4 now available.

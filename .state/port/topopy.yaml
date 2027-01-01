@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- nglpy
+status: queued
 notes: |
   Genuine riscv64 gap. topopy 3.0.9 (latest on PyPI, requires-python >=3.11)
   is a compiled C++ extension (nanobind, scikit-build-core + CMake,
@@ -27,3 +25,5 @@ notes: |
   agrees). Wheels are built with cibuildwheel (build-frontend build[uv],
   build cp311-cp315, set in [tool.cibuildwheel] in pyproject.toml). Tests
   use pytest, configured in pyproject.toml and tox.ini.
+
+  Unblocked by the orchestrator: nglpy now available.
