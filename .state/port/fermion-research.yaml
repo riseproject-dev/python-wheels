@@ -1,2 +1,37 @@
-status: queued
-worker: 53152671415
+status: blocked
+notes: |
+  Triaged at 0.3.47, the latest release on PyPI. There is a riscv64 gap, but
+  no port is possible: every native part of the package is a closed-source
+  vendor binary, and nothing can be built from source.
+
+  Release files: upstream publishes no sdist. 0.3.47 has
+  py3-none-any.whl (12.6 MB) and cp310-cp310-manylinux_2_28_aarch64.whl so far.
+  0.3.46 and earlier also have cp310..cp315 manylinux_2_28 x86_64/aarch64
+  and win_amd64 wheels.
+  - The py3-none-any wheel installs on riscv64. It is Python glue plus
+    prebuilt engine libraries, one per platform:
+    fermion/_speech/_engine_phonon2_cpu/libphonon2_{cpu,enc,tdt}-linux-{x86_64,aarch64}.so,
+    libphonon_cpu-linux-*.so, libfsq-linux-*.so, and .dylib/.dll files for
+    macOS and Windows. None is for riscv64.
+  - The platform wheels also bundle the Neutrino-2 runtime
+    (fermion/_neutrino2/_gpu/native/libneutrino2_gpu.so at 152 MB,
+    _cpu/native/libfermion_n2_cpu.so, and the _cpu/_gpu backend.cpython-*.so).
+    The wheel's NOTICE says this runtime is "proprietary to Fermion Research
+    ... may not be modified, reverse engineered or redistributed on their
+    own". The Phonon Nano and Neutrino-2 parts are under LicenseRef-Fermion-
+    Community-1.1, a non-open-source licence that is free only below a
+    revenue or funding threshold.
+  - The platform tables in the code (fermion/native.py PLATFORM_BINARIES,
+    fermion/_transport.py _DECODER_BINARIES, and
+    fermion/_neutrino2/platform_check.py) list only Linux x86_64/aarch64,
+    macOS and Windows x64.
+  Source: the project URL https://github.com/fermionresearch/phonon (Apache-2.0)
+  has Dockerfiles and Python serving scripts with committed prebuilt binaries
+  (docker-cpu/bin/libphonon_cpu-linux-x86_64.so, docker/bin/libphonon_fold4_cuda.so).
+  It has no C/C++/Rust sources, no pyproject or setup.py, and no wheel build
+  recipe. No public source exists for the engines or for the package build
+  (gotcha 157).
+
+  This would change only if Fermion Research publishes riscv64 builds of its
+  engine libraries, or releases their source and a build recipe under terms
+  that allow redistribution. A maintainer can then queue the package again.
