@@ -1,3 +1,28 @@
 status: backfilling
 run: 53127157437
-worker: 53129790933
+rerun: true
+notes: |
+  Run 53127157437 (run_attempt 1) failed in all four jobs on an upstream
+  download outage, not on a build error. The three build jobs
+  (cp311/cp312/cp313, e.g. job 164515316116) stopped about 15 minutes in, at
+  the first `dnf install -y lapack blas` inside
+  quay.io/pypa/manylinux_2_39_riscv64. The GPL sources job (164515316350,
+  shared _collect-gpl-sources.yml) stopped at `dnf -y install dnf5-plugins`.
+  Each printed "Failed to download metadata for repo 'baseos': Cannot
+  prepare internal mirrorlist: No URLs in mirrorlist". Paddle was never
+  compiled.
+  At 2027-01-01 ~11:30Z, mirrors.rockylinux.org/mirrorlist?repo=BaseOS-10
+  answered "# FAILED TO CONSTRUCT FALLBACK" for x86_64, aarch64 and riscv64
+  alike, and for AppStream/CRB/extras too, while
+  dl.rockylinux.org/pub/rocky/10/BaseOS/riscv64/os/repodata/repomd.xml
+  answered 200. So Rocky's mirror manager was down for every arch. Nothing
+  here is wrong with the workflow, and no paddlepaddle fix commit was made:
+  the GPL job would still fail in a shared workflow outside the package's
+  files.
+  Next action: rerun the failed jobs once the Rocky mirrorlist answers
+  again. If a rerun fails the same way while the outage is over, it is not a
+  flake. If the outage lasts, a maintainer could make the Rocky-based steps
+  (build-paddlepaddle.yml's dnf call and _collect-gpl-sources.yml) fall back
+  to a dl.rockylinux.org baseurl.
+  cp312 and cp313 are already published for 3.3.1. cp311 is the pending
+  target.
