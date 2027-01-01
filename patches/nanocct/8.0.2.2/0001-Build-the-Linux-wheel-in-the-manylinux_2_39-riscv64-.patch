@@ -1,0 +1,92 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 1 Jan 2027 09:47:52 +0000
+Subject: [PATCH 1/2] Build the Linux wheel in the manylinux_2_39 riscv64 image
+
+PyPA publishes no manylinux_2_28 image for riscv64 (AlmaLinux 8 has no riscv64
+port), so the container, and the wheel's platform tag, move to manylinux_2_39,
+which is Rocky Linux 10. Its system compiler is GCC 14 under /usr/lib/gcc, so
+the generator's --gcc-install-dir follows it instead of gcc-toolset-14.
+
+Rocky Linux 10 ships no Xvfb, so the image can no longer start a display of its
+own: `make test` runs the suite on the display of the caller, which
+deps/run-manylinux.sh passes into the container with the X11 socket (and the
+host IPC namespace, for MIT-SHM). The script also passes the caller's uv index
+settings, so that the test venv can resolve riscv64 wheels that PyPI lacks.
+
+Upstream-Status: Inappropriate [riscv64 only: upstream builds on manylinux_2_28, which has no riscv64 image]
+---
+ Makefile                  | 4 ++--
+ deps/manylinux.Dockerfile | 6 +++---
+ deps/run-manylinux.sh     | 9 ++++++++-
+ 3 files changed, 13 insertions(+), 6 deletions(-)
+
+diff --git a/Makefile b/Makefile
+index d51f6b9..01fedd6 100644
+--- a/Makefile
++++ b/Makefile
+@@ -106,7 +106,7 @@ CONTAINER  := $(DEPS)/run-manylinux.sh
+ ML_PY      := /work/.venv-ml/bin/python
+ ML_SYSPY   := /opt/python/$(CPTAG)-$(CPTAG)/bin/python
+ # the wheel's platform tag follows the host, as the container image does (deps/run-manylinux.sh): x86_64 or aarch64
+-ML_PLAT    := manylinux_2_28_$(shell uname -m)
++ML_PLAT    := manylinux_2_39_$(shell uname -m)
+ WIN_PY     := $(ROOT)/.venv/Scripts/python.exe
+ # `make test` installs the repaired wheel here, a venv of its own (Linux: /work/.venv-test-ml in the container)
+ TEST_VENV  := $(ROOT)/.venv-test
+@@ -529,7 +529,7 @@ else ifeq ($(PLATFORM),wasm)
+ else
+ 	$(CONTAINER) "cd /work && uv venv -q --clear -p $(ML_SYSPY) /work/.venv-test-ml \
+ 	    && uv pip install -q --python /work/.venv-test-ml/bin/python --group dev /work/dist/nanocct-*.whl \
+-	    && xvfb-run -a /work/.venv-test-ml/bin/python tools/pytest_leakcheck.py $(SERIAL_TEST_ARGS) \
++	    && /work/.venv-test-ml/bin/python tools/pytest_leakcheck.py $(SERIAL_TEST_ARGS) \
+ 	    && /work/.venv-test-ml/bin/python tools/pytest_leakcheck.py $(PARALLEL_TEST_ARGS)"
+ endif
+ 
+diff --git a/deps/manylinux.Dockerfile b/deps/manylinux.Dockerfile
+index e98ea23..2cd308b 100644
+--- a/deps/manylinux.Dockerfile
++++ b/deps/manylinux.Dockerfile
+@@ -7,7 +7,7 @@
+ # carries no system FreeType.
+ # ARCH is x86_64 or aarch64; deps/run-manylinux.sh passes the host's.
+ ARG ARCH=x86_64
+-FROM quay.io/pypa/manylinux_2_28_${ARCH}
++FROM quay.io/pypa/manylinux_2_39_${ARCH}
+ ARG ARCH
+ 
+ # X11 and GLX: OCCT's own default on Linux is USE_XLIB=ON (its CMakeLists.txt:389 turns it off only for Apple and the
+@@ -31,7 +31,7 @@ RUN dnf -y -q install mesa-libGL-devel mesa-libEGL-devel libXext-devel libXmu-de
+ # the same three passed on the host, which has llvmpipe. With these, Xvfb reports "direct rendering: Yes" on
+ # llvmpipe and test_TKOpenGl passes. glx-utils is only `glxinfo`, kept because it turns this diagnosis into one
+ # command.
+-RUN dnf -y -q install xorg-x11-server-Xvfb mesa-dri-drivers libglvnd-glx glx-utils && dnf -q clean all
++RUN dnf -y -q install mesa-dri-drivers libglvnd-glx glx-utils && dnf -q clean all
+ # the image has no ninja, and powertools' is 1.8.2 (2018); the wheel is current
+ RUN /opt/python/cp312-cp312/bin/pip install --no-cache-dir -q ninja \
+  && ln -s /opt/python/cp312-cp312/bin/ninja /usr/local/bin/ninja
+@@ -45,4 +45,4 @@ RUN dnf -y -q --enablerepo=appstream install clang && dnf -q clean all
+ # libclang picks the newest GCC it finds under /usr/lib/gcc, which in this image is gcc 8 -- but everything is compiled
+ # with gcc-toolset-14, whose libstdc++ headers live outside that tree. Without this the generator would read gcc 8's
+ # standard library while the build uses gcc 14's. parse.clang_args() appends NANOCCT_CLANG_ARGS verbatim.
+-ENV NANOCCT_CLANG_ARGS="--gcc-install-dir=/opt/rh/gcc-toolset-14/root/usr/lib/gcc/${ARCH}-redhat-linux/14"
++ENV NANOCCT_CLANG_ARGS="--gcc-install-dir=/usr/lib/gcc/${ARCH}-redhat-linux/14"
+diff --git a/deps/run-manylinux.sh b/deps/run-manylinux.sh
+index 25ad574..48dab37 100755
+--- a/deps/run-manylinux.sh
++++ b/deps/run-manylinux.sh
+@@ -30,6 +30,13 @@ fi
+ 
+ tty_flags=()
+ if [ -t 0 ] && [ $# -eq 0 ]; then tty_flags=(-it); fi
+-exec docker run --rm "${tty_flags[@]}" -u "$(id -u):$(id -g)" -e HOME=/tmp \
++# riscv64: the display comes from an Xvfb outside the container (the image has none), and the package index of the
++# caller reaches uv, as it does on a workstation.
++extra_flags=()
++if [ -n "${DISPLAY:-}" ]; then extra_flags+=(-e DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix --ipc=host); fi
++for var in UV_EXTRA_INDEX_URL UV_INDEX_STRATEGY; do
++  if [ -n "${!var:-}" ]; then extra_flags+=(-e "$var"); fi
++done
++exec docker run --rm "${tty_flags[@]}" "${extra_flags[@]}" -u "$(id -u):$(id -g)" -e HOME=/tmp \
+   -v "$ROOT:/work" -w /work "$IMAGE" \
+   bash -lc "${*:-bash}"

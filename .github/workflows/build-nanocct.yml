@@ -1,0 +1,272 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Mirrors the Linux half of build123d/nanocct's build-wheels.yml, narrowed to
+# riscv64: the same Makefile targets, which start upstream's own manylinux
+# container (deps/run-manylinux.sh), moved to manylinux_2_39 by the patches.
+# The deps job stands in for upstream's deps cache.
+name: Build nanocct wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/nanocct.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-nanocct.yml'
+      - 'docs/packages/nanocct.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+  UV_INDEX_STRATEGY: unsafe-best-match
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: nanocct
+      version: ${{ inputs.version }}
+
+  deps:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build nanocct ${{ matrix.version }} dependencies manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440  # 24h: OCCT is 5,667 ninja steps, as in build-cadquery-ocp-novtk.yml
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    steps:
+      - name: Checkout nanocct v${{ matrix.version }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: build123d/nanocct
+          ref: v${{ matrix.version }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Patch nanocct
+        run: git apply python-wheels/patches/nanocct/${{ matrix.version }}/*.patch
+
+      - name: Tool versions
+        run: |
+          make --version | head -1
+          docker --version
+          command -v git curl shasum patch
+
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
+        with:
+          swap-size-gb: 10
+
+      - name: make deps
+        run: make deps
+
+      - name: Pack the dependencies
+        run: tar -czf nanocct-deps.tar.gz deps/occt-manylinux deps/freetype-ml deps/freeimage-ml deps/rapidjson
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: nanocct-${{ matrix.version }}-deps
+          path: nanocct-deps.tar.gz
+          if-no-files-found: error
+
+  build_wheels:
+    needs: [setup, deps]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build nanocct ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 2880  # 48h: the generated bindings are one nanobind module per OCCT toolkit
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      VERSION: ${{ matrix.version }}
+      WHEEL_TAG: ${{ matrix.wheel-tag }}
+      PY_VERSION: ${{ matrix.python-version }}
+
+    steps:
+      - name: Checkout nanocct v${{ matrix.version }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: build123d/nanocct
+          ref: v${{ matrix.version }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Patch nanocct
+        run: |
+          git apply python-wheels/patches/nanocct/${VERSION}/*.patch
+          grep -qx "version = \"${VERSION}\"" pyproject.toml
+
+      - name: Tool versions
+        run: |
+          make --version | head -1
+          docker --version
+          command -v git curl python3
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: nanocct-${{ matrix.version }}-deps
+
+      - name: Unpack the dependencies
+        run: |
+          tar -xzf nanocct-deps.tar.gz
+          rm nanocct-deps.tar.gz
+
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
+        with:
+          swap-size-gb: 10
+
+      # uv.lock names pypi.org's files only, which have no riscv64 numpy, libclang or mypy wheel:
+      # lock the same versions again with the RISE index first, so `make env` installs its wheels.
+      - name: Lock the same versions against the RISE index
+        run: |
+          pins=$(python3 -I - uv.lock <<'EOF'
+          import sys, tomllib
+          with open(sys.argv[1], "rb") as f:
+              lock = tomllib.load(f)
+          print(" ".join(f"-P {p['name']}=={p['version']}" for p in lock["package"] if "registry" in p["source"]))
+          EOF
+          )
+          deps/run-manylinux.sh "uv lock ${pins}"
+          git diff --stat uv.lock
+
+      - name: make env
+        run: make env PY_VERSION=${PY_VERSION}
+
+      - name: make sources
+        run: make sources
+
+      - name: make generate
+        run: make generate PY_VERSION=${PY_VERSION}
+
+      - name: make compile
+        run: make compile PY_VERSION=${PY_VERSION}
+
+      - name: make stubs
+        run: make stubs PY_VERSION=${PY_VERSION}
+
+      - name: make wheel
+        run: make wheel PY_VERSION=${PY_VERSION}
+
+      - name: make delocate
+        run: make delocate PY_VERSION=${PY_VERSION}
+
+      - name: Check the wheel
+        run: |
+          shopt -s nullglob
+          wheels=(dist/nanocct-*.whl)
+          [ "${#wheels[@]}" -eq 1 ]
+          case "$(basename "${wheels[0]}")" in
+            "nanocct-${VERSION}-${WHEEL_TAG}-"*manylinux_2_39_riscv64.whl) ;;
+            *) echo "unexpected wheel ${wheels[0]}" >&2; exit 1 ;;
+          esac
+          python3 -I - "${wheels[0]}" <<'EOF'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as whl:
+              names = whl.namelist()
+              exts = [n for n in names if n.startswith("nanocct/") and n.endswith(".abi3.so")]
+              riscv = [n for n in exts if int.from_bytes(whl.read(n)[18:20], "little") == 243]
+              libs = sorted(n for n in names if n.startswith("nanocct.libs/"))
+          print(f"{len(exts)} extension modules, {len(riscv)} RISC-V")
+          print("\n".join(libs))
+          assert len(exts) > 40 and riscv == exts
+          EOF
+
+      # Rocky Linux 10 ships no Xvfb: the viewer tests get their display from one in a
+      # container of its own, which deps/run-manylinux.sh shares with the build container.
+      - name: Start a display
+        run: |
+          docker run -d --rm --name nanocct-xvfb --ipc=host -v /tmp/.X11-unix:/tmp/.X11-unix ubuntu:24.04 bash -c '
+            apt-get update -qq
+            DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends xvfb libgl1-mesa-dri >/dev/null
+            exec Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp -ac'
+          for _ in $(seq 300); do
+            python3 -I -c 'import socket; socket.socket(socket.AF_UNIX).connect("/tmp/.X11-unix/X99")' 2>/dev/null && break
+            sleep 2
+          done
+          python3 -I -c 'import socket; socket.socket(socket.AF_UNIX).connect("/tmp/.X11-unix/X99")'
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+
+      - name: make test
+        run: make test PY_VERSION=${PY_VERSION}
+
+      - name: Stop the display
+        if: always()
+        run: docker rm -f nanocct-xvfb || true
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: nanocct-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/nanocct-*.whl
+          if-no-files-found: error
+
+  gpl_sources:
+    name: Collect GPL sources for nanocct ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: nanocct
+      version: ${{ matrix.version }}
+      # auditwheel bundles the image's Graphite2 (LGPL-2.1-or-later), which HarfBuzz needs.
+      packages: graphite2
+
+  publish:
+    name: Publish nanocct ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: nanocct
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: nanocct-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: graphite2

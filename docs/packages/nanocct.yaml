@@ -1,6 +1,6 @@
 package-name: nanocct
 source-code: https://github.com/build123d/nanocct
-license: Apache-2.0 AND LGPL-2.1-only WITH OCCT-exception-1.0 AND Unicode-3.0 AND dtoa AND LicenseRef-FlexLexer AND MIT AND LicenseRef-Khronos-khrplatform AND Bitstream-Vera AND FTL AND FreeImage AND Zlib AND libpng-2.0 AND libpng-1.6.35 AND LicenseRef-IJG-libjpeg-10 AND libtiff AND BSD-2-Clause AND BSD-3-Clause AND HPND-sell-variant AND LicenseRef-libpng-1.6.34 AND bzip2-1.0.6 AND LicenseRef-libuuid
+license: Apache-2.0 AND LGPL-2.1-only WITH OCCT-exception-1.0 AND Unicode-3.0 AND dtoa AND LicenseRef-FlexLexer AND MIT AND LicenseRef-Khronos-khrplatform AND Bitstream-Vera AND FTL AND FreeImage AND Zlib AND libpng-2.0 AND libpng-1.6.35 AND LicenseRef-IJG-libjpeg-10 AND libtiff AND BSD-2-Clause AND BSD-3-Clause AND HPND AND LicenseRef-Fedora-Public-Domain AND Unicode-DFS-2016 AND MIT-Modern-Variant AND bzip2-1.0.6 AND LGPL-2.1-or-later AND ISC-Veillard AND W3C AND 0BSD
 versions:
 - version: 8.0.1.2
   files:
@@ -24,5 +24,6 @@ versions:
   files:
   - python: 3.12-abi3:manylinux
 - version: 8.0.2.2
+  patched: true
   files:
   - python: 3.12-abi3:manylinux
