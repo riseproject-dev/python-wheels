@@ -3,14 +3,45 @@ source-code: https://github.com/eth-brownie/brownie
 license: MIT
 versions:
 - version: 1.22.2
+  tag: eth-brownie-v1.22.2-20270101130326
   files:
   - python: 3.11:manylinux
+    filename: eth_brownie-1.22.2-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: dec84b2d443861fcb0f90df1a377d5412115cee1fc46b22a7d93a1034b16d3e7
+    requires-python: '>=3.10,<4'
   - python: 3.11:musllinux
+    filename: eth_brownie-1.22.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 6e47337ffcffd0357ce63467ebfaffca37827bc80569b4a7faf45d4613c448f6
+    requires-python: '>=3.10,<4'
   - python: 3.12:manylinux
+    filename: eth_brownie-1.22.2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: cfa01251120aa1cf8c7cb6d3217f2e5e5ac9ade806e25fdb284d73a39263b7ec
+    requires-python: '>=3.10,<4'
   - python: 3.12:musllinux
+    filename: eth_brownie-1.22.2-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 16ae7acb23e20b9f60bb77f9fac4e2fe29b4e7f856753d1d15b9645e10d0374e
+    requires-python: '>=3.10,<4'
   - python: 3.13:manylinux
+    filename: eth_brownie-1.22.2-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 56020108f261f350fd9be13ec5b42209b194a45290ce42a74938e0bd76b3333e
+    requires-python: '>=3.10,<4'
   - python: 3.13:musllinux
+    filename: eth_brownie-1.22.2-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 8e73bd770bed24a9ee08377f00fb4f0812d7eb32c0dde4a1aa14112e47578d1a
+    requires-python: '>=3.10,<4'
   - python: 3.14:manylinux
+    filename: eth_brownie-1.22.2-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5ca7d740dcf3369c350a9133e6a6445fd45e0c8d744b7591402cff621cbc5a79
+    requires-python: '>=3.10,<4'
   - python: 3.14:musllinux
+    filename: eth_brownie-1.22.2-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: ace0460bb22875206d2c7765b9174d1712d38e5e3f634be310edc14425477b7a
+    requires-python: '>=3.10,<4'
   - python: 3.14t:manylinux
+    filename: eth_brownie-1.22.2-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fa8652ad03bc43d1c9815e878a2a7c6865451f2052f5b1cb5e83a1bcce556394
+    requires-python: '>=3.10,<4'
   - python: 3.14t:musllinux
+    filename: eth_brownie-1.22.2-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 5b2ec8df31ec24f46158aaf0b90d939790ea9457d76330e78b3b4f05c2d0ecc2
+    requires-python: '>=3.10,<4'
