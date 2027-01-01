@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 1 Jan 2027 00:00:00 +0000
+Subject: [PATCH] Build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py310 feature, in Cargo.toml and in the
+[tool.maturin] features, so maturin emits a cp310-abi3 wheel. RISE
+supports CPython 3.11 and newer, so its abi3 wheel must not promise
+installation on older CPython.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise older CPython compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/Cargo.toml b/Cargo.toml
+index 0e870fe..7c0aa8a 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -16,7 +16,7 @@ crate-type = ["cdylib"]
+ 
+ [dependencies]
+ fast-blurhash = "1.0.1"
+-pyo3 = { version = "0.25.0", features = ["extension-module", "abi3-py310"] }
++pyo3 = { version = "0.25.0", features = ["extension-module", "abi3-py311"] }
+ 
+ [profile.release]
+ opt-level = 3
+diff --git a/pyproject.toml b/pyproject.toml
+index 4001ac6..7d6bd96 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -121,7 +121,7 @@ markers = [
+ 
+ [tool.maturin]
+ bindings = "pyo3"
+-features = ["pyo3/extension-module", "pyo3/abi3-py310"]
++features = ["pyo3/extension-module", "pyo3/abi3-py311"]
+ module-name = "fast_blurhash._fast_blurhash"
+ strip = true
+ python-packages = ["fast_blurhash"]
+-- 
+2.43.0
+
