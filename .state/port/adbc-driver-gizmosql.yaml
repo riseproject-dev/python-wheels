@@ -1,4 +1,5 @@
 status: queued
+worker: 53152675808
 notes: |
   Genuine riscv64 gap. Latest PyPI release is 2.0.19 (requires-python >=3.10).
   It ships only py3-none-<platform> wheels (manylinux x86_64/aarch64, macOS,

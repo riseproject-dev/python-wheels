@@ -1,6 +1,7 @@
 status: porting
 version: 0.12.3
 run: 53146351790
+worker: 53152665631
 notes: |
   Waited for by novasvg (blocked-on-dependency on libstb==0.12.3), which links libstb.so
   and its CMake package from the wheel: the riscv64 wheels keep upstream's layout
