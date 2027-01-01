@@ -47,7 +47,7 @@ State files:
 | [fbuild:2.5.61](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fbuild/2.5.61.yaml) | backfilling |  |  |  |  | build waits for room |
 | [gpudb:7.2.3.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gpudb/7.2.3.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [greenify:0.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/greenify/0.5.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [gstools-cython:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gstools-cython/1.2.0.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53087315908) |  |  |  |
+| [gstools-cython:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gstools-cython/1.2.0.yaml) | backfilling | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53087315908) |  |  |  |
 | [hifitime:4.3.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/hifitime/4.3.3.yaml) | backfilling |  |  |  |  | build waits for room |
 | [hydride:1.2.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/hydride/1.2.3.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53056509049) |  |  |  |
 | [joulescope:1.7.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/joulescope/1.7.4.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -104,7 +104,7 @@ State files:
 | [stretchable:1.1.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/stretchable/1.1.8.yaml) | backfilling |  |  |  |  | build waits for room |
 | [surrealdb:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/surrealdb/2.0.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [tcod:21.2.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/tcod/21.2.5.yaml) | backfilling |  |  |  |  | build waits for room |
-| [theine-core:2.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/theine-core/2.1.0.yaml) | backfilling | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53103375389) |  |  |  |
+| [theine-core:2.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/theine-core/2.1.0.yaml) | backfilling | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53103375389) |  |  |  |
 | [torchft:0.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/torchft/0.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [torchmonarch:0.8.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/torchmonarch/0.8.1.yaml) | backfilling | 5 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53056513159) |  |  |  |
 | [tower:0.3.75](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/tower/0.3.75.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52996943619) |  |  |  |
@@ -123,7 +123,7 @@ State files:
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462604577) |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | blocked-on-dependency |  |  |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
-| [nanocct:8.0.2.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/nanocct.yaml) | triaged |  |  |  |  | pushed: nanocct: declare 7 versions |
+| [nanocct:8.0.2.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/nanocct.yaml) | triaged |  |  |  |  |  |
 | [pg-query-python:0.1.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pg-query-python.yaml) | triaged |  |  |  |  |  |
 | [agentsview](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/agentsview.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53104348710) |  |  |
 | [arid](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/arid.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53104338393) |  |  |
@@ -151,7 +151,7 @@ State files:
 | [parsanol](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/parsanol.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53104278880) |  |  |
 | [parsing](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/parsing.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53104246379) |  |  |
 | [pboot](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pboot.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53106521771) |  |  |
-| [pic-scale](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pic-scale.yaml) | queued |  |  |  |  | triage worker launched |
+| [pic-scale](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pic-scale.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53107102476) |  |  |
 | [postgresql-binaries](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/postgresql-binaries.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53104304950) |  |  |
 | [pulserver](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pulserver.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53104289688) |  |  |
 | [pynauty](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pynauty.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53105472500) |  |  |
