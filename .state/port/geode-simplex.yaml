@@ -1,2 +1,10 @@
-status: queued
-worker: 53138737568
+status: parked
+notes: |
+  Triaged 2027-01-01 against live PyPI 11.23.2 (requires-python >=3.11,<3.16). It cannot be ported: it is closed source. This is the same vendored-binary shape as the parked siblings geode-common, geode-background, geode-conversion, geode-explicit, geode-implicit and geode-hybrid-geosciences (gotchas 157 and 372).
+  - The PyPI license field is the literal string "Proprietary". There is no license_expression, no home_page, no project_urls and no classifiers.
+  - None of the 238 releases has an sdist. 11.23.2 ships only cp311 to cp315 manylinux_2_28_x86_64 and win_amd64 wheels.
+  - The README in METADATA has CI badges that point at github.com/Geode-solutions/Geode-Simplex_private, a private repo. github.com/Geode-solutions/Geode-Simplex returns 404 on the GitHub API.
+  - The cp312 manylinux wheel has 31 files: prebuilt geode_simplex_py_*.so and lib64/libGeode-Simplex_*.so, with no headers, no CMake files and no C++ sources.
+  - It also depends on geode-common==33.* and geode-background==9.*, which are parked as closed source, and on geode-conversion==6.*, which is parked too. So it could not be unblocked even if its own source were public.
+  pypi.riseproject.dev/simple/geode-simplex/ is 404. main has no workflow or package file for it, and it has no pull request.
+  This changes only if Geode-solutions publishes buildable source for Geode-Simplex and for its closed geode-* dependencies under a license that allows redistribution.
