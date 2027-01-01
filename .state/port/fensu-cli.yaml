@@ -1,5 +1,60 @@
-status: queued
-worker: 53153871757
+status: triaged
+version: 0.33.4
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - fensu-cli==0.33.4, for fensu
+  Genuine riscv64 gap. fensu-cli 0.33.4 (latest on PyPI, requires-python
+  >=3.12) ships py3-none wheels for manylinux2014 x86_64/aarch64, macOS and
+  Windows, plus an sdist. No musllinux and no riscv64 wheel; the RISE index
+  has no fensu-cli page (404). main had no build-fensu-cli.yml and no package
+  file, and there is no package/fensu-cli branch or pull request.
+  fensu (.state/port/fensu.yaml, blocked-on-dependency) waits for
+  fensu-cli==0.33.4: fensu exact-pins it as an unconditional runtime
+  dependency.
+
+  Shape (gotcha 145): maturin bindings = "bin". The x86_64 wheel has WHEEL
+  Generator maturin 1.17.1, Root-Is-Purelib false, and holds only one 25 MB
+  executable, fensu_cli-0.33.4.data/scripts/fensu, plus a CycloneDX SBOM.
+  It is compiled from Rust in the same repository; no vendored binary.
+  requires_dist is empty: no Python runtime dependency.
+
+  Source and license:
+  - https://github.com/sqlstack-io/fensu, tag v0.33.4. The distribution lives
+    in packages/fensu-cli (pyproject.toml with [tool.maturin]
+    bindings = "bin", manifest-path crates/fensu-cli/Cargo.toml).
+  - Apache-2.0: LICENSE at the tag and License-Expression in the sdist.
+  - The PyPI sdist is self-contained: workspace Cargo.toml, Cargo.lock and
+    all seven crates (fensu-cli, fensu-facts, fensu-native, fensu-policy,
+    fensu-rust, fensu-svelte, fensu-typescript).
+
+  Upstream recipe (.github/workflows/publish.yml, job "Build wheel"):
+  - dtolnay/rust-toolchain@master with toolchain 1.95.0 (workspace
+    rust-version 1.95; README: source builds need Rust 1.95+).
+  - PyO3/maturin-action@v1, command build, args
+    `--release --out ../../dist --interpreter python3.12`, manylinux: auto,
+    working-directory packages/fensu-cli. --interpreter is needed because
+    maturin reaches pyo3 through the workspace graph (fensu-native).
+  - Then retags: `python -m wheel tags --python-tag py3 --abi-tag none
+    --remove <wheel>` and asserts with .github/scripts/assert_cli_wheel_tags.sh
+    (expects fensu_cli-*-py3-none-*.whl). The riscv64 wheel must end as
+    py3-none-manylinux_*_riscv64; do not ship a cp312 tag.
+  - The same job also builds fensu (root pyproject, --features
+    extension-module) first; for this port only the CLI step is needed.
+  - One build serves every interpreter; the matrix is a single row,
+    3.12:manylinux (from check_versions.py --python-targets).
+
+  Dependency audit (Cargo.lock, 239 packages, no git sources): oxc 0.14x
+  parser crates, ruff_python_ast/parser =0.0.4 from crates.io, tree-sitter
+  plus tree-sitter-htmlx-svelte through cc, rusqlite 0.38 with "bundled"
+  (libsqlite3-sys compiles SQLite with cc), cap-std, rayon, sha2, syn.
+  No ring, aws-lc, v8, mimalloc/jemalloc or prebuilt blobs: nothing known
+  to be riscv64-hostile. Build deps: maturin>=1.14,<2 only.
+
+  Tests: upstream's verify.yml runs `uv sync --locked --all-groups` then
+  `make verify` / `make test-rust` on Python 3.12 from the repo root; there
+  is no wheel-level test of fensu-cli. A reasonable smoke test is installing
+  the wheel and running `fensu --help` / `fensu --version`, optionally
+  `cargo test -p fensu-cli`.
+
+  Risks: a large Rust workspace on the native riscv64 runners may be
+  slow (release build of oxc + ruff parsers + tree-sitter); the retag step
+  needs the `wheel` package. A maintainer may prefer one workflow covering
+  both fensu and fensu-cli, as build-polars-runtime.yml does for its family.
