@@ -12,7 +12,7 @@
 State files:
 
 - **Needs you:** 7 needs-maintainer
-- **Moving:** 73 backfilling, 50 queued, 50 triaged, 8 porting
+- **Moving:** 73 backfilling, 51 triaged, 50 queued, 8 porting
 - **Waiting:** 147 blocked, 90 blocked-on-dependency
 - **Closed:** 354 parked, 239 no-gap, 18 not-applicable
 
@@ -59,7 +59,7 @@ State files:
 | [openbricks:4.36.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openbricks/4.36.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [opendp:0.17.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opendp/0.17.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52970732543) |  |  |  |
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openrsxl/0.5.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [optimaru:0.22.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/optimaru/0.22.0.yaml) | backfilling | 5 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53110437984) |  |  |  |
+| [optimaru:0.22.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/optimaru/0.22.0.yaml) | backfilling | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53110437984) |  |  |  |
 | [oxbow:0.8.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/oxbow/0.8.4.yaml) | backfilling |  |  |  |  | build waits for room |
 | [paddlepaddle:3.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/paddlepaddle/3.3.1.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53127157437) |  |  |  |
 | [passagemath-cliquer:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -108,7 +108,7 @@ State files:
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462604577) |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | blocked-on-dependency |  |  |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
-| [iced-x86:1.23.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/iced-x86.yaml) | triaged |  |  |  |  | pushed: iced-x86: declare v1.22.0 |
+| [grippo:0.5.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/grippo.yaml) | triaged |  |  |  |  | pushed: grippo: declare 22 versions |
 | [adblock:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/adblock.yaml) | triaged |  |  |  |  |  |
 | [agentsview:0.53.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/agentsview.yaml) | triaged |  |  |  |  |  |
 | [arid:2.2.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/arid.yaml) | triaged |  |  |  |  |  |
@@ -123,6 +123,7 @@ State files:
 | [flip-evaluator:1.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/flip-evaluator.yaml) | triaged |  |  |  |  |  |
 | [flowevent:2.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/flowevent.yaml) | triaged |  |  |  |  |  |
 | [go-bin:1.27.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/go-bin.yaml) | triaged |  |  |  |  |  |
+| [iced-x86:1.23.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/iced-x86.yaml) | triaged |  |  |  |  |  |
 | [immunum:2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/immunum.yaml) | triaged |  |  |  |  |  |
 | [inference-engine:0.1.132](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/inference-engine.yaml) | triaged |  |  |  |  |  |
 | [invoice2data:1.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/invoice2data.yaml) | triaged |  |  |  |  |  |
@@ -167,10 +168,10 @@ State files:
 | [egobox](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/egobox.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53126273215) |  |  |
 | [fast-ebook](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/fast-ebook.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53126037232) |  |  |
 | [google-benchmark](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/google-benchmark.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53114724489) |  |  |
-| [grippo](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/grippo.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53113844522) |  |  |
 | [hatanaka](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hatanaka.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53125579848) |  |  |
 | [intaglio-atac](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/intaglio-atac.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53126920492) |  |  |
 | [iroh](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/iroh.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53122815869) |  |  |
+| [kociemba](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/kociemba.yaml) | queued |  |  |  |  | triage worker launched |
 | [libcuvs-cu13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcuvs-cu13.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53116414640) |  |  |
 | [libraft-cu13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libraft-cu13.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53115083687) |  |  |
 | [libstb](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libstb.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53121246292) |  |  |
@@ -190,7 +191,7 @@ State files:
 | [pvsyst-cli-mcp](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pvsyst-cli-mcp.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53114174768) |  |  |
 | [pykyber](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pykyber.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53122563986) |  |  |
 | [pylibraft-cu13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pylibraft-cu13.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53123129620) |  |  |
-| [pylibrb](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pylibrb.yaml) | queued |  |  |  |  | triage worker launched |
+| [pylibrb](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pylibrb.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53127322298) |  |  |
 | [pyspng](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyspng.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53114727943) |  |  |
 | [pyworld-prebuilt](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyworld-prebuilt.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53122146356) |  |  |
 | [readcon-chemfiles](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/readcon-chemfiles.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53120436204) |  |  |
