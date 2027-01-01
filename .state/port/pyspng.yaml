@@ -1,2 +1,51 @@
-status: queued
-worker: 53114727943
+status: triaged
+version: 0.2.0
+notes: |
+  Genuine gap: PyPI 0.2.0 (uploaded 2026-11-22) ships cp39-cp315t wheels,
+  including cp314t/cp315t, for manylinux_2_28 and musllinux_1_2 on x86_64 and
+  aarch64, plus macOS and Windows. It has no riscv64 wheel. RISE has none, and
+  there is no package/pyspng pull request.
+
+  Build: scikit-build-core + pybind11>=3.0 (CMakeLists.txt). The extension
+  _pyspng_c is built from pyspng/main.cpp and vendored libspng 0.7.4
+  (spng.c). It links a static vendor/zlib-1.4 built with add_subdirectory.
+  This is portable C/C++. libspng's SIMD filters are compiled only under
+  SPNG_X86 (SSE) or SPNG_ARM (__aarch64__). Other targets, riscv64 included,
+  use the scalar code. Nothing is downloaded and there are
+  no binary blobs. numpy is runtime only: pybind11/numpy.h is header-only.
+
+  Source: github.com/nurpax/pyspng. Upstream has NO v0.2.0 tag (the latest
+  tag is v0.1.1). The version became 0.2.0 at 22b8e22. HEAD c873e7f
+  ("Update wheel builds and require Python 3.9 (#17)", 2026-11-22) is
+  byte-identical to the PyPI sdist apart from PKG-INFO, so build from commit
+  c873e7fef9863c11e541aaf9ae7edc88ba552f45, or from the sdist that this
+  commit produces. See the no-tag upstream gotchas in
+  sdist-source-and-versioning.md.
+
+  Upstream recipe: .github/workflows/wheels.yml. It builds an sdist with
+  `pipx run build --sdist`, extracts it, and runs pypa/cibuildwheel@v4.3.5
+  with package-dir: source. It sets CIBW_TEST_REQUIRES=pillow and
+  CIBW_TEST_COMMAND="python {package}/tests/test.py". tests/test.py is a
+  plain script, not pytest. It skips the Pillow cross-check when Pillow is
+  missing. pyproject.toml has no [tool.cibuildwheel] section.
+
+  Dependency audit:
+  - runtime numpy: RISE has riscv64 manylinux and musllinux wheels for
+    cp311 (2.4.3), and for cp312-cp315t (2.5.5).
+  - test pillow: RISE 13.0.0 covers cp311-cp315t on manylinux and
+    musllinux.
+  - build: scikit-build-core and pybind11 are pure. cmake and ninja have
+    riscv64 manylinux and musllinux wheels on PyPI.
+
+  License: the LICENSE at the tip is the BSD-3-Clause text copied from the
+  pybind11 template ("The Pybind Development Team"). README says "BSD-style
+  license in LICENSE". The PyPI classifier says MIT, but the file is the
+  authority. Vendored in the wheel: libspng (BSD-2-Clause,
+  vendor/libspng-0.7.4/LICENSE) and zlib (Zlib, vendor/zlib-1.4/LICENSE),
+  hence BSD-3-Clause AND BSD-2-Clause AND Zlib. Check that the wheel carries
+  the vendored license files. The SIMD section of spng.c is derived from
+  libpng (libpng-2.0). It is not compiled on riscv64.
+
+  Risks: there is no release tag to check out. cp315/cp315t are
+  prerelease-era targets. Check the manylinux image and the cibuildwheel
+  version that the repo pins.
