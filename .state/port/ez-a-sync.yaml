@@ -1,5 +1,39 @@
-status: queued
-worker: 53131910189
+status: blocked-on-dependency
+blocked_on:
+- async-lru-threadsafe==2.0.5
+- typed-envs
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - ez-a-sync==0.34.2, for ypricemagic
+  Genuine gap. ez-a-sync 0.34.2 (latest on PyPI, requires-python >=3.10,<3.15)
+  ships Cython-compiled wheels: cp310-cp313 manylinux x86_64/i686 and
+  musllinux x86_64/i686, macOS arm64 cp310-cp314/cp314t, Windows, plus an
+  sdist. It has no riscv64 or aarch64 wheel and no cp314 Linux wheel: the
+  upstream release.yaml restricts Linux to CIBW_BUILD "cp31[0-3]-*". Nothing
+  on pypi.riseproject.dev (404), no build workflow or package file on main,
+  no package/ez-a-sync PR. ypricemagic waits for ez-a-sync==0.34.2.
+
+  Source: https://github.com/BobTheBuidler/a-sync, tag v0.34.2 (1020610).
+  LICENSE.txt at the tag is MIT (Posted On The Block LLC); setup.py license="MIT".
+  Build: setuptools + Cython==3.2.4 (pyproject build-system; py3-none-any
+  wheel on PyPI) and setuptools_scm (use_scm_version, python-simplified-semver).
+  setup.py cythonizes about 30 a_sync/**/*.pyx files with include/
+  (pythoncapi_compat.h), linetrace=True. Upstream release.yaml runs
+  cibuildwheel with CIBW_SKIP pp* and no CIBW test command. pytest.yaml runs
+  `pip install -r requirements-dev.txt; pip install -e .; pytest` on 3.10-3.14.
+  Test deps: mypy==1.19.1 (py3-none-any; librt has PyPI riscv64 wheels),
+  pytest, pytest-asyncio-cooperative, pytest-cov (coverage has PyPI riscv64
+  wheels), tqdm: all available.
+
+  Blockers: runtime deps imported by the extension modules
+  (a_sync/a_sync/function.pyx imports async_lru; ENVIRONMENT_VARIABLES.py
+  imports typed_envs). Both are compiled BobTheBuidler packages with only
+  x86/i686 Linux wheels plus an sdist, no riscv64 wheel on PyPI or RISE, and
+  no package file on main. Both have port state files with status queued.
+  - async-lru-threadsafe==2.0.5: exact pin in requirements.txt.
+  - typed-envs (requirement >=0.0.5; latest 0.2.4 is compiled; only
+    0.0.7-0.0.9 and older ship py3-none-any wheels).
+  Other runtime deps are pure: aiolimiter, async_property==0.2.2,
+  typing_extensions.
+
+  Triage again once both entries are available. Expected targets then:
+  3.11, 3.12, 3.13 x manylinux + musllinux (derive with
+  check_versions.py --python-targets).
