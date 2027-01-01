@@ -81,7 +81,11 @@ jobs:
       # prebuilt riscv64gc bindings, and cmake is already in the image.
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      # PIP_EXTRA_INDEX_URL is restated here: CIBW_ENVIRONMENT_LINUX replaces
+      # the reusable workflow's generic CIBW_ENVIRONMENT, which carries the
+      # registry index, and the test install then finds no riscv64 wheel of
+      # ray>=2.56.0 (PyPI has none; pypi.riseproject.dev has 2.59.0).
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple"
       # Test-install only: ray[default] pulls py-spy directly and
       # cryptography transitively (opencensus -> google-api-core ->
       # google-auth, unbounded). Both specs are satisfied by our
