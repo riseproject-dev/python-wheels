@@ -1,30 +1,49 @@
-status: queued
-worker: 53183101552
+status: triaged
+version: 3.0.9
 notes: |
-  Genuine riscv64 gap. topopy 3.0.9 (latest on PyPI, requires-python >=3.11)
-  is a compiled C++ extension (nanobind, scikit-build-core + CMake,
-  setuptools_scm). Upstream ships cp311-cp315 manylinux_2_28 and
-  musllinux_1_2 wheels for x86_64 and aarch64, and none for riscv64.
-  pypi.riseproject.dev has no topopy. main has no build-topopy.yml or
-  package file, and no package/topopy pull request exists.
+  Genuine riscv64 gap. topopy 3.0.9 (latest on PyPI, uploaded 2026-12-15,
+  requires-python >=3.11) is a compiled C++ extension (_topology, nanobind).
+  Upstream ships cp311-cp315 manylinux_2_28 and musllinux_1_2 wheels for
+  x86_64 and aarch64, plus macOS and Windows, and none for riscv64.
+  pypi.riseproject.dev has no topopy, main has no build-topopy.yml, and no
+  package/topopy branch or pull request exists. The package file declares
+  3.0.9 with cp311-cp315 manylinux and musllinux (10 matrix rows).
 
-  Blocker: the mandatory runtime dependency nglpy (>=1.1.0,<3.0) has no
-  riscv64 wheel on PyPI (2.0.9 ships cp311-cp315 x86_64/aarch64 only) or on
-  pypi.riseproject.dev, and main does not build it. It is also a compiled
-  extension by the same author (maljovec), so it needs its own port first.
-  When nglpy gets riscv64 wheels, triage topopy again.
+  Source: https://github.com/maljovec/topopy, tag v3.0.9 (maintained, last
+  push 2026-12-20). License BSD-3-Clause (LICENSE at the tag; GitHub agrees).
 
-  Other runtime deps: networkx is py3-none-any. numpy and scipy have
-  manylinux and musllinux riscv64 wheels on RISE. scikit-learn has only
-  manylinux riscv64 wheels on RISE (cp311-cp315t) and no musllinux ones.
-  topopy upstream ships musllinux, so a topopy musllinux job would also need
-  scikit-learn musllinux targets added to docs/packages/scikit-learn.yaml
-  by a maintainer. That applies to nglpy (which needs scikit-learn) too.
+  Build: scikit-build-core>=0.10 + nanobind>=2.0 + setuptools_scm (version
+  from the git tag, so fetch tags or set
+  SETUPTOOLS_SCM_PRETEND_VERSION_FOR_TOPOPY). CMakeLists.txt builds one
+  module (_topology) from topology_bindings.cpp, MorseComplex.cpp,
+  MergeTree.cpp, UnionFind.cpp and utils.cpp with C++17; no OpenMP, no
+  vendored libraries, and no arch-specific code (no SIMD or arch macros).
 
-  Handoff for the later port: source https://github.com/maljovec/topopy,
-  tag v3.0.9. License BSD-3-Clause (LICENSE in the sdist, GitHub metadata
-  agrees). Wheels are built with cibuildwheel (build-frontend build[uv],
-  build cp311-cp315, set in [tool.cibuildwheel] in pyproject.toml). Tests
-  use pytest, configured in pyproject.toml and tox.ini.
+  Upstream recipe: .github/workflows/publish.yaml runs
+  `uvx --from "cibuildwheel[uv]==4.3.5" cibuildwheel` on ubuntu-latest and
+  ubuntu-24.04-arm, then checks every wheel is named topopy-$VERSION-*.
+  [tool.cibuildwheel] in pyproject.toml: build-frontend build[uv], build
+  cp311-cp315. It sets no test-command: cibuildwheel runs no wheel tests.
+  Tests run in test.yaml through tox (`tox -e py3XX`: pytest, pytest-cov,
+  typeguard) against a develop install. The tests live in topopy/tests and
+  are excluded from the wheel (wheel.exclude); pytest addopts add
+  --cov=topopy. build-nglpy.yml (same author, same layout) is the closest
+  precedent: it uses cibw-build-frontend build (no host uv on the riscv64
+  runner), PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true.
 
-  Unblocked by the orchestrator: nglpy now available.
+  Dependencies: runtime scipy, numpy, scikit-learn, networkx, nglpy (tests
+  import nglpy and sklearn). Build deps are pure Python; cmake and ninja have
+  riscv64 wheels on PyPI. networkx is py3-none-any. nglpy 2.0.9 now has
+  cp311-cp315 manylinux and musllinux riscv64 wheels on RISE. numpy and scipy
+  have manylinux and musllinux riscv64 wheels on RISE (numpy 2.6.0 on PyPI
+  has no riscv64 wheel yet, so prefer binaries). scikit-learn has cp311-cp315
+  manylinux riscv64 wheels on RISE and no musllinux ones. Upstream
+  scikit-learn ships no musllinux wheels on any arch, so that is not a
+  riscv64 gap and it does not block the build. But a musllinux test step
+  would have to build scikit-learn from source, so decide whether to test on
+  musllinux at all (nglpy upstream skips its musllinux tests).
+
+  Risks: the test step has to fetch the sources (topopy/tests is not in the
+  wheel) and drop or satisfy the --cov addopts (pytest-cov). Check that the
+  wheel contains topopy/_topology.cpython-*-riscv64-linux-{gnu,musl}.so.
