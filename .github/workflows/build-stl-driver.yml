@@ -1,0 +1,167 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `stl-driver-build` and `stl-driver-install` jobs of
+# https://github.com/autowarefoundation/autoware_carla_scenario/blob/v37.26.1/.github/workflows/release.yml
+# and the `test` job of
+# https://github.com/autowarefoundation/autoware_carla_scenario/blob/v37.26.1/.github/workflows/stl-driver.yml
+name: Build stl-driver wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/stl-driver.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-stl-driver.yml'
+      - 'docs/packages/stl-driver.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: stl-driver
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build stl-driver ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-maturin.yml
+    with:
+      package: stl-driver
+      version: ${{ matrix.version }}
+      repository: autowarefoundation/autoware_carla_scenario
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      maturin-working-directory: stl_driver
+      maturin-args: --release --locked --interpreter python${{ matrix.python-version }}
+      maturin-before-script-linux: |
+        set -euo pipefail
+        git config --global --add safe.directory "*"
+        root=$(git rev-parse --show-toplevel)
+        # pyo3's abi3 feature sits below RISE's CPython floor; compile against the floor's limited API.
+        floor=$(echo '${{ matrix.abi3-floor }}' | tr -d .)
+        sed -i -E "s/\"abi3-py3[0-9]+\"/\"abi3-py${floor}\"/" "$root/stl_driver/python/Cargo.toml"
+        grep -n "\"abi3-py${floor}\"" "$root/stl_driver/python/Cargo.toml"
+        # The license sits at the root of the monorepo, outside the project maturin packages.
+        cp "$root/LICENSE" "$root/stl_driver/LICENSE"
+
+  test_wheel:
+    name: Test stl-driver ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 240
+    env:
+      STL_DRIVER_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+      PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+      PIP_PREFER_BINARY: 'true'
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+      UV_INDEX_STRATEGY: unsafe-best-match
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Checkout autoware_carla_scenario v${{ env.STL_DRIVER_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: autowarefoundation/autoware_carla_scenario
+          ref: v${{ env.STL_DRIVER_VERSION }}
+          sparse-checkout: |
+            stl_driver
+            data
+          persist-credentials: false
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: stl-driver-${{ env.STL_DRIVER_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: ${{ runner.temp }}/dist
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        env:
+          DIST: ${{ runner.temp }}/dist
+        run: |
+          set -euxo pipefail
+          wheel=$(ls "$DIST"/stl_driver-"${STL_DRIVER_VERSION}"-${{ matrix.wheel-tag }}-manylinux_*_riscv64.whl)
+          python -m zipfile -l "$wheel" > "$RUNNER_TEMP/contents.txt"
+          grep -E '^stl_driver/_core\.abi3\.so ' "$RUNNER_TEMP/contents.txt"
+          grep -E '^stl_driver-[^/]+\.dist-info/licenses/LICENSE ' "$RUNNER_TEMP/contents.txt"
+          uv pip install --only-binary :all: "$wheel" 'pytest>=8' 'pytest-timeout>=2.3'
+
+      - name: Import the policy and step the core
+        working-directory: ${{ runner.temp }}
+        run: |
+          python - <<'PY'
+          import os
+          import sys
+
+          import stl_driver
+          from stl_driver import _core
+          from stl_driver.policy import EgoPolicy
+
+          print(sys.version, stl_driver.__version__, _core.__name__, EgoPolicy.__name__)
+          assert stl_driver.__version__ == os.environ["STL_DRIVER_VERSION"], stl_driver.__version__
+          assert "site-packages" in _core.__file__ and _core.__file__.endswith(".abi3.so"), _core.__file__
+          print(len(_core.config_defaults()), "bytes of defaults")
+          PY
+
+      - name: Run the fast tests
+        working-directory: stl_driver
+        run: python -m pytest -v --tb=short -m "not slow"
+
+      # Not the latency benchmarks, which upstream's CI skips too: they time steps on a quiet machine.
+      - name: Run the slow tests
+        working-directory: stl_driver
+        run: python -m pytest -v --tb=short -m "slow and not latency"
+
+  publish:
+    name: Publish stl-driver ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: stl-driver
+      version: ${{ matrix.version }}
