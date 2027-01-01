@@ -1,0 +1,124 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the [tool.cibuildwheel] table and setup.py of the
+# pg-query-python sdist (upstream has no public repository).
+name: Build pg-query-python wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pg-query-python.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pg-query-python.yml'
+      - 'docs/packages/pg-query-python.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pg-query-python
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pg-query-python ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: pg-query-python
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 90
+      # setup.py clones libpg_query's moving 16-latest branch; 16-5.2.0 is the
+      # same parser source, pinned for a reproducible build.
+      pre-build: |-
+        git clone -q --depth 1 --branch 16-5.2.0 https://github.com/pganalyze/libpg_query.git "$RUNNER_TEMP/libpg_query"
+        cp "$RUNNER_TEMP/libpg_query/LICENSE" LICENSE.libpg_query
+        sed -n '1,/\*\//p' "$RUNNER_TEMP/libpg_query/vendor/protobuf-c/protobuf-c.h" > LICENSE.protobuf-c
+        sed -n '1,/\*\//p' "$RUNNER_TEMP/libpg_query/vendor/xxhash/xxhash.h" > LICENSE.xxhash
+        curl -fsSL --retry 5 -o LICENSE.postgres https://raw.githubusercontent.com/postgres/postgres/REL_16_1/COPYRIGHT
+        echo "1a7d13c3ab31961b91ba256f77d6e82e0b54bf992253060fe93bdb5466df416a  LICENSE.postgres" | sha256sum -c -
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-environment-linux: LIBPG_QUERY_TAG=16-5.2.0 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+      cibw-test-requires: pytest
+      cibw-test-sources: tests
+      cibw-test-command: >-
+        python -c "from pg_query import parse; print(parse('SELECT 1'))" &&
+        python -m pytest -v pg-query-python/tests
+
+  verify_wheels:
+    name: Verify pg-query-python ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: pg-query-python-${{ matrix.version }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check the wheel tag, the library and the licences
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, re, sys, zipfile
+          (whl,) = sys.argv[1:]
+          tag = os.environ["WHEEL_TAG"]
+          pattern = rf"pg_query_python-[^-]+-{tag}-{tag}-{os.environ['PLATFORM']}_\d+_\d+_riscv64\.whl"
+          assert re.fullmatch(pattern, os.path.basename(whl)), whl
+          with zipfile.ZipFile(whl) as zf:
+              header = zf.read("pg_query/libpg_query.so")[:20]
+              assert header[:4] == b"\x7fELF" and header[18] == 0xF3, header
+              licences = {n.rsplit("/", 1)[1] for n in zf.namelist() if ".dist-info/licenses/" in n} - {""}
+          assert licences == {"LICENSE", "LICENSE.libpg_query", "LICENSE.postgres", "LICENSE.protobuf-c", "LICENSE.xxhash"}, licences
+          print(whl, "ok")
+          EOF
+
+  publish:
+    name: Publish pg-query-python ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: pg-query-python
+      version: ${{ matrix.version }}
