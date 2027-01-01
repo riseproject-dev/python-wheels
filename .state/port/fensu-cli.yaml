@@ -1,4 +1,0 @@
-status: queued
-notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - fensu-cli==0.33.4, for fensu
