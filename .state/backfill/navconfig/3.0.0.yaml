@@ -1,5 +1,6 @@
 status: backfilling
 run: 53176587737
+worker: 53179583665
 notes: |
   python-exclude was removed from build-navconfig.yml on 2026-12-28: it excluded cp311 because
   pytomlpp, a hard runtime dependency (pytomlpp>=1.0.13), has no cp311 riscv64
