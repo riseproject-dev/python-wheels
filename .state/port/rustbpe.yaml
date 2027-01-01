@@ -1,2 +1,36 @@
-status: queued
-worker: 53121500403
+status: triaged
+version: 0.1.0
+notes: |
+  Gap: PyPI rustbpe 0.1.0 (the only release) ships manylinux x86_64/aarch64,
+  macOS and Windows wheels plus an sdist; no riscv64 wheel. Not on
+  pypi.riseproject.dev. No build-rustbpe.yml on main and no package/rustbpe PR.
+  Compiled Rust extension (PyO3 0.27.2, cdylib); no runtime Python deps.
+
+  Source: https://github.com/karpathy/rustbpe, tag v0.1.0
+  (8bcf3131ab2ed157ac1510201e620cc36068aa66). License MIT (LICENSE and
+  Cargo.toml at the tag). requires-python >=3.9; not abi3 (per-interpreter
+  wheels). Targets from check_versions: 3.11-3.14 manylinux and 3.14t
+  manylinux (upstream ships cp313t/cp314t for aarch64 only).
+
+  Build system: maturin (>=1.7,<2.0), features = ["extension-module"].
+  Upstream release recipe: .github/workflows/release.yml, PyO3/maturin-action
+  with `--release --out dist --find-interpreter`, manylinux: auto, env
+  PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1. Release profile: lto = true,
+  codegen-units = 1 (slow link under riscv64, but the crate is small).
+  Crate deps (Cargo.lock, 94 packages): pyo3, pyo3-log, fancy-regex, rayon,
+  ahash, indexmap, dary_heap, compact_str, log. No ring/aws-lc/C deps, no
+  arch-specific code found.
+
+  Tests (upstream .github/workflows/ci.yml): `cargo test --verbose`, then
+  `pip install maturin pytest regex tiktoken tokenizers requests`,
+  `maturin build --release`, install the wheel, `pytest tests/python/ -v`.
+  Test deps on riscv64: regex (PyPI, all targets incl. cp314t), tiktoken
+  0.14.0 (RISE, incl. cp314t), tokenizers 1.0.1 (PyPI cp311-abi3 manylinux;
+  no free-threaded riscv64 wheel anywhere). tests/python/test_tokenizer.py
+  imports tokenizers at module level (line ~378), so on 3.14t either build
+  tokenizers from sdist (Rust, slow) or narrow the 3.14t test run.
+  Network: the enwik8 fixtures download https://mattmahoney.net/dc/enwik8.zip
+  with requests; non-slow tests (test_correctness, test_batch_encode_correctness,
+  test_decode_roundtrip) use enwik8_small, the two perf tests are
+  @pytest.mark.slow (`-m "not slow"` drops them). The runner needs that
+  download to succeed.
