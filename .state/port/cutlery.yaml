@@ -1,2 +1,29 @@
-status: queued
-worker: 53124605412
+status: parked
+notes: |
+  Superseded by curated-tokenizers, which main already builds
+  (.github/workflows/build-curated-tokenizers.yml, docs/packages/curated-tokenizers.yaml).
+
+  Evidence (checked 2027-01-01):
+  - cutlery's latest and last PyPI release is 0.0.6, uploaded 2023-05-22. It
+    has no newer release. Its wheels go up to cp311 only (manylinux x86_64 and
+    aarch64, macOS, Windows) and there is no riscv64 wheel. Its classifiers
+    list Python 3.6 to 3.9.
+  - The PyPI homepage https://github.com/explosion/cutlery redirects to
+    https://github.com/explosion/curated-tokenizers. The repository was renamed:
+    its tags go on from v0.0.6 (the cutlery release) to v0.0.7 ... v2.0.1.
+  - curated-tokenizers 0.0.7 was uploaded on 2023-05-23, the day after
+    cutlery 0.0.6, with the same summary ("Lightweight piece tokenization
+    library"). It is the same code base (Cython with the vendored
+    sentencepiece). It is at 2.0.1 on PyPI and RISE already publishes riscv64
+    wheels for it.
+  - Runtime dependency of cutlery: regex>=2022. regex ships riscv64 wheels
+    upstream for cp311 to cp315t, so no dependency is missing.
+  - There is no cutlery pull request (package/cutlery), no
+    docs/packages/cutlery.yaml and nothing on pypi.riseproject.dev/simple/cutlery/.
+
+  A port would build an abandoned 2023 release under an old name that its
+  maintainers replaced. Users should install curated-tokenizers.
+  What would change this: a maintainer asks for wheels of the old name,
+  for example because a widely downloaded package still pins cutlery. Then
+  set status: queued to triage it again. It would be a plain Cython and C++
+  setuptools build (setup.py + pyproject.toml) with MIT license.
