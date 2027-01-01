@@ -1,33 +1,25 @@
 status: backfilling
 run: 53206599089
-worker: 53212976007
+rerun: true
 notes: |
-  Run 53189199792 (attempt 1) tested the first fix (4da618f84, musllinux rows
-  build in quay.io/pypa/musllinux_1_2_riscv64). That fix worked: all five
-  musllinux jobs built a musllinux_1_2 wheel and passed the tag check, and
-  the six manylinux jobs and gpl_sources were green. Every musllinux job
-  then failed one test, with 83 passing:
-  tests/test_multithread.py::test_parallel_processing_faster_than_sequential_estimate
-  requires one get_color() call to finish under 5 s, and it took 5.3 to 6.8 s
-  (e.g. job 164710468270, cp313). Manylinux makes the same call in about
-  1.5 s, and the musl suite runs about 4x slower overall (274 s against 65 s),
-  as with musl's allocator in gotcha 317. This is a new problem, not a repeat
-  of the first one.
+  Run 53206599089 (attempt 1) tested the second fix (7376fa784, test timing
+  ceiling raised to 20 s for musllinux). That fix worked: all five musllinux
+  jobs, five of the six manylinux jobs and gpl_sources were green.
 
-  Fix (local commit "modern-colorthief: fix build"):
-  patches/modern-colorthief/0.3.0/0001-tests-raise-the-parallel-timing-ceiling.patch
-  raises that ceiling to 20 s (Upstream-Status: Inappropriate, gotcha 316).
-  The workflow now checks out and applies patches/modern-colorthief/<version>/.
-  No target is dropped.
+  Only job 164765718998 (cp311-manylinux) failed: the wheel built and passed
+  the tag check, 76 tests passed, then the interpreter got SIGABRT ("Fatal
+  Python error: Aborted", exit 134) inside get_color() in
+  tests/test_multithread.py::test_concurrent_calls_complete_faster_than_sequential_sum
+  (three threads calling get_color on tests/test.jpg at once). The crate
+  builds with panic = "abort" and pytest captured stderr, so the log holds no
+  Rust panic or allocation message. Nothing in the code or the log explains it:
+  the same test passed on the other ten jobs of this run, and the same
+  cp311-manylinux job, with the same wheel build, passed the whole suite in
+  run 53189199792. The patch between the two runs only changes a test
+  threshold. Judged a runner flake: rerun:true, no fix commit.
 
-  Local check under QEMU, image
-  quay.io/pypa/musllinux_1_2_riscv64@sha256:eba51a6a58e972a724d54b739b1b04a54f81b1b4272ae2d007d670735b118011:
-  ran the patch step and the cp313 musllinux build and test steps. The build
-  of modern_colorthief-0.3.0-cp313-cp313-musllinux_1_2_riscv64.whl took 31 min
-  (rustc 1.101.0, maturin 1.17.3), and pytest passed 84 tests in 174 s.
-  Under emulation the timed call stayed under 5 s, so the original failure
-  was not reproduced. The evidence for it is the CI log alone.
-
-  Next: the orchestrator dispatches the build of 0.3.0 on main. If a
-  musllinux job still fails on a timing assertion, read the measured times
-  before changing anything else.
+  Next: if the rerun of cp311-manylinux aborts again in test_multithread, the
+  crash is deterministic. Reproduce it in the porting image under QEMU by
+  running that test in a loop with `pytest -s` so the Rust panic or
+  allocation message reaches the log, then fix the cause. Do not skip the
+  test.
