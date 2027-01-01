@@ -1,46 +1,27 @@
 status: porting
 version: 0.5.0
 run: 53196404508
-worker: 53211720517
+rerun: true
 notes: |
-  Port written on local package/ddtrace-native (one commit):
-  build-ddtrace-native.yml and patches/ddtrace-native/0.5.0/0001-0003. No PR
-  existed before this run. PyPI latest is still 0.5.0; the package file on
-  main declares 0.1.0-0.5.0, all pending, and only 0.5.0 has patches. The
-  other versions are left to backfill workers, which copy the patches.
+  PR #6729 (draft, head 0bd403cab, one commit: build-ddtrace-native.yml and
+  patches/ddtrace-native/0.5.0/0001-0003). No maintainer feedback. The PR
+  checks are green. PyPI latest is still 0.5.0.
 
-  Build: source pypi-sdist (the Repository URL is private), the three patches,
-  rustup stable in before-all, and the build tools preinstalled with pip
-  --no-build-isolation, because the only riscv64 wheel inside pyproject's
-  cmake<3.28 pin is RISE's cmake 3.27.7 linux_riscv64, which is linked
-  against glibc and would break the musllinux legs. cmake>=4.1 resolves to
-  PyPI's cmake 4.5.2 manylinux_2_31/musllinux wheel. Cython resolves to its
-  py3-none-any wheel, and patchelf to 0.19.3.0, a riscv64 wheel on PyPI.
-  Patches: 0001 narrows libdd-otel-thread-ctx/otel-thread-ctx to
-  x86_64/aarch64, as ddtrace's does, and gives build.rs a rerun-if-changed
-  on other arches (without it cargo rebuilt _native with fat LTO on
-  setuptools-rust's second cargo call, confirmed locally and with a
-  host-side cargo test). 0002 gates the crashtracker feature by machine.
-  0003 adds dd-trace-py v4.18.0's LICENSE/LICENSE.Apache/LICENSE.BSD3/NOTICE,
-  which the sdist omits. The riscv64 cargo metadata has no libdd-crashtracker,
-  libdd-libunwind-sys or libdd-otel-thread-ctx. A gpl_sources job (gcc) is
-  there because upstream's musllinux wheel vendors libstdc++/libgcc_s.
+  Build run 53196404508 (attempt 1, dispatched on the head commit): 9 of the
+  10 build legs passed, and so did gpl_sources, every musllinux leg except
+  cp312 included (cp311/313/314/315 musllinux, all five manylinux). Only
+  cp312-musllinux_riscv64 failed, after 22 min: on that runner the sdist
+  download took 17 min, then cibuildwheel stopped at `docker version`
+  with "Cannot connect to the Docker daemon at unix:///var/run/docker.sock"
+  (exit 7, "docker is too old or is not working properly"). No project code
+  ran. It is a runner infrastructure flake, so nothing is reproduced or
+  committed and the failed job is to be rerun.
 
-  Local run: porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  under QEMU (binfmt flags POCF), cibuildwheel 4.2.0 with the workflow's
-  env, cp312-manylinux_riscv64, about 115 min in total. The Rust deps took
-  about 43 min, the first fat-LTO _native build about 28 min, then the CMake
-  profiler. cibuildwheel built and repaired
-  ddtrace_native-0.5.0-cp312-cp312-manylinux_2_39_riscv64.whl. Its test step
-  failed only on the path (test sources are staged at ddtrace-native/tests),
-  which the commit fixes. The staged smoke suite (19 tests, validated first on
-  upstream's x86_64 wheel) passed 19/19 on the riscv64-built extensions in
-  manylinux_2_39_riscv64. The redundant second _native build was seen
-  before the 0001 fix. Left to CI: the fixed test command, the post-build
-  wheel/licence assertions, every musllinux leg (the rustup musl host, and
-  whether auditwheel vendors libstdc++) and cp311/313/314/315.
+  Earlier local validation (porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26):
+  cp312-manylinux wheel built in about 115 min under QEMU, and the 19-test
+  smoke suite passed.
 
-  Next: the orchestrator dispatches the 0.5.0 build on the PR branch. On a
-  red run, repair from its log. A wedged musllinux rustc is a known flake
-  (rerun once).
+  Next: the orchestrator reruns the failed cp312-musllinux job. If it passes
+  and the checks stay green, merge. If it fails again the same way at
+  attempt 2, or fails in the build itself, repair from that log.
