@@ -1,2 +1,53 @@
-status: queued
-worker: 53115080216
+status: triaged
+version: 0.5.1
+notes: |
+  Genuine riscv64 gap. within-py 0.5.1 (latest on PyPI) ships compiled
+  cp310-abi3 wheels for manylinux/musllinux x86_64, i686, aarch64, armv7l,
+  ppc64le and s390x, plus cp314t (manylinux x86_64/aarch64, musllinux x86_64)
+  and pp311 wheels. It ships no riscv64 wheel, and pypi.riseproject.dev has
+  no within-py. main has no build-within-py.yml and no package/within-py
+  pull request exists.
+
+  Build system: maturin (>=1.7,<2) over a pure-Rust Cargo workspace
+  (crates/within, crates/schwarz-precond, crates/within-py), PyO3 0.29 with
+  abi3-py310 plus rust-numpy 0.29. pyproject: python-source = "python",
+  module-name = "within._within", manifest-path =
+  "crates/within-py/Cargo.toml". rust-version 1.88. Cargo.lock is committed
+  and in the sdist. Release profile uses lto = "fat", codegen-units = 1:
+  expect a slow link on riscv64 runners.
+  The abi3 target is clamped to cp311-abi3 by the floor: build with
+  `-i python3.11` and make PyO3 emit a genuine cp311-abi3 tag (for example
+  PYO3 abi3-py311 through a feature or the maturin/Cargo config), then
+  assert the wheel tag. Do not rename a cp310 wheel. cp314t is a separate
+  non-abi3 build (`--interpreter python3.14t`), as upstream does.
+
+  Upstream recipe: .github/workflows/wheels.yml at tag v0.5.1 (annotated
+  tag), PyO3/maturin-action `--release --out dist -i python3.10` with
+  manylinux: auto / musllinux_1_2, and a separate "nonabi3" job for
+  python3.14t and pypy3.11. Tests: import + `.github/workflows/smoke_solve.py`
+  on every wheel; for 3.14t also
+  `WITHIN_EXPECT_FREE_THREADED=1 python -m pytest tests/test_free_threaded.py -v`.
+  ci.yml runs the full `pytest tests/ -v` (pixi task `test`); tests need
+  pytest and hypothesis (pure Python) and numpy, and import `conftest`
+  from tests/ with pyproject `pythonpath = ["."]`. The sdist has no tests/,
+  so tests come from the git tag.
+
+  Dependencies: runtime numpy>=1.24 only. numpy has no riscv64 wheel on
+  PyPI (2.6.0), but pypi.riseproject.dev has cp311 manylinux+musllinux
+  (2.4.x) and cp314t manylinux+musllinux (2.5.x): every matrix row is
+  covered, so use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+  with PIP_PREFER_BINARY=true. Build deps: maturin and Rust crates only; no
+  C/C++ or system libraries. Crates of note: faer 0.24.4
+  (default-features = false, features = ["std"]), gemm 0.19, pulp 0.22.3,
+  nano-gemm, private-gemm-x86 (x86-only, cfg-gated), raw-cpuid. No
+  target_arch or asm in the within crates themselves.
+
+  Risks: pulp/gemm on riscv64 fall back to scalar code; the polars-ols port
+  hit a pulp "nightly" feature failure on riscv64 (patches/polars-ols),
+  but within enables no "nightly" feature, so that should not apply. Check
+  `cargo build --locked` resolves without new crates. tests/test_fork.py
+  and the thread tests may be slow on riscv64 runners.
+
+  License: MIT, verified in LICENSE and pyproject.toml (license = "MIT") at
+  v0.5.1; Cargo workspace license MIT. The licenses of the statically linked
+  crates in Cargo.lock were not audited: check them for the wheel.
