@@ -1,4 +1,5 @@
 status: queued
+worker: 53155194555
 notes: |
   Triaged 2027-01-01 against PyPI penaltyblog 1.14.0 (latest; Requires-Python >=3.10).
   Genuine gap: upstream publishes Cython-extension wheels (cp310-cp315, cp314t,
