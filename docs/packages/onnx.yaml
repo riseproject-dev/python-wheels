@@ -20,6 +20,10 @@ comment: 'We skip the maxpool_2d_uint8_cpu test as it fails consistently in our 
 
   '
 versions:
+- version: 1.17.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
 - version: 1.19.1
   tag: onnx-v1.19.1-20260902125649
   patched: true

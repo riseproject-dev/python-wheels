@@ -45,16 +45,12 @@ jobs:
   build:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build onnx ${{ matrix.version }} ${{ matrix.build }}
+    name: Build onnx ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        # cp312 wheel is abi3, so only cp314t needs a separate build
-        build:
-          - "cp312-manylinux_riscv64"
-          - "cp314t-manylinux_riscv64"
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       ONNX_VERSION: ${{ matrix.version }}
@@ -66,10 +62,36 @@ jobs:
           matrix: ${{ needs.setup.outputs.matrix }}
           repository: onnx/onnx
           ref: v${{ env.ONNX_VERSION }}
+          submodules: recursive
           persist-credentials: false
 
-      - name: Read protobuf version from sbom.cdx.json
-        run: echo "PROTOBUF_VERSION=$(jq -r '.components[] | select(.name=="protobuf") | .version' sbom.cdx.json)" >> "$GITHUB_ENV"
+      # Releases before sbom.cdx.json (1.21 and older) follow upstream's
+      # release_linux_*.yml of that tag: the static protobuf that
+      # workflow_scripts/protobuf/build_protobuf_unix.sh builds (its cmake
+      # steps, without its wget, which the image lacks), no cibuildwheel
+      # config in pyproject.toml, and the tests in onnx/test.
+      - name: Select the build recipe of onnx v${{ env.ONNX_VERSION }}
+        run: |
+          if [ -f sbom.cdx.json ]; then
+            PROTOBUF_VERSION=$(jq -r '.components[] | select(.name=="protobuf") | .version' sbom.cdx.json)
+            echo "PROTOBUF_VERSION=$PROTOBUF_VERSION" >> "$GITHUB_ENV"
+            echo "CIBW_ENVIRONMENT=CMAKE_ARGS=\"-DFETCHCONTENT_SOURCE_DIR_PROTOBUF=/project/protobuf-$PROTOBUF_VERSION -DONNX_HARDENING=ON -DONNX_USE_LITE_PROTO=ON -DONNX_WERROR=ON\"" >> "$GITHUB_ENV"
+            echo "CIBW_TEST_COMMAND=pytest -k 'not maxpool_2d_uint8_cpu' {project}/tests" >> "$GITHUB_ENV"
+          else
+            mkdir protobuf-legacy
+            curl -sSL "$(grep -o 'https://[^ ]*/protobuf-cpp-[^ ]*\.tar\.gz' workflow_scripts/protobuf/build_protobuf_unix.sh)" | tar -xz --strip-components=1 -C protobuf-legacy
+            echo 'CIBW_BEFORE_ALL=cmake -S protobuf-legacy/cmake -B /tmp/protobuf-build -DBUILD_SHARED_LIBS=OFF -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_POSITION_INDEPENDENT_CODE=ON -Dprotobuf_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release && cmake --build /tmp/protobuf-build -j"$(nproc)" && cmake --install /tmp/protobuf-build' >> "$GITHUB_ENV"
+            echo 'CIBW_ENVIRONMENT=ONNX_ML=1 CMAKE_ARGS="-DONNX_USE_LITE_PROTO=ON"' >> "$GITHUB_ENV"
+            # Pillow and google-re2 are the [reference] extra that main.yml tests with.
+            echo 'CIBW_TEST_REQUIRES=pytest parameterized Pillow google-re2 numpy==2.0.0' >> "$GITHUB_ENV"
+            # addopts adds --nbval, which only collects notebooks; onnx/test has none.
+            # The two negative_nan tests check the sign of a NaN that numpy casts
+            # from float64 to float32, which riscv64 returns as the canonical NaN.
+            echo "CIBW_TEST_COMMAND=pytest -o addopts='--tb=short' -k 'not maxpool_2d_uint8_cpu and not test_float8_e4m3fn_negative_nan and not test_float8_e5m2_negative_nan' {project}/onnx/test" >> "$GITHUB_ENV"
+            # Upstream's own wheels of these releases carry duplicate test data
+            # (W002) and test cases named after keywords (W004).
+            echo 'CHECK_WHEEL_CONTENTS_ARGS=--ignore W002,W004' >> "$GITHUB_ENV"
+          fi
 
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         name: Install Python
@@ -83,6 +105,7 @@ jobs:
       # (create_release.yml's build_mode input), which we don't build.
 
       - name: Download protobuf source
+        if: env.PROTOBUF_VERSION != ''
         run: |
           curl -sSL "https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOBUF_VERSION}/protobuf-${PROTOBUF_VERSION}.tar.gz" -o protobuf.tar.gz
           tar -xf protobuf.tar.gz
@@ -105,15 +128,8 @@ jobs:
         uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
         with:
           output-dir: dist/
-          only: ${{ matrix.build }}
+          only: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
         env:
-          CIBW_ENVIRONMENT: >-
-            CMAKE_ARGS="
-            -DFETCHCONTENT_SOURCE_DIR_PROTOBUF=/project/protobuf-${{ env.PROTOBUF_VERSION }}
-            -DONNX_HARDENING=ON
-            -DONNX_USE_LITE_PROTO=ON
-            -DONNX_WERROR=ON
-            "
           # cibuildwheel has no manylinux-riscv64-image default the way
           # onnx's own pyproject.toml configures manylinux-x86_64-image /
           # manylinux-aarch64-image under [tool.cibuildwheel.linux]; since we
@@ -123,10 +139,10 @@ jobs:
           # Not in upstream: test-command/test-requires (pytest, Pillow) come
           # from onnx's own [tool.cibuildwheel] in pyproject.toml unchanged,
           # but Pillow has no riscv64 wheel on public PyPI yet, so our
-          # registry is used.
-          CIBW_ENVIRONMENT_PASS_LINUX: PIP_EXTRA_INDEX_URL
-          CIBW_TEST_COMMAND: "pytest -k 'not maxpool_2d_uint8_cpu' {project}/tests"
+          # registry is used, preferring its wheels over a newer sdist.
+          CIBW_ENVIRONMENT_PASS_LINUX: PIP_EXTRA_INDEX_URL PIP_PREFER_BINARY
           PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          PIP_PREFER_BINARY: 'true'
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
@@ -134,7 +150,7 @@ jobs:
           # prefixed with package name and version instead, since
           # _publish-wheel.yml's <package>-<version>-*_riscv64 pattern needs both to tell packages
           # and versions apart (upstream only ever builds one package here).
-          name: onnx-${{ env.ONNX_VERSION }}-${{ matrix.build }}
+          name: onnx-${{ env.ONNX_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: dist/*.whl
           if-no-files-found: error
 
@@ -143,7 +159,8 @@ jobs:
           uv pip install -q abi3audit check-wheel-contents
           for whl in dist/*.whl; do
             echo "Checking $whl"
-            check-wheel-contents "$whl"
+            # shellcheck disable=SC2086
+            check-wheel-contents $CHECK_WHEEL_CONTENTS_ARGS "$whl"
             python -m abi3audit -v "$whl"
           done
 
