@@ -55,7 +55,7 @@ jobs:
       repository: "JAMdotTech/py-smoldot-light"
       ref: "v${{ matrix.version }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      timeout-minutes: 180
+      timeout-minutes: 360
       pre-build: |-
         rm -rf "python-wheels"
         git init -q "python-wheels"
