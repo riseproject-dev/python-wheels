@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 1 Jan 2027 00:00:00 +0000
+Subject: [PATCH] use schedule(static) for the dynamic OpenMP loops
+
+Upstream-Status: Inappropriate [works around a libgomp defect on the riscv64 runners, riseproject-dev/python-wheels#617]
+
+Every manylinux test job of PR #6718 (run 53162376690) segfaulted in
+test_core.py::test_empty_region_graph, inside EmptyRegionGraph.build,
+while the same wheel passed all 989 tests under QEMU riscv64. That is
+the runners' libgomp fault on the dynamic and guided work-share
+schedules. The musllinux jobs skip the tests, as upstream does.
+
+The only two such loops in the tree, emptyRegion.hpp's neighbour
+pruning loop and pruning.hpp's candidate pruning loop, both used
+schedule(dynamic, 64). schedule(static) gives the same results and
+costs only load balancing across points. Drop this patch once the
+riscv64 runners' toolchain is fixed.
+
+---
+ emptyRegion.hpp | 2 +-
+ pruning.hpp     | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/emptyRegion.hpp b/emptyRegion.hpp
+index b3b4ad1..e61912a 100644
+--- a/emptyRegion.hpp
++++ b/emptyRegion.hpp
+@@ -132,7 +132,7 @@ namespace ngl
+ 				EmptyRegionTest<T> *localTest = test->clone();
+ 				localTest->initialize();
+ 
+-				#pragma omp for schedule(dynamic, 64)
++				#pragma omp for schedule(static)
+ 				for(int i = 0; i < numPoints; i++)
+ 				{
+ 					IndexType *indices_i = 0;
+diff --git a/pruning.hpp b/pruning.hpp
+index c467bfa..d666d39 100644
+--- a/pruning.hpp
++++ b/pruning.hpp
+@@ -289,7 +289,7 @@ Adjacency prune(const Test &test, const Points<T> &points,
+ 
+   std::vector<std::vector<int64_t>> kept(points.count);
+ 
+-#pragma omp parallel for schedule(dynamic, 64)
++#pragma omp parallel for schedule(static)
+   for (int64_t i = 0; i < points.count; i++)
+   {
+     const int64_t *list = candidates ? candidates->begin(i) : everyPoint.data();
