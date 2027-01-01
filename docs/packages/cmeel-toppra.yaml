@@ -4,8 +4,21 @@ license: MIT
 versions:
 - version: 0.6.8
   patched: true
+  tag: cmeel-toppra-v0.6.8-20270101102542
   files:
   - python: 3.11:manylinux
+    filename: cmeel_toppra-0.6.8-1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 5d26ceb11e5213e4b04bc9900e5f9898dadafef8d7b07748227940013e75a1a4
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: cmeel_toppra-0.6.8-1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: c75c4259284085d1169f2b1701cc811bec8eb95c269e856c921d73245a18dac2
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: cmeel_toppra-0.6.8-1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 14f4a21e19a92cca28613d59fbb74b114f2050f02dc27c8b1221bc561defaa50
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: cmeel_toppra-0.6.8-1-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: d03164c856b03b365e5bdcd3521faacc1c3a449b2bcb3f54092e4b5733dbf10b
+    requires-python: '>=3.10'
