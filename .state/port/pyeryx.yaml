@@ -1,2 +1,62 @@
-status: queued
-worker: 53133609867
+status: triaged
+version: 0.17.1
+notes: |
+  Gap: pyeryx 0.17.1 (latest on PyPI) ships cp312-abi3 wheels for manylinux
+  and musllinux x86_64/aarch64, macOS and Windows, and none for riscv64. The
+  wheel is a real PyO3 extension (eryx._eryx), a WebAssembly sandbox built on
+  wasmtime 51 (Cranelift), with a Python runtime that is precompiled to native
+  code (.cwasm) and embedded. No RISE build, no pull request and no workflow
+  on main. Targets: 3.12-abi3:manylinux and 3.12-abi3:musllinux (pyo3
+  abi3-py312, whatever requires-python >=3.10 says).
+
+  Source and license: https://github.com/eryx-org/eryx, tag eryx-v0.17.1
+  (the monorepo has no pyeryx-specific tag). The crate is
+  crates/eryx-python (maturin, manifest-path crates/eryx-python/Cargo.toml,
+  python-source python, module eryx._eryx). MIT OR Apache-2.0
+  (LICENSE-MIT, LICENSE-APACHE, workspace Cargo.toml). The wheel also ships
+  third-party notices: CI copies host.notices.md into
+  crates/eryx-python/notices/ and checks them with
+  scripts/check-wheel-notices.py. Rust MSRV is 1.100.
+
+  Upstream recipe: .github/workflows/python-build.yml (called by
+  python-release.yml), with the runtimes from runtime-build.yml.
+  1. runtime-build.yml (ubuntu-latest, mise run build-runtime-python and
+     friends, WASI SDK) makes the arch-independent wasm artifacts:
+     crates/eryx-runtime/runtime-python.wasm and prebuilt/liberyx_*.so.zst.
+     They are wasm32 (checked: the sdist's libs/*.so.zst are \0asm), so that
+     job can run once on x86_64 and its output be reused as-is.
+  2. Per platform, natively: `cargo run -p eryx --example precompile
+     --features preinit --release` with ERYX_PRECOMPILE_BOOTSTRAP=1 and
+     ERYX_CPU_FEATURES. The aarch64 jobs use ERYX_CPU_FEATURES=baseline, which
+     the source documents for arches with no psABI presets: use baseline on
+     riscv64 too. This writes crates/eryx-runtime/runtime-python.cwasm (native
+     machine code, so it has to be produced for riscv64, not reused).
+     Pre-init runs the guest under wasmtime on the host, so it needs a native
+     riscv64 run and will be slow.
+  3. PyO3/maturin-action with manylinux: auto or musllinux_1_2.
+  4. Tests: install ./sdk/python (eryx-run) and the wheel, then
+     `uv export --extra dev` from crates/eryx-python, then
+     `pytest crates/eryx-python/tests/ -v`. tests/test_languages.py needs the
+     JavaScript and shell cwasms (runtime-javascript, runtime-shell,
+     coreutils) in crates/eryx-runtime/ and fails with CI set when they are
+     missing: those also have to be precompiled for riscv64, or CI unset for
+     that file. The musllinux tests run in a docker container.
+  The sdist does not contain runtime-python.wasm, so build from the git
+  checkout, not from the PyPI sdist.
+
+  Arch audit: no target_arch gate in eryx's sources. wasmtime/Cranelift
+  support riscv64gc; the config uses pooling allocation, async and the
+  component model, all with riscv64 support in wasmtime. aws-lc-sys 0.47
+  and ring 0.17.14 are in Cargo.lock and both build for riscv64. Risk:
+  wasmtime features "stack-switching" and "threads" are enabled at the
+  cargo level; check that eryx does not turn on a wasm feature at runtime
+  that wasmtime implements for x86_64 only (grep found no
+  wasm_stack_switching call in eryx's sources).
+
+  Dependencies: runtime eryx-run>=0.4 (0.5.0 is py3-none-any: httpx,
+  websockets). The extras pyeryx-runtime-javascript/-shell are separate
+  py3-none-<platform> companion packages, not needed by the base wheel.
+  Build: maturin (riscv64 wheels on PyPI and RISE). Test extra dev: pytest,
+  pytest-asyncio, pytest-xdist, mypy, requests, httpx, mcp>=2,<2.4; mcp pulls
+  pydantic-core, rpds-py, jiter (riscv64 on PyPI) and cryptography/cffi
+  (riscv64 on RISE): use PIP_EXTRA_INDEX_URL/UV index plus prefer-binary.
