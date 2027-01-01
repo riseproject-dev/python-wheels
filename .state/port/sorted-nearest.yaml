@@ -1,2 +1,50 @@
-status: queued
-worker: 53129794200
+status: triaged
+version: 0.0.42
+notes: |
+  Gap: PyPI 0.0.42 (uploaded 2026-10-27) ships cp311/cp312 manylinux and
+  musllinux wheels for x86_64 and i686, plus macOS arm64, and no riscv64
+  wheel. pypi.riseproject.dev has no sorted-nearest. No package/sorted-nearest
+  PR exists, and main has no build workflow.
+
+  Source: https://github.com/pyranges/sorted_nearest. Upstream has no 0.0.42
+  tag (the newest tag is 0.0.41). pyproject.toml reads version 0.0.42 on
+  main at 3bdd515a0e (2026-10-27, "Merge pull request #18"), minutes before
+  the upload. The PyPI sdist sorted_nearest-0.0.42.tar.gz is self-contained,
+  so build from that sdist (or from that commit), not from a tag.
+  sorted_nearest/version.py still says 0.0.39; that is upstream's own stale
+  file, so leave it alone.
+
+  License: the PyPI metadata and pyproject say MIT, but LICENSE.txt in the
+  sdist and the repository is the 3-clause BSD text (GitHub also detects
+  BSD-3-Clause). The package file declares BSD-3-Clause.
+
+  Build: setuptools and Cython. build-system requires setuptools>=61,
+  wheel, cython and setuptools_scm. setup.py cythonizes 11 .pyx extensions
+  (language_level=3) in sorted_nearest/src, plus the vendored header-only
+  utarray.h. The sdist also ships pre-generated .c files. No numpy cimport
+  and no numpy include dir, so numpy is not a build dependency. setup.py does
+  `from distutils.core import setup`, which works on 3.12 only because of
+  the setuptools distutils shim. There are no SIMD, arch-specific or external
+  native libraries.
+
+  Upstream recipe: .github/workflows/build_and_upload_wheels.yml runs
+  pypa/cibuildwheel@v2.18.1 on ubuntu-latest and macos-latest with
+  CIBW_BUILD "cp311-* cp312-* cp313-*", and has no test-command. Only cp311
+  and cp312 wheels were uploaded, so the targets are 3.11 and 3.12, each for
+  manylinux and musllinux (check_versions.py --python-targets). The tests
+  are in install_doctest_lint_typecheck.yml: `pip install .`, then `cd tests
+  && pytest --import-mode=importlib .` (tests/test_strided_input.py, numpy
+  only). Use that as the wheel test: CIBW_TEST_REQUIRES=pytest and a
+  test-command that runs pytest on {project}/tests with
+  --import-mode=importlib.
+
+  Dependencies: runtime needs only numpy (unpinned). Public PyPI numpy has no
+  riscv64 wheel. RISE has numpy cp311 (2.4.3) and cp312 (2.5.5) for both
+  manylinux and musllinux riscv64, so set
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
+  PIP_PREFER_BINARY=true for the test resolver. Build deps are pure Python
+  (Cython 3.3.2 has a py3-none-any wheel, setuptools_scm and wheel are pure
+  Python). pytest is pure Python. Nothing blocks.
+
+  Risks: low. The build is plain Cython and C. The musllinux test needs the
+  RISE numpy musllinux wheels, which exist for both interpreters.
