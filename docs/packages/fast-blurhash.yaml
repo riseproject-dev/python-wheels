@@ -3,6 +3,13 @@ source-code: https://github.com/herzceo/fast-blurhash
 license: MIT
 versions:
 - version: 0.4.0
+  tag: fast-blurhash-v0.4.0-20270101125440
   files:
   - python: 3.11-abi3:manylinux
+    filename: fast_blurhash-0.4.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0b7394fe3c4c0feaad50820341f18f29c302f5379524422d81f3748f4fd17891
+    requires-python: '>=3.10'
   - python: 3.11-abi3:musllinux
+    filename: fast_blurhash-0.4.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: bfcfb27274ead40a0c9ed414d9dc61e20937e25de9bb02749ababcd30ecfdb0a
+    requires-python: '>=3.10'
