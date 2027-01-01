@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.2.4
 notes: |
   Genuine gap. typed-envs 0.2.4 (latest on PyPI, requires-python >=3.9,<4) ships
