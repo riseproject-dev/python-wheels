@@ -121,7 +121,10 @@ jobs:
             dist/*.whl pytest httpx polars
           cd "$RUNNER_TEMP"
           python -c 'import akquant, akquant.akquant as m; assert m.__file__.endswith(".so"), m.__file__; print(akquant.__file__)'
-          python -m pytest "${GITHUB_WORKSPACE}/tests" --rootdir "${GITHUB_WORKSPACE}" -p no:cacheprovider
+          grep SigIgn /proc/self/status
+          # test_history_refresh fails on the riscv64 runners as when SIGINT is ignored (interrupt_main() is then a no-op); restore the default.
+          python -c 'import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execvp(sys.executable, [sys.executable, "-m", "pytest", *sys.argv[1:]])' \
+            "${GITHUB_WORKSPACE}/tests" --rootdir "${GITHUB_WORKSPACE}" -p no:cacheprovider
 
       - name: Upload wheels
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
