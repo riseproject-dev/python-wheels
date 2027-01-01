@@ -1,2 +1,52 @@
-status: queued
-worker: 53104301573
+status: blocked
+notes: |
+  Triaged 2027-01-01 against live PyPI 0.17.0 (latest). The missing piece
+  is a linux-riscv64 .NET runtime pack, which is not a PyPI distribution,
+  so the status is blocked and not blocked-on-dependency. No package file
+  was written.
+
+  Gap: a real one. 0.17.0 ships py3-none wheels for manylinux_2_28 x86_64
+  and aarch64, macosx_11_0_arm64 and win_amd64, plus an sdist. It has no
+  riscv64 wheel. pypi.riseproject.dev/simple/docx-scalpel/ returns 404.
+  There is no PR, branch, workflow or package file on main. The sdist is
+  not a working fallback: it carries no binary, and at run time
+  _host_locator.py raises DocxodusHostNotFoundError unless DOCXODUS_HOST
+  points at a docxodus-pyhost built elsewhere.
+
+  Upstream: github.com/JSv4/Docxodus (monorepo, python/ subdirectory). The
+  tag is docx-scalpel-v0.17.0. LICENSE is MIT (Microsoft Corporation and
+  John Scrudato IV). The build backend is hatchling. It has no runtime
+  deps. Its release recipe is .github/workflows/python-publish.yml: a
+  matrix over linux-x64, linux-arm64, osx-arm64 and win-x64 runs
+  actions/setup-dotnet 10.0.x, then `dotnet publish
+  tools/python-host/pyhost.csproj -c Release -r <rid> --self-contained
+  true -p:PublishSingleFile=true -p:PublishReadyToRun=true
+  -p:IncludeNativeLibrariesForSelfExtract=true`
+  (python/scripts/build_host.sh). It copies the binary to
+  src/docx_scalpel/_bin/docxodus-pyhost and builds the wheel with a forced
+  py3-none-<plat> tag. It then tests the wheel with
+  `pytest python/tests/test_lifecycle.py`.
+  The payload is in the aarch64 wheel: docxodus-pyhost is a 181 MB
+  self-contained single-file .NET 10 apphost bundle. It embeds CoreCLR and
+  System.Private.CoreLib, not NativeAOT. It needs only glibc, libstdc++
+  and libgcc_s. The Python side spawns it as a subprocess.
+
+  Blocker: a self-contained publish for linux-riscv64 needs the
+  Microsoft.NETCore.App.Runtime.linux-riscv64 and
+  Microsoft.NETCore.App.Host.linux-riscv64 packs. ReadyToRun also needs
+  Crossgen2 for riscv64. Microsoft publishes none of them. Checked
+  2027-01-01: the NuGet flatcontainer answers BlobNotFound for all three,
+  and the NuGet search gives totalHits 0. The release metadata of 10.0.16
+  and 11.0.1 has no riscv64 RID. Only community builds of .NET for riscv64
+  exist. This is the same wall as typetreegeneratorapi and
+  python-redlines-docxodus, which is from the same author and the same
+  Docxodus engine. The other native dependency is not a blocker:
+  SkiaSharp.NativeAssets.Linux.NoDependencies 4.159.0 ships
+  runtimes/linux-riscv64 and linux-musl-riscv64.
+
+  This changes when an official, or maintainer-approved, linux-riscv64
+  .NET 10+ SDK and runtime pack is usable on the riscv64 runners.
+  Re-triage then. The port would mirror python-publish.yml with
+  `-r linux-riscv64` (maybe with PublishReadyToRun=false if Crossgen2 is
+  missing), and the target would be py3-none-manylinux riscv64. Also
+  re-triage if upstream ships a riscv64 wheel.
