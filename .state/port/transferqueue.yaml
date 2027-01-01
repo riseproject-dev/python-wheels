@@ -1,39 +1,41 @@
-status: queued
-worker: 53140230254
+status: blocked-on-dependency
+blocked_on:
+- ray==2.59.0
 notes: |
   Genuine gap. transferqueue 0.2.0 (latest on PyPI) ships only
   cp310-abi3-manylinux_2_28 x86_64/aarch64 wheels plus an sdist. The wheel
   holds a compiled Rust/PyO3 extension, transfer_queue/_controller_engine.abi3.so
   (setuptools-rust, pyo3 0.27.2 abi3-py310, zmq/zmq-sys 0.10/0.12 crates,
-  rust-toolchain 1.100.0, edition 2024, --locked). The extension is declared
-  optional and is used only by the opt-in Rust controller backend
-  (controller.backend: rust); the default backend is Python.
+  rust-toolchain 1.100.0, edition 2024, --locked). The extension is optional
+  and used only by the opt-in Rust controller backend (controller.backend:
+  rust); the default backend is Python.
   Source: https://github.com/Ascend/TransferQueue, tag v0.2.0, LICENSE is
   Apache-2.0 (the old TransferQueue/TransferQueue repo is archived and points
   there). Upstream recipe: .github/workflows/wheel-package.yml (called by
   release.yml): cibuildwheel 3.3.1, CIBW_BUILD=cp310-manylinux_<arch>,
   manylinux_2_28, rustup in CIBW_BEFORE_ALL_LINUX, auditwheel repair. Its test
   installs torch (CPU) and the wheel with [test], imports
-  transfer_queue._controller_engine and runs
-  pytest tests/test_rust_controller.py.
+  transfer_queue._controller_engine and runs pytest tests/test_rust_controller.py.
   check_versions.py --python-targets gives the single target
   3.11-abi3:manylinux, so the one setup-matrix row is cp311.
 
-  Blocker: the hard runtime dependency ray[default] has no riscv64 wheel for
-  CPython 3.11 anywhere. PyPI ray 2.61.0 ships no riscv64 wheel. RISE publishes
-  ray 2.58.0 and 2.59.0 for cp312, cp313 and cp314 only, because
-  .github/workflows/build-ray.yml hard-codes `for python in cp312-cp312
-  cp313-cp313 cp314-cp314`. docs/packages/ray.yaml declares 3.11:manylinux
-  for every version, but those slots stay empty. The upstream test, which
-  installs the wheel with its dependencies, cannot run on cp311 without it.
+  Blocker (rechecked 2027-01-01): the hard runtime dependency ray[default] has
+  no riscv64 wheel for CPython 3.11 anywhere. PyPI ray 2.61.0 ships no riscv64
+  wheel. RISE publishes ray 2.58.0 and 2.59.0 for cp312, cp313 and cp314 only.
+  The earlier bare `ray` entry was cleared by the orchestrator because, with
+  no transferqueue package file on main, one riscv64 wheel of any interpreter
+  counts as available; the cp311 build and test still cannot install ray.
+  The entry is now ray==2.59.0: main declares it, and it stays pending while
+  its 3.11:manylinux slot is empty, so the entry clears only when RISE
+  publishes that cp311 wheel.
+  Maintainer action needed on ray: .github/workflows/build-ray.yml hard-codes
+  `for python in cp312-cp312 cp313-cp313 cp314-cp314` (two loops, around lines
+  251 and 304), so no backfill ever fills the 3.11:manylinux slots that
+  docs/packages/ray.yaml declares. Add cp311-cp311 to those loops (or drop the
+  3.11 targets from ray.yaml, in which case transferqueue stays blocked, since
+  its only target is cp311-abi3) and rebuild ray 2.59.0.
   Everything else is available for cp311 riscv64: torch 2.15.0+cpu (RISE),
   tensordict 0.17.0 (py3-none-any), pyzmq, numpy, psutil, msgspec, grpcio,
   py-spy, pydantic-core, aiohttp and its compiled dependencies, protobuf,
   pyyaml, msgpack, setproctitle and wrapt. The rest of ray[default] and
   hydra-core, omegaconf and prometheus_client are pure Python.
-  This clears once RISE publishes a cp311 riscv64 ray wheel. That needs a
-  maintainer to add cp311-cp311 to the loop in build-ray.yml and to rebuild a
-  ray version. No backfill alone fills the 3.11 slot, since the workflow never
-  builds it.
-
-  Unblocked by the orchestrator: ray now available.
