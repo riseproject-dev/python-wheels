@@ -1,2 +1,57 @@
-status: queued
-worker: 53138078148
+status: triaged
+version: 1.5.1
+notes: |
+  Gap: py7zz 1.5.1 (latest on PyPI, 2026-11-13, tag v1.5.1 at 4b22490d7a44)
+  ships only py3-none wheels for manylinux_2_17 x86_64/aarch64, macOS
+  universal2 and win amd64/arm64, and no sdist. pip on riscv64 finds nothing
+  to install. pypi.riseproject.dev/simple/py7zz/ is 404; no build-py7zz.yml,
+  no package/py7zz branch or PR.
+
+  Shape (gotcha 35/145, precedent build-extractcode-7z.yml): the wheel is pure
+  Python (hatchling, Root-Is-Purelib, tag forced by renaming) plus the official
+  7-Zip console binary py7zz/bin/7zz (2.9 MB ELF). Upstream downloads it in
+  release.yml with scripts/get_7zz.sh from github.com/ip7z/7zip release 26.06
+  (pinned in py7zz/7zz_version.txt, sha256 in py7zz/7zz_checksums.txt).
+  ip7z/7zip 26.06 has linux x64/x86/arm/arm64 binaries, no riscv64, but it
+  publishes 7z2606-src.tar.xz. 7zz is portable C/C++ (Debian ships 7zip on
+  riscv64): build it from that tarball with
+  `make -f ../../cmpl_gcc.mak` in CPP/7zip/Bundles/Alone2 (the generic gcc
+  makefile, no x86 asm; DOC/readme.txt of the tarball documents it). The
+  tarball sha256 is a4e374c8f864f51df48c2cfd0e1413ec3b2ea030deae852d6a655402ebb61ac4
+  (7z2606-src.tar.xz, fetched 2027-01-01); pin it in the workflow. get_7zz.sh
+  and _platform_spec.py MACHINE_TO_ARCH know only x64/arm64, so skip the
+  script and place the built 7zz in py7zz/bin/ before `uv build --wheel`.
+  find_7z_binary() takes py7zz/bin/7zz first, so runtime needs no patch; the
+  auto-download tier and updater are only reached without a bundled binary.
+
+  Upstream recipe (.github/workflows/release.yml): uv build --wheel, then
+  rename the py3-none-any wheel to py3-none-<wheel_tag>; it checks the
+  binary runs (`7zz --help`), checks the max GLIBC symbol against the tag
+  floor, runs scripts/check_wheel_dups.py and twine check. Tag the riscv64
+  wheel from the real glibc floor of the built 7zz (auditwheel-style, like
+  extractcode-7z's manylinux_2_39) rather than copying manylinux_2_17.
+  One py3-none wheel serves every interpreter: the matrix is one row
+  (3.11:manylinux, as check_versions.py derived). musllinux is not declared
+  because upstream ships none.
+
+  Dependencies: runtime packaging, requests, rich, typer, all pure Python
+  (py3-none-any); build hatchling<1.32.0 and hatch-vcs (pure; version comes
+  from git tags, so check out the v<version> tag with tags, or set
+  SETUPTOOLS_SCM_PRETEND_VERSION). Test group: mypy, pytest,
+  pytest-asyncio, pytest-cov, types-requests (pure or with
+  pure fallbacks). No blocker.
+
+  Tests (ci.yml): `uv sync --locked --no-dev --group test`,
+  `uv pip install -e .`, put 7zz in py7zz/bin, then
+  `uv run --no-sync pytest -v --tb=short` (and mypy). Run pytest against the
+  installed riscv64 wheel.
+
+  License: py7zz Python code MIT (LICENSE at the tag); the wheel bundles 7zz
+  under LicenseRef-7zip (LICENSES/LicenseRef-7zip.txt: GNU LGPL with unRAR
+  restriction, BSD-2/3 parts), shipped by upstream in the wheel with
+  THIRD_PARTY_NOTICES.md. Both are kept in the built wheel via force-include.
+
+  Risks: 7-Zip build time under riscv64 is modest (a few minutes); upstream's
+  --help check and tests exec the binary, so a wrong-arch or non-runnable
+  7zz is caught. The pinned 7zz version changes across py7zz releases: read
+  py7zz/7zz_version.txt at the tag rather than hard-coding it.
