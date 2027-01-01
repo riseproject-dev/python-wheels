@@ -1,5 +1,6 @@
 status: porting
 version: 3.9.3
+worker: 53167080249
 notes: |
   Gap: PyPI 3.9.3 (latest, checked 2027-01-01) ships cp312-abi3 wheels for
   manylinux_2_28 x86_64/aarch64, macOS arm64 and win_amd64, plus an sdist
