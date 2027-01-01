@@ -1,0 +1,146 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build-linux` and `test-wheels` jobs of
+# https://github.com/4jb5nkddkb-dot/omega-cognitive-kernel/blob/v10.0.0/.github/workflows/release-pypi.yml
+name: Build omega-cognitive-kernel wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/omega-cognitive-kernel.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-omega-cognitive-kernel.yml'
+      - 'docs/packages/omega-cognitive-kernel.yaml'
+      - 'patches/omega-cognitive-kernel/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: ./.github/workflows/_setup.yml
+    with:
+      package: omega-cognitive-kernel
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build omega-cognitive-kernel ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      OMEGA_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+
+    steps:
+      - name: Checkout omega-cognitive-kernel v${{ env.OMEGA_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: 4jb5nkddkb-dot/omega-cognitive-kernel
+          ref: v${{ env.OMEGA_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/omega-cognitive-kernel
+          persist-credentials: false
+
+      - name: Apply patches
+        run: |
+          patches="$PWD/python-wheels/patches/omega-cognitive-kernel/${OMEGA_VERSION}"
+          if [ -d "$patches" ]; then
+            git apply -v "$patches"/*.patch
+          fi
+          rm -rf python-wheels
+
+      # maturin only picks up license files next to bindings/python/pyproject.toml.
+      - name: Stage license files
+        run: cp LICENSE-MIT LICENSE-APACHE NOTICE bindings/python/
+
+      # manylinux2014 from bindings/python/pyproject.toml has no riscv64 variant,
+      # and upstream's maturin v1.9.4 ships no riscv64 binary (static from v1.13).
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        env:
+          PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
+        with:
+          target: riscv64gc-unknown-linux-gnu
+          maturin-version: v1.13.3
+          working-directory: bindings/python
+          args: --release --locked --interpreter python${{ matrix.python-version }} --out wheelhouse
+          sccache: false
+          manylinux: '2_39'
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Verify wheel Python and ABI tags
+        run: |
+          python scripts/check-python-wheel-tags.py --python-version "${{ matrix.python-version }}" bindings/python/wheelhouse
+          wheel="$(ls bindings/python/wheelhouse/*.whl)"
+          case "$wheel" in
+            bindings/python/wheelhouse/omega_cognitive_kernel-${OMEGA_VERSION}-${{ matrix.wheel-tag }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_2_39_riscv64.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+          unzip -l "$wheel" | grep -E 'omega_cognitive_kernel_python/.*\.so$'
+          for f in LICENSE-MIT LICENSE-APACHE NOTICE; do
+            unzip -l "$wheel" | grep -E "dist-info/licenses/$f\$"
+          done
+
+      - name: Install the wheel
+        run: uv pip install pytest bindings/python/wheelhouse/omega_cognitive_kernel-*.whl
+
+      - name: Test the installed extension
+        run: python -m pytest
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: omega-cognitive-kernel-${{ env.OMEGA_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: bindings/python/wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish omega-cognitive-kernel ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: omega-cognitive-kernel
+      version: ${{ matrix.version }}
