@@ -1,2 +1,27 @@
-status: queued
-worker: 53123344104
+status: blocked
+notes: |
+  Blocked on licensing, not on the build. Triaged 2027-01-01 against PyPI 3.2.1.282.
+
+  Gap: real. PyPI ships only cp38-abi3 wheels of meshlib-core 3.2.1.282 for
+  manylinux_2_28 x86_64/aarch64, macOS and Windows, with no sdist and no riscv64
+  wheel. pypi.riseproject.dev/simple/meshlib-core/ returns 404. No
+  build-meshlib-core.yml on main, no docs/packages/meshlib-core.yaml and no
+  package/meshlib-core pull request. Runtime dependency: numpy>=1.19.0.
+  meshlib-core is the compiled core of meshlib (meshlib==3.2.1.282 requires
+  meshlib-core==3.2.1.282); both come from one CMake build of
+  https://github.com/MeshInspector/MeshLib at tag v3.2.1.282 (commit 2b369273e2a5),
+  so they would be one port. .state/port/meshlib.yaml is blocked for the same reason.
+
+  Licence: PyPI declares LicenseRef-MeshLib. The LICENSE at v3.2.1.282 is the
+  "NON-COMMERCIAL & education LICENSE AGREEMENT" of AMV Consulting, LLC: use only
+  for non-commercial, evaluation or educational purposes; "User may not sell,
+  rent, sublicense, or modify the Software"; the redistribution grant covers only
+  "the source code and documentation", not binaries; the licence can be
+  terminated on notice. Publishing riscv64 wheels to pypi.riseproject.dev is
+  binary redistribution, and any patch would be a modification, so RISE has no
+  right to publish this.
+
+  Changes the verdict: MeshInspector relicenses MeshLib under a licence that
+  allows binary redistribution, or gives RISE written permission to redistribute
+  riscv64 builds. A maintainer then sets the status to queued, together with
+  meshlib.
