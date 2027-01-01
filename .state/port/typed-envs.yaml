@@ -1,7 +1,0 @@
-status: queued
-notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - typed-envs, for evmspec
-  - typed-envs, for ez-a-sync
-  - typed-envs==0.2.4, for dank-mids
-  - typed-envs==0.2.4, for ypricemagic
