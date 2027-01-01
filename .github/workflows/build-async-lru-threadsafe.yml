@@ -1,0 +1,81 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/BobTheBuidler/faster-async-lru/blob/v2.0.5/.github/workflows/release.yaml
+name: Build async-lru-threadsafe wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/async-lru-threadsafe.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-async-lru-threadsafe.yml'
+      - 'docs/packages/async-lru-threadsafe.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: async-lru-threadsafe
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build async-lru-threadsafe ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: async-lru-threadsafe
+      version: ${{ matrix.version }}
+      repository: BobTheBuidler/faster-async-lru
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-test-requires: pytest==9.0.1 pytest-asyncio==1.3.0 pytest-timeout==2.4.0 coverage==7.12.0 pytest-cov==7.0.0
+      cibw-test-sources: tests setup.cfg
+      # Upstream runs `make test` in ci-cd.yml; its async_lru/ package shadows the mypyc module on import, so the wheel is checked for it.
+      cibw-test-command: >
+        python -c "import pathlib, sysconfig;
+        p = pathlib.Path(sysconfig.get_paths()['platlib'], 'async_lru' + sysconfig.get_config_var('EXT_SUFFIX'));
+        assert p.is_file(), p"
+        && cd async-lru-threadsafe && python -m pytest -s ./tests/
+
+  publish:
+    name: Publish async-lru-threadsafe ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: async-lru-threadsafe
+      version: ${{ matrix.version }}
