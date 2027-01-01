@@ -40,7 +40,7 @@ State files:
 | [eth-brownie:1.22.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eth-brownie/1.22.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [eventio:2.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eventio/2.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [fbuild:2.5.61](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fbuild/2.5.61.yaml) | backfilling |  |  |  |  | build waits for room |
-| [gevent:26.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gevent/26.9.0.yaml) | backfilling |  |  |  |  | build waits for room |
+| [gevent:26.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gevent/26.9.0.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/53127918387) |  |  | build dispatched |
 | [gpudb:7.2.3.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gpudb/7.2.3.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [hifitime:4.3.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/hifitime/4.3.3.yaml) | backfilling |  |  |  |  | build waits for room |
 | [hydride:1.2.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/hydride/1.2.3.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -61,11 +61,11 @@ State files:
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openrsxl/0.5.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [optimaru:0.22.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/optimaru/0.22.0.yaml) | backfilling | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53110437984) |  |  |  |
 | [oxbow:0.8.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/oxbow/0.8.4.yaml) | backfilling |  |  |  |  | build waits for room |
-| [paddlepaddle:3.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/paddlepaddle/3.3.1.yaml) | backfilling | 3 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53127157437) |  |  |  |
+| [paddlepaddle:3.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/paddlepaddle/3.3.1.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53127157437) |  |  |  |
 | [passagemath-cliquer:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-cliquer:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-combinat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-combinat/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
+| [passagemath-cliquer:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.17.yaml) | backfilling |  |  |  |  | dispatch failed |
+| [passagemath-combinat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-combinat/10.8.17.yaml) | backfilling |  |  |  |  | dispatch failed |
+| [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling |  |  |  |  | dispatch failed |
 | [passagemath-sympow:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-sympow/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pcapy-ng:2.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pcapy-ng/2.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [perspective-python:5.13.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/perspective-python/5.13.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53112402673) |  |  |  |
@@ -78,8 +78,8 @@ State files:
 | [pydivsufsort:0.0.23](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pydivsufsort/0.0.23.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pyfvs:0.3.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyfvs/0.3.10.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pykvfinder:0.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pykvfinder/0.9.7.yaml) | backfilling |  |  |  |  | build waits for room |
-| [pyside6:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6/6.12.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [pyside6-addons:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-addons/6.12.0.yaml) | backfilling |  |  |  |  | build waits for room |
+| [pyside6:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6/6.12.0.yaml) | backfilling |  |  |  |  | dispatch failed |
+| [pyside6-addons:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-addons/6.12.0.yaml) | backfilling |  |  |  |  | dispatch failed |
 | [pyside6-qtads:5.1.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-qtads/5.1.1.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [python-lzo:1.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/python-lzo/1.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [roaringbitmap:0.7.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/roaringbitmap/0.7.4.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -103,7 +103,7 @@ State files:
 | [merman:0.14.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/merman.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53120052726) |  | [#6705](https://github.com/riseproject-dev/python-wheels/pull/6705) |  |
 | [model2vec-rs:0.6.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/model2vec-rs.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53119601143) |  | [#6704](https://github.com/riseproject-dev/python-wheels/pull/6704) |  |
 | [nanocct:8.0.2.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/nanocct.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53116765268) |  |  |
-| [pg-query-python:0.1.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pg-query-python.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53126092558) |  | [#6702](https://github.com/riseproject-dev/python-wheels/pull/6702) |  |
+| [pg-query-python:0.1.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pg-query-python.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53126092558) |  | [#6702](https://github.com/riseproject-dev/python-wheels/pull/6702) |  |
 | [sgl-deepseek-recipe:0.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sgl-deepseek-recipe.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53118741562) |  | [#6703](https://github.com/riseproject-dev/python-wheels/pull/6703) |  |
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462604577) |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) |  |
@@ -167,7 +167,7 @@ State files:
 | [dcap-qvl](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dcap-qvl.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53126033837) |  |  |
 | [egobox](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/egobox.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53126273215) |  |  |
 | [fast-ebook](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/fast-ebook.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53126037232) |  |  |
-| [fbgemm-gpu-genai-nightly](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/fbgemm-gpu-genai-nightly.yaml) | queued |  |  |  |  | triage worker launched |
+| [fbgemm-gpu-genai-nightly](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/fbgemm-gpu-genai-nightly.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53127707899) |  |  |
 | [google-benchmark](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/google-benchmark.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53114724489) |  |  |
 | [hatanaka](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hatanaka.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53125579848) |  |  |
 | [intaglio-atac](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/intaglio-atac.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53126920492) |  |  |
