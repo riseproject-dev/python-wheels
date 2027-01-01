@@ -1,47 +1,38 @@
 status: porting
 version: 0.12.3
-worker: 53136906060
+run: null
 notes: |
-  Waited for by novasvg (blocked-on-dependency on libstb==0.12.3): novasvg links against
-  and loads the shared library of the libstb wheel at build and run time, so the port should
-  keep libstb.so in the wheel exactly as upstream installs it.
+  Waited for by novasvg (blocked-on-dependency on libstb==0.12.3), which links libstb.so
+  and its CMake package from the wheel: the riscv64 wheels keep upstream's layout
+  (libstb/sdk/lib/libstb.so, sdk/include, sdk/lib/cmake/libstb, extension RPATH
+  $ORIGIN/sdk/lib).
 
-  Gap: libstb 0.12.3 (latest on PyPI, released 2026-12-13) ships cp39-cp311 and cp312-abi3
-  wheels for manylinux_2_27/2_28 and musllinux_1_2 on x86_64/aarch64, plus macOS and
-  Windows; none for riscv64. Not on pypi.riseproject.dev, no build-libstb.yml on main, no
-  package/libstb pull request.
+  Triage holds: PyPI latest is still 0.12.3 with no riscv64 wheel, nothing on
+  pypi.riseproject.dev, no PR before this one. docs/packages/libstb.yaml on main also
+  declares 0.3.0-0.12.2 (same cp311 + cp312/cp312-abi3 targets); the workflow is generic
+  over them (v<version> tags, tests/python in every tag checked), but only 0.12.3 was
+  built locally.
 
-  Source: https://github.com/MohammadRaziei/libstb, tag v0.12.3 (annotated, commit
-  9b72c7af127b37fcc2a2e093f4b2059acef7ce29). Version comes from the LIBSTB_VERSION_* macros
-  in include/stb.h (0.12.3 at the tag), via scikit-build-core's regex provider.
-  License: MIT (LICENSE.txt). NOTICE.md credits stb (MIT option), jo_jpeg (PD/MIT), and
-  FreeType-derived rasterizer code under the FreeType License (FTL), which asks for a credit
-  and the license text with redistribution; nothing is vendored verbatim. Check which
-  license files the wheel ships.
+  Port: build-libstb.yml on package/libstb, _build-cibuildwheel.yml from tag
+  v<version>, setup matrix rows, upstream's [tool.cibuildwheel] except the test command
+  (pytest {project}/tests/python, re-pointed to the subdirectory checkout) and the
+  TEMPORARY musllinux diagnostic pre-run (left out; only its final full pytest counted).
+  Test extra (numpy, pillow, uharfbuzz) resolves from RISE via PIP_EXTRA_INDEX_URL +
+  PIP_PREFER_BINARY; pytest-memray is excluded on riscv64 by upstream's marker. Post-build
+  asserts the wheel tag from matrix.wheel-tag, the extension .so and LICENSE.txt.
+  musllinux wheels vendor libstdc++/libgcc_s (upstream's x86_64 musl wheel does too), so
+  a gpl_sources job (packages: gcc) feeds the publish job.
 
-  Build: C++17, scikit-build-core>=0.10 + nanobind>=2.11.0 (both pure Python; nanobind
-  3.1.0 is py3-none-any), CMake with STB_BUILD_PYTHON=ON, STB_BUILD_TESTS=OFF,
-  install.strip. No system dependencies. cp312+ is tagged cp312-abi3 through a
-  [[tool.scikit-build.overrides]] (wheel.py-api = "cp312"); 3.11 is a regular per-version
-  wheel. Upstream recipe: .github/workflows/wheels.yml, cibuildwheel v3.4.1 with
-  CIBW_BUILD "cp39-* cp310-* cp311-* cp312-*", CIBW_SKIP pp*; narrow to cp311/cp312 from
-  the setup matrix on riscv64.
-  SIMD: runtime dispatch (avx2/sse2/scalar) is gated on __x86_64__ (src/image/simd.hpp),
-  stb-derived JPEG/resize SIMD on x86/NEON macros, -march=native only for x86 with
-  ENABLE_NATIVE. aarch64 builds upstream, so riscv64 should take the scalar paths.
-  Upstream's "emulate" job is x86 QEMU only: drop it.
+  Local validation (porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571,
+  linux/riscv64, QEMU binfmt flags POCF, cibuildwheel 4.2.0 with the workflow's env):
+  - cp312-manylinux_riscv64 -> libstb-0.12.3-cp312-abi3-manylinux_2_39_riscv64.whl,
+    abi3audit --strict clean, 2128 passed / 71 skipped (optional scipy, skimage, torch,
+    fontTools, memray, fonts), 35 min.
+  - cp311-musllinux_riscv64 -> libstb-0.12.3-cp311-cp311-musllinux_1_2_riscv64.whl,
+    2128 passed / 71 skipped, 34 min. No segfault.
+  Left to CI: the cp311 manylinux and cp312-abi3 musllinux rows, the gpl_sources job and
+  the publish dry run.
 
-  Tests: [tool.cibuildwheel] test-command "pytest {project}/tests/python", test-extras
-  ["test"] = pytest, uharfbuzz, numpy, pillow, pytest-memray (marker limits memray to
-  x86_64/arm64, so it is not installed on riscv64). A musllinux override runs test_blend.py
-  with faulthandler and tests/tools/wheel_diag.py first (marked TEMPORARY upstream);
-  mirror it. pytest ini sets filterwarnings=error and --strict-config.
-  Test deps on riscv64: no riscv64 wheels on PyPI for numpy/pillow/uharfbuzz, but RISE has
-  numpy (2.4.3 cp311, 2.5.x cp312+), pillow 13.0.0 cp311/cp312 and uharfbuzz 0.57.0
-  cp311-abi3, manylinux and musllinux: use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
-  with PIP_PREFER_BINARY=true in the test environment. Test modules importorskip numpy and
-  uharfbuzz.
-
-  Risks: -O3 + LTO under GCC on riscv64 is untested upstream; the musllinux segfault
-  upstream fixed (static libstdc++ in nanobind) may reappear; cp312-abi3 test coverage for
-  newer interpreters relies on the abi3 wheel.
+  Next: the orchestrator dispatches the build of 0.12.3 on the PR branch; on a red run,
+  repair from its log.
