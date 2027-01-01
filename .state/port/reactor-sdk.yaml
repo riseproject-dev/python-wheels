@@ -1,2 +1,33 @@
-status: queued
-worker: 53109727636
+status: blocked
+notes: |
+  Blocked: no riscv64 libwebrtc exists. Triaged 2027-01-01.
+  - State: latest PyPI release 1.17.0 (Requires-Python >=3.10, Apache-2.0, no
+    runtime deps, extra audio -> sounddevice). main has no build-reactor-sdk.yml
+    and no package file, and pypi.riseproject.dev/simple/reactor-sdk/ is 404.
+  - Release files: py3-none wheels for manylinux_2_34 and musllinux_1_2
+    x86_64/aarch64, macOS and win_amd64. No sdist, by design. Every wheel
+    carries reactor_sdk/libreactor_ffi.so (36 MB on linux x86_64), loaded
+    through ctypes, so this is a real compiled per-platform payload (gotcha 81)
+    and a genuine riscv64 gap. Versions up to 0.8.0 were py3-none-any.
+  - Source: https://github.com/reactor-team/reactor-client-sdks, tag
+    python-v1.17.0, Apache-2.0 (LICENSE and workspace Cargo.toml).
+    release-python.yml runs `cargo build -p reactor-ffi --release --target
+    <triple>` and drops the library into the wheel.
+  - Blocker: the FFI links the crate reactor-webrtc 0.36.0, whose
+    reactor-webrtc-sys build.rs (build_platform.rs) downloads a prebuilt
+    libwebrtc.a from github.com/reactor-team/reactor-webrtc releases. It maps
+    only linux{,-musl}-{x64,arm64}, mac, ios, tvos, android and win. The
+    releases webrtc-7907-a5ddff60-p16 to p18 have no riscv64 asset. Without a
+    prebuilt, build.rs falls back to an API/check-only build, which gives a
+    library without WebRTC. The escape hatch REACTOR_WEBRTC_LIB_DIR needs a
+    libwebrtc built with reactor-webrtc's webrtc-build/build.sh (depot_tools,
+    gn and ninja on a Chromium-derived checkout, with custom patches). Its
+    arch switch takes only x64, arm64, arm and x86 and exits with "unknown
+    arch" on anything else. webrtc-build.yml has no riscv64 row either. This
+    is the same wall as gotcha 340 (livekit): a Chromium-scale build that
+    upstream has never tried for riscv64, not a patch this repo can carry.
+  - What would change it: reactor-team/reactor-webrtc publishing a
+    linux-riscv64 (and linux-musl-riscv64) libwebrtc prebuilt and
+    build_platform.rs mapping riscv64gc to it, or upstream shipping riscv64
+    wheels. A maintainer can then set queued to triage again. The targets
+    would be one py3-none build per platform (ctypes, no libpython).
