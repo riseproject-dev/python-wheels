@@ -3,14 +3,45 @@ source-code: https://github.com/Yiling-J/theine-core
 license: BSD-3-Clause
 versions:
 - version: 2.1.0
+  tag: theine-core-v2.1.0-20270101075231
   files:
   - python: 3.11:manylinux
+    filename: theine_core-2.1.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 92cec002bb0561fed9fb4e2cacd2adccf69768075e32504a57d479b8def5af1a
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: theine_core-2.1.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 832859d39e389b44ee6c69d6db390649b8bc860f9517855123427641ae090578
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: theine_core-2.1.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 71e131c04f6297bdbd92d481fa84b47701b3ca0d50d7ea0a199296660f9de646
+    requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: theine_core-2.1.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 6d94f05bee1addebe143a34434ab31857f9c4cc148150abcf7a319a2ee204368
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: theine_core-2.1.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: de05fcb7ea38ef0ec6c49d3f366f59eddabdf6876fc52579518afe4e8f6bed17
+    requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: theine_core-2.1.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: b36525bc20c5e5efce9e2c4a32ce1bc800854e58b664827cebd7bf19bf9d2b2b
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: theine_core-2.1.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 64b0377b0bce79fa1c1e0ef85caf9f0846bfa5bd4254746c4586c54f9ba38000
+    requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: theine_core-2.1.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 23c4ec8fb4183d4b0f04f1ed1bda15352eb20be6035cf4ddcf3ec801bca28316
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
+    filename: theine_core-2.1.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 5752196df4564e4dda49a23556e78534e73fb67909ea82b830ade3fdf87b5eb3
+    requires-python: '>=3.10'
   - python: 3.14t:musllinux
+    filename: theine_core-2.1.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: dbf9b86445375ae43f694c87f0d7644b6c8625d8f6d7675229a998fb8108028b
+    requires-python: '>=3.10'
