@@ -1,0 +1,44 @@
+Upstream-Status: Inappropriate [wall-clock solve budgets sized for faster hardware than the riscv64 runners]
+
+These tests assert a property of the best solution found within a short time
+limit, which a slower host does not reach reliably:
+
+- The solve() helper of test_constraint_specs.py gives 0.6 s, and its callers
+  assert solve quality. test_reweighting_one_constraint_scales_only_that_term
+  fails when the heavier solve removes every derby and the base solve keeps one
+  (0soft vs -1000soft, 3 of 8 riscv64 jobs), and test_level_can_be_flipped when
+  the solve has not found a feasible plan (-1hard) on a throttled host.
+- test_a_heavy_disruption_cost_keeps_the_reference_beds_of_a_grown_plan gives the
+  reference plan 0.3 s. A reference that has not converged leaves the second
+  solve in a plan that moves stays (71 moved on riscv64). A longer second solve
+  alone does not help.
+
+Give the helper 10 s, and both solves of the disruption test 3 s.
+
+--- a/tests/bed_allocation/test_disruption.py
++++ b/tests/bed_allocation/test_disruption.py
+@@ -37,11 +37,11 @@ def test_the_report_counts_the_stays_that_left_their_bed():
+ 
+ @pytest.mark.parametrize("as_dict", [False, True])
+ def test_a_heavy_disruption_cost_keeps_the_reference_beds_of_a_grown_plan(as_dict):
+-    reference = solve(_without_last_stay(), time_limit_seconds=0.3, random_seed=1)
++    reference = solve(_without_last_stay(), time_limit_seconds=3, random_seed=1)
+     grown = generate_demo_data()  # one stay more: it never counts
+     given = reference.model_dump(mode="json") if as_dict else reference
+     picks = [*get_constraints(), DisruptionCost(reference=given, weight=1000)]
+-    kept = solve(grown, time_limit_seconds=0.5, random_seed=2, constraints=picks)
++    kept = solve(grown, time_limit_seconds=3, random_seed=2, constraints=picks)
+     assert _moved(kept, reference) == []
+     assert disruption(kept, reference).changed == 0
+ 
+--- a/tests/sports_league_scheduling/test_constraint_specs.py
++++ b/tests/sports_league_scheduling/test_constraint_specs.py
+@@ -70,7 +70,7 @@ def forced_conflict_schedule():
+ 
+ def solve(constraints=None):
+     schedule = build_schedule()
+-    sl.solve(schedule, time_limit_seconds=0.6, random_seed=1, constraints=constraints)
++    sl.solve(schedule, time_limit_seconds=10, random_seed=1, constraints=constraints)
+     return schedule.score
+ 
+ 
