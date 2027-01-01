@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.5.0
 notes: |
   Genuine gap. ddtrace-native 0.5.0 (PyPI latest) ships cp39-cp315 wheels for
