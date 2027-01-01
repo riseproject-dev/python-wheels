@@ -1,3 +1,18 @@
 status: backfilling
-run: 53182015350
-worker: 53187125129
+run: null
+notes: |
+  Run 53182015350 (attempt 1): all 8 build jobs failed in cibuildwheel's
+  test step, e.g. job 164687762896 (cp311-manylinux):
+  "python: can't open file '/project/tests/wheel_smoketest.py'". The
+  reusable workflow checks upstream out into pcapy-ng/, and upstream's
+  pyproject.toml test-command uses {project}, which is the workspace root.
+  Fix (commit "pcapy-ng: fix build", the first one for this problem): pass
+  the same test command as cibw-test-command, which _build-cibuildwheel.yml
+  rewrites to {project}/pcapy-ng.
+  Local check with cibuildwheel 4.2.0 under QEMU (porting image
+  sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5,
+  binfmt POCF): cp312-manylinux reproduced the error without the fix, then
+  passed with it (smoke test and 89 tests, about 3 min). cp314-musllinux
+  passed with it too.
+  Next: the orchestrator dispatches a new build of 2.1.0. If it fails,
+  read the verify_wheels and publish jobs, which have not run yet.
