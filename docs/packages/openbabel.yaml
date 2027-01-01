@@ -3,8 +3,21 @@ source-code: https://github.com/openbabel/openbabel
 license: GPL-2.0-only
 versions:
 - version: 3.2.1
+  tag: openbabel-v3.2.1-20270101184426
   files:
   - python: 3.11:manylinux
+    filename: openbabel-3.2.1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 0a85d0df4dfa71c42b9ca32417a12142e0875e540d7d061c32a6b278c987817e
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: openbabel-3.2.1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 71c5c4fcbc19fd2e2584bdf3975471fa1a52733ae6784f5f2eb70ea321671511
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: openbabel-3.2.1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: b3c3c69cc509ce5af7759d38f6b8cf85fa326a9d1b53241146283eb5973e906c
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: openbabel-3.2.1-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 79d4b7dcc7efafc36cfda459c5097593a4c74e98a1bea02b5d1daf0bf83f4988
+    requires-python: '>=3.10'
