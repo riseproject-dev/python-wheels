@@ -1,2 +1,23 @@
-status: queued
-worker: 53127707899
+status: blocked
+notes: |
+  BLOCKED: a mandatory GPU toolchain with no riscv64 path, and a nightly-only
+  distribution on top of it.
+  - PyPI (checked 2027-01-01): latest 2026.9.21, files only
+    cp312/cp313 manylinux_2_28_x86_64. There is no riscv64 wheel on PyPI and
+    none on pypi.riseproject.dev (404). main has no package file or workflow.
+  - Source: github.com/pytorch/FBGEMM, fbgemm_gpu with FBGEMM_BUILD_TARGET=genai
+    (setup.py names the package fbgemm_gpu_genai + _<channel>). Under gotcha 459
+    I looked for a CPU build and there is none: fbgemm_gpu/CMakeLists.txt on main
+    stops with FATAL_ERROR "Unsupported (target, variant) combination" when
+    target=genai and variant=cpu. The only variants are cuda (CUTLASS/CUDA kernels)
+    and rocm (composable_kernel/HIP) in experimental/gen_ai, and
+    experimental/gemm (Triton GPU kernels). Neither CUDA nor ROCm exists for
+    riscv64, and the package exists for those GPU kernels.
+  - It is also a nightly stream (gotcha 581): plain CalVer versions, no per-date
+    tag on upstream, and a rolling window on PyPI (62 releases, the oldest
+    2026.4.10). Even with a GPU toolchain it would be parked. The stable
+    siblings fbgemm-gpu and fbgemm-gpu-nightly-cpu are already parked (see their
+    state files).
+  - Would change if: upstream FBGEMM supports genai with a CPU variant, or a
+    CUDA/ROCm toolchain for riscv64 becomes available, and a stable tagged
+    release replaces the nightly.
