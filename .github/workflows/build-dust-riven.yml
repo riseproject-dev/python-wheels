@@ -53,6 +53,8 @@ jobs:
       repository: "Minh1billion/dust-riven"
       ref: "v${{ matrix.version }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # cp314-musllinux reached the 60-minute default in run 53120825114.
+      timeout-minutes: 120
       # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # dust-riven's pyproject.toml ships no [tool.cibuildwheel], so the
