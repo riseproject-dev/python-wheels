@@ -3,6 +3,13 @@ source-code: https://github.com/JoranHonig/tree-sitter-solidity
 license: MIT
 versions:
 - version: 1.2.13
+  tag: tree-sitter-solidity-v1.2.13-20270101181410
   files:
   - python: 3.11-abi3:manylinux
+    filename: tree_sitter_solidity-1.2.13-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: acf545938d8e1521b7c6b0a1d5981a2d5e7909ce44153b2dd722ff5d21370e60
+    requires-python: '>=3.11'
   - python: 3.11-abi3:musllinux
+    filename: tree_sitter_solidity-1.2.13-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 849eca8f80b1b85bb895355b92e9a646476776e3920885b4e2a969fd15d1aca1
+    requires-python: '>=3.11'
