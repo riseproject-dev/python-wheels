@@ -1,4 +1,5 @@
 status: queued
+worker: 53111595484
 notes: |
   Queued by the orchestrator. A blocked package waits for it:
   - flowevent, for webai-provider
