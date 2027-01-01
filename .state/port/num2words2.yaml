@@ -1,34 +1,35 @@
 status: porting
 version: 1.1.0
 run: 53164214244
-worker: 53165916865
+rerun: true
 notes: |
-  Port implemented on package/num2words2: build-num2words2.yml builds the
-  cp311-abi3 manylinux riscv64 wheel of the version from the released PyPI
-  sdist (source: pypi-sdist), because github.com/gladiaio/num2words2 is
-  archived and has no tag after v1.0.20. It mirrors upstream's release.yml
-  (v1.0.20): maturin with `--no-default-features`, the slim variant that
-  upstream publishes to PyPI, plus `--locked`. The Rust toolchain is stable
-  from rustup. A patch per declared version (1.0.21 and 1.1.0, required)
-  moves pyo3 abi3-py38 to abi3-py311 so the wheel is genuinely cp311-abi3.
-  The test command asserts the .abi3.so, the WHEEL tag
-  cp311-abi3-manylinux and COPYING in dist-info, then runs `pytest tests`
-  from the sdist with README.rst, README_num2words2.md, REFERENCE.md and
-  migration/ staged (test_doc_examples and test_migration_script read them).
-  There is no runtime dependency and no bundled third-party native code, so
-  there is no gpl_sources job. PyPI still has 1.1.0 as its latest release.
+  PR #6717 (draft, head 146b78320) adds build-num2words2.yml: the
+  cp311-abi3 manylinux riscv64 wheel of 1.1.0 from the PyPI sdist
+  (github.com/gladiaio/num2words2 is archived, no tag after v1.0.20),
+  mirroring upstream's release.yml with maturin `--locked
+  --no-default-features` (the slim PyPI variant). A patch per declared
+  version moves pyo3 abi3-py38 to abi3-py311. No maintainer feedback on the
+  PR. PyPI's latest release is still 1.1.0.
 
-  Local validation: porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  under QEMU (binfmt flags POCF). The 1.1.0 sdist with the patch applied was
-  built with `uv build --wheel` on uv's CPython 3.11 and
-  MATURIN_PEP517_ARGS="--locked --no-default-features". The build took 53
-  minutes (fat LTO) and produced num2words2-1.1.0-cp311-abi3-linux_riscv64.whl
-  (3.4 MB). The tag and COPYING assertions passed, and pytest gave 9697
-  passed, 3 skipped, 19 xfailed in 7 minutes, the same as upstream's x86_64
-  wheel on the host. cibuildwheel, the auditwheel repair to the manylinux tag
-  and the publish are left to CI.
+  Build run 53164214244 (attempt 1) failed after 11 min in cibuildwheel:
+  rustc 1.101.0 aborted with glibc's `free(): corrupted unsorted chunks`
+  (signal 6) about 3.5 min into compiling the num2words2-core rlib, while
+  the other crates built. It is not an OOM (no "memory allocation failed",
+  and there is only one large rustc at that point). It matches the
+  intermittent glibc heap-check abort of rustc on the riscv64 runners
+  (gotcha 639).
 
-  Next: the orchestrator dispatches build-num2words2.yml with version 1.1.0 on
-  the pull request branch. words2num2 (blocked-on-dependency) waits for this
-  package.
+  Local reproduction: quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420
+  under QEMU (binfmt flags POCF), rustup stable = rustc 1.101.0 (the same
+  toolchain as CI), patched 1.1.0 sdist, `python -m build --wheel` on
+  cp311 with MATURIN_PEP517_ARGS="--locked --no-default-features". It
+  compiled num2words2-core and the cdylib cleanly and produced
+  num2words2-1.1.0-cp311-abi3-linux_riscv64.whl (3.4 MB) in 52 min. An
+  earlier worker ran the tests on such a wheel: 9697 passed, 3 skipped,
+  19 xfailed. The failure is not deterministic, so this iteration commits
+  nothing and asks for a rerun.
+
+  Next: the orchestrator reruns the failed job. If the same rustc abort
+  comes back on the rerun, try CARGO_PROFILE_RELEASE_LTO=thin in
+  cibw-environment-linux (gotcha 639 found thin LTO reliable on glibc for
+  this shape). words2num2 (blocked-on-dependency) waits for this package.
