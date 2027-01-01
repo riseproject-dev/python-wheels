@@ -1,2 +1,57 @@
-status: queued
-worker: 53132744589
+status: triaged
+version: 10.8.17
+notes: |
+  Triage 2027-01-01. The gap is real. The latest PyPI release is 10.8.17 (requires-python
+  >=3.11,<3.15). It ships an sdist plus manylinux_2_28 x86_64/aarch64 and macOS wheels for
+  cp311, cp312-abi3 and cp314t. There is no musllinux wheel on any arch and no riscv64 wheel.
+  pypi.riseproject.dev/simple/passagemath-qepcad/ returns 404. main has no
+  build-passagemath-qepcad.yml, and no package/passagemath-qepcad PR exists in any state.
+  The wheel is compiled: sage/libs/qepcad.abi3.so (Cython, py_limited_api=True), the bundled
+  sage_wheels/bin/qepcad executable and share/qepcad/qepcad.help, plus vendored libreadline and
+  libtinfow in passagemath_qepcad.libs/.
+
+  Source: https://github.com/passagemath/passagemath, pkgs/sagemath-qepcad, tag
+  passagemath-10.8.17 (cd2cf90458d6a1b2fee6ea3466fbdfc231981a47). The license is
+  GPL-2.0-or-later (the sdist pyproject.toml rendered from pyproject.toml.m4 at that tag). The
+  bundled QEPCAD B 1.74 and saclib 2.2.8 spkgs are ISC (build/pkgs/{qepcad,saclib}/SPKG.rst),
+  and readline is GPL-3.0-or-later. The gpl_sources job has to cover those.
+
+  Build: setup.py calls sage_setup(['sagemath-qepcad'], spkgs=['qepcad'], py_limited_api=True).
+  passagemath-conf builds the spkg chain readline -> saclib -> qepcad in-tree. The
+  [tool.cibuildwheel.linux] repair command runs `pip install passagemath-conf auditwheel`,
+  then repair_wheel.py, then auditwheel repair. Pin passagemath-conf to ~=<version>.0 as
+  build-passagemath-cddlib.yml and the other passagemath-* workflows do (gotcha on
+  passagemath-conf drift in build-tool-drift-and-pins.md). Upstream builds it with cibuildwheel
+  in .github/workflows/dist.yml, job build_wheels_side_c, step sagemath-qepcad. That job's
+  matrix includes musllinux, but no musllinux wheel is published. A likely cause is that
+  saclib's patched GC.c uses getcontext() from <ucontext.h>, which musl lacks. That matches the
+  manylinux-only targets.
+  Build-system requires: setuptools>=77, pkgconfig, passagemath-conf~=10.8.17.0 (sdist only,
+  handled by the ported siblings), passagemath-setup and passagemath-environment
+  (py3-none-any), cython>=3.1,<3.4, cysignals>=1.11.2,!=1.12.0 (>=1.12.6 on 3.14).
+
+  Runtime dependency audit for the rows cp311, cp312-abi3 and cp314t manylinux:
+  - passagemath-environment and passagemath-repl 10.8.17 are py3-none-any.
+  - cysignals on RISE: 1.12.5 cp311, 1.12.6 cp312 and 1.13.1 cp314t manylinux riscv64.
+  - passagemath-repl pulls passagemath-objects 10.8.17, which is on RISE for cp311, cp312 and
+    cp314t manylinux. objects needs gmpy2 (2.3.2 cp311/cp312/cp314t on RISE) and
+    typing_extensions.
+  - repl also pulls ipykernel, ipython, ipywidgets and jupyter-client. Their native transitive
+    deps are covered: pyzmq 27.3.0 (cp311, cp312-abi3 and cp314t manylinux on RISE), psutil
+    7.2.2 (cp311-abi3 and cp314t on RISE), tornado 6.6.2 (riscv64 wheels on PyPI) and debugpy
+    (py2.py3-none-any on PyPI). The rest is pure Python.
+  - Set PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true
+    for both the build and the test environments.
+
+  Tests: upstream's tox.ini runs
+  `sage-runtests -p --force-lib --initial --environment=sage.all__sagemath_qepcad ... sage/interfaces/qepcad.py`
+  with the test extra passagemath-symbolics~=10.8.17.0. passagemath-symbolics has no riscv64
+  wheel and is not ported. As for build-passagemath-sympow.yml, test without that extra: import
+  sage.libs.qepcad and sage.interfaces.qepcad, and run the bundled qepcad binary on a small
+  quantifier-elimination input, for example through sage.interfaces.qepcad.qepcad_console or by
+  piping a problem into sage_wheels/bin/qepcad. A doctest of sage/interfaces/qepcad.py that
+  avoids symbolic input may also work.
+
+  Risks: saclib's GC scans the stack after getcontext(), which glibc implements on riscv64.
+  qepcad builds with `make -j1 opt`, which is slow under emulation but fine on native runners.
+  readline comes from the spkg or the system, so check that auditwheel vendors it as on x86_64.
