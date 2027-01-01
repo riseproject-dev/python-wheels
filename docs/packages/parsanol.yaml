@@ -1,0 +1,8 @@
+package-name: parsanol
+source-code: https://github.com/parsanol/parsanol-py
+license: MIT
+versions:
+- version: 1.8.43.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
