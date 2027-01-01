@@ -615,8 +615,21 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 0.0.111
+  tag: pypulseqpp-v0.0.111-20270101091633
   files:
   - python: 3.11:manylinux
+    filename: pypulseqpp-0.0.111-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 9693989139cc87a4cb4a038d2fb6d478c20ff467bf386e66bc54710193807c5d
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: pypulseqpp-0.0.111-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 814ac0c6c4cac9bbb529da21cdf09b5d8eed79a9c9c91a7071d0b720209eb1cb
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: pypulseqpp-0.0.111-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: bfea0971a654c0a10f78d961a9d909fa3f8a6df74fac9934f50df6fc19b2ef4a
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: pypulseqpp-0.0.111-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 762c439912e403f63ed041269d8248f81faad2ab9e5c85a72185a048da78efc3
+    requires-python: '>=3.10'
