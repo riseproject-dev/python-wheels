@@ -1,57 +1,33 @@
 status: porting
 version: 0.2.35
-worker: 53105141174
+run: null
 notes: |
-  Gap: PyPI 0.2.35 (latest, uploaded 2025-04-04) has only
-  cp310/cp311/cp312 manylinux_2_28_x86_64 wheels, no sdist. Each wheel holds a
-  real pybind11 extension _infinistore.*.so (NEEDED libibverbs.so.1, bundled
-  libuv) plus pure-Python infinistore/ (lib.py, server.py). No
-  pypi.riseproject.dev entry, no package/infinistore PR. Nothing in the C++
-  source needs CUDA or x86; torch.cuda is only used by benchmark.py and tests.
+  Port committed on package/infinistore: .github/workflows/build-infinistore.yml
+  only (no patches, package file unchanged). No PR or branch existed before.
+  PyPI latest is still 0.2.35 (cp310-cp312 manylinux_2_28_x86_64 only, no
+  sdist); pypi.riseproject.dev has no infinistore.
 
-  Source: https://github.com/bd-iaas-us/infiniStore, Apache-2.0 (LICENSE at
-  the source commit). Active repo (last push 2026-09-16), not archived.
-  There is NO tag for 0.2.35. setup.py computes the version as
-  `git describe --tags --abbrev=0` + "." + `git rev-list <tag>..HEAD --count`.
-  At upload time the only tags were v0.1/v0.2, so 0.2.35 = v0.2 + 35 commits
-  = commit 7e3fc858e3b206880a55e4ca03b8e192ec2e43d2 ("fix: update
-  max_rd_atomic", 2025-04-01); its infinistore/lib.py is byte-identical to
-  the wheel's. A lightweight tag 0.2.33 was later put on ad6fa2e, so a fresh
-  checkout of 7e3fc85 now describes as 0.2.33 and yields version 0.2.33.2:
-  the port must check out that SHA and force the version to 0.2.35 (patch
-  get_version or drop the 0.2.33 tag locally) and assert the wheel filename.
+  Shape: driven manylinux_2_39_riscv64 container per setup-matrix row
+  (cp311, cp312), mirroring build_manylinux_wheels.sh + Dockerfile.build:
+  dnf rdma-core-devel libuv-devel boost-devel; spdlog f355b3d, fmt 9cf9f38,
+  flatbuffers 33e2d80 from source (flatbuffers needs
+  -DCMAKE_POLICY_VERSION_MINIMUM=3.5 under CMake 4); make -C src manylinux;
+  setup.py bdist_wheel; auditwheel repair --exclude libibverbs.so.1.
+  Version: checks out 7e3fc858 with fetch-depth 0 and deletes the later
+  lightweight tag 0.2.33 so setup.py yields 0.2.35; the check step asserts
+  the wheel filename, the .so and the bundled licence files.
+  Tests: upstream pytest needs an active RDMA device (session fixture), so
+  the job installs the wheel in a fresh manylinux container with libibverbs
+  and the RISE index, runs `infinistore --help`, imports _infinistore and
+  calls Logger/purge_kv_map/get_kvmap_len/ClientConfig.verify.
 
-  Build at 7e3fc85 (differs from HEAD, which moved to meson): no
-  pyproject.toml; setup.py only adds a dummy Extension under bdist_wheel and
-  expects src/Makefile `make manylinux PYTHON=pythonX.Y` to have built
-  _infinistore<ext-suffix>.so and copied it into infinistore/ beforehand.
-  Upstream recipe: Dockerfile.build (manylinux_2_28 + rdma-core-devel,
-  libuv-devel, boost-devel, spdlog f355b3d, fmt 9cf9f38, flatbuffers 33e2d80
-  built from source) and build_manylinux_wheels.sh (per-interpreter
-  `pip wheel . --no-deps` then `auditwheel repair --exclude libibverbs.so.1`).
-  Makefile links -luv -libverbs -lfmt -lboost_stacktrace_basic -ldl and
-  needs `python -m pybind11 --includes` and pythonX.Y-config. The
-  *_generated.h flatbuffers headers are committed, so flatc is probably not
-  needed, but the generated headers need a matching flatbuffers include.
-  Keep libibverbs excluded like upstream (users install rdma-core).
+  Local (QEMU, quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420;
+  porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  checked for unzip/docker): cp311 built in ~30 min to
+  infinistore-0.2.35-cp311-cp311-manylinux_2_39_riscv64.whl (vendors libuv,
+  libboost_stacktrace_basic; no libibverbs), check step passed, test step
+  passed in ~5 min; every dependency resolved to a wheel (torch 2.15.0+cpu,
+  numpy 2.4.3, uvloop 0.24.0, pydantic-core from RISE). cp312 left to CI.
 
-  Dependencies (riscv64 cp311/cp312 manylinux, all available now): torch
-  (RISE 2.15.0+cpu, manylinux_2_39 - a hard Requires-Dist), numpy (RISE
-  2.4.x cp311, 2.5.x cp312), uvloop (RISE 0.24.0), pydantic-core for fastapi
-  (PyPI and RISE); fastapi, uvicorn, pybind11, meson are py3-none-any;
-  ninja has riscv64 wheels. Resolve tests with
-  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
-  PIP_PREFER_BINARY=true.
-
-  Tests: upstream runs `pytest infinistore/test_infinistore.py`
-  (run_test.sh), but its session fixture asserts an ACTIVE RDMA device
-  (`rdma link -j`) and starts a server on it; the runners have none. Expect
-  to limit testing to an import of infinistore/_infinistore plus whatever
-  runs without RDMA; say so in the PR. No upstream CI builds wheels
-  (only pre-commit and docs workflows).
-
-  Targets: 3.11:manylinux, 3.12:manylinux (upstream ships cp310-cp312
-  manylinux only; cp310 is below the floor). Risks: availability of
-  libuv-devel/fmt/boost/rdma-core in the riscv64 manylinux image (else build
-  from source like Dockerfile.build); untagged source commit; no runtime
-  test without RDMA hardware.
+  Next: the orchestrator dispatches the build on the PR branch; a red run
+  gets a repair worker.
