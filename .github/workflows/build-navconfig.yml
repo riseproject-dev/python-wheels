@@ -70,7 +70,10 @@ jobs:
       # cibuildwheel's test venv directory, not the test_cwd kardex env
       # create scaffolds into one level below it; upstream's own
       # test_cli.py/test_cli_env.py pin SITE_ROOT the same way.
+      # _build-cibuildwheel.yml stages test-sources under navconfig/ in the
+      # test cwd, so the suite runs from there.
       cibw-test-command: >-
+        cd navconfig &&
         export SITE_ROOT="$(pwd)" &&
         kardex env create &&
         python -c "import navconfig; print(f'NavConfig {navconfig.__version__} installed successfully')" &&
