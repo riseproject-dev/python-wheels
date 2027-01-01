@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 00:00:00 +0000
+Subject: [PATCH] use a riscv64-fixed kernal-api via [patch.crates-io]
+
+Upstream-Status: Inappropriate [points at a vendored copy of a crates.io dependency that the RISE workflow downloads and patches]
+
+fbuild 2.5.61 pins kernal-api 0.1.48, whose `snapshot` feature (enabled
+by zccache) does not compile on riscv64. The build workflow downloads
+the kernal-api 0.1.48 crate from crates.io into vendor/kernal-api,
+checks it against the checksum of Cargo.lock, and applies
+kernal-api-riscv64-unwinder.patch to it; this entry makes Cargo use it.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+diff --git a/Cargo.toml b/Cargo.toml
+index 3c3d4bc..6df297c 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -388,3 +388,9 @@ crash-context = { path = "vendor/crash-context" }
+ # fallback this repo already relies on for nemo-relay and
+ # databricks-zerobus-ingest-sdk. See vendor/protoc-bin-vendored-riscv64/.
+ protoc-bin-vendored = { path = "vendor/protoc-bin-vendored-riscv64" }
++
++# kernal-api 0.1.48 (pinned by zccache and fbuild-core, with the `snapshot`
++# feature) takes its unwinder types from framehop, which has them for
++# x86_64 and aarch64 only. The workflow vendors the crates.io tarball under
++# vendor/kernal-api and applies kernal-api-riscv64-unwinder.patch to it.
++kernal-api = { path = "vendor/kernal-api" }

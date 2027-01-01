@@ -1,0 +1,114 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 00:00:00 +0000
+Subject: [PATCH] kernal-api: build the snapshot unwinder on riscv64
+
+Upstream-Status: To upstream [framehop 0.16 has no riscv64 unwinder and kernal-api 0.1.50 still gates its snapshot unwinder on x86_64/aarch64 only]
+
+Applied to the kernal-api 0.1.48 crates.io tarball, which the workflow
+vendors under vendor/kernal-api (see
+0005-cargo-patch-kernal-api-for-riscv64.patch).
+
+fbuild 2.5.61 pulls kernal-api 0.1.48 in through fbuild-core and the
+zccache crates, which enable its `snapshot` feature. Its unwinder takes
+`ArchUnwinder`, `ArchCache` and `arch_regs` from framehop 0.16, which has
+them for x86_64 and aarch64 only, so on riscv64 the crate fails with
+`cannot find type ArchUnwinder in this scope` (E0425/E0433).
+`linux::capture` already returns `SnapshotError::Unsupported` on every
+other architecture, so no sample ever reaches the unwinder there. This
+adds stand-in `ArchUnwinder`/`ArchCache` types for those architectures
+and an `unwind_sample` that reports the sampled instruction pointer
+alone; x86_64 and aarch64 compile exactly the code they did before.
+
+The crate denies all warnings in its manifest. As a registry dependency
+cargo caps its lints, but as a path dependency it does not, and riscv64
+has unused-code warnings upstream (an unused import in crash/mod.rs and
+the code after capture's early return). `warnings` is set to `warn`,
+which is how the crate builds as a registry dependency.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+diff --git a/Cargo.toml b/Cargo.toml
+index c57fe41..1b5cf8a 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -1160,7 +1160,10 @@ cognitive_complexity = "warn"
+ too_many_lines = "warn"
+ 
+ [lints.rust]
+-warnings = "deny"
++# Vendored as a path dependency, the crate no longer gets the `--cap-lints`
++# cargo gives a registry dependency, and riscv64-only unused-code warnings
++# would fail the build.
++warnings = "warn"
+ 
+ [profile.dev]
+ codegen-units = 1
+diff --git a/src/snapshot/unwind.rs b/src/snapshot/unwind.rs
+index 39536a9..dd987e9 100644
+--- a/src/snapshot/unwind.rs
++++ b/src/snapshot/unwind.rs
+@@ -22,7 +22,9 @@ use std::ops::Range;
+ 
+ #[cfg(windows)]
+ use framehop::ModuleSectionInfo;
+-use framehop::{Module, Unwinder};
++use framehop::Module;
++#[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
++use framehop::Unwinder;
+ 
+ #[cfg(target_arch = "aarch64")]
+ use framehop::aarch64::{
+@@ -33,6 +35,33 @@ use framehop::x86_64::{
+     CacheX86_64 as ArchCache, UnwindRegsX86_64 as ArchRegs, UnwinderX86_64 as ArchUnwinder,
+ };
+ 
++// framehop 0.16 unwinds x86_64 and aarch64 only. On every other Linux
++// architecture `linux::capture` returns `SnapshotError::Unsupported` before it
++// takes a sample, so nothing reaches the unwinder there: these stand-ins only
++// let the shared resolver code compile, and `unwind_sample` reports the
++// sampled instruction pointer alone.
++#[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
++pub(crate) struct ArchUnwinder<D>(std::marker::PhantomData<D>);
++
++#[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
++impl<D> ArchUnwinder<D> {
++    pub(crate) fn new() -> Self {
++        Self(std::marker::PhantomData)
++    }
++
++    pub(crate) fn add_module(&mut self, _module: Module<D>) {}
++}
++
++#[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
++pub(crate) struct ArchCache;
++
++#[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
++impl ArchCache {
++    pub(crate) fn new() -> Self {
++        Self
++    }
++}
++
+ /// Build the architecture's register set from a captured sample.
+ ///
+ /// The two constructors take different triples, and the difference is easy to
+@@ -175,6 +204,18 @@ pub(crate) fn build_unwinder(modules: &[LoadedModule]) -> ArchUnwinder<Vec<u8>>
+ ///
+ /// Crate-private for the same reason as `build_unwinder`: the unwinder and
+ /// cache parameters are framehop types.
++#[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
++pub(crate) fn unwind_sample(
++    _unwinder: &ArchUnwinder<Vec<u8>>,
++    _cache: &mut ArchCache,
++    sample: &ThreadSample,
++    _modules: &[LoadedModule],
++) -> Vec<u64> {
++    vec![instruction_pointer(sample)]
++}
++
++/// Unwind one captured thread with framehop.
++#[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
+ pub(crate) fn unwind_sample(
+     unwinder: &ArchUnwinder<Vec<u8>>,
+     cache: &mut ArchCache,

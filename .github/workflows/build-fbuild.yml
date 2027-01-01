@@ -72,6 +72,22 @@ jobs:
       - name: Patch fbuild source
         run: git apply python-wheels/patches/fbuild/${{ env.FBUILD_VERSION }}/00*.patch
 
+      # kernal-api's snapshot unwinder (pinned by zccache and fbuild-core)
+      # does not compile on riscv64: framehop has unwinder types for x86_64
+      # and aarch64 only. A version that carries the fix gets the crates.io
+      # tarball of the locked kernal-api, checked against Cargo.lock,
+      # patched and vendored where its [patch.crates-io] entry points.
+      - name: Vendor riscv64-fixed kernal-api
+        run: |
+          fix="python-wheels/patches/fbuild/${FBUILD_VERSION}/kernal-api-riscv64-unwinder.patch"
+          [ -f "$fix" ] || exit 0
+          read -r version checksum < <(awk '$0 == "name = \"kernal-api\"" { getline v; getline; getline c; gsub(/.*= "|"/, "", v); gsub(/.*= "|"/, "", c); print v, c; exit }' Cargo.lock)
+          curl -fsSL -A "python-wheels (https://github.com/riseproject-dev/python-wheels)" -o "$RUNNER_TEMP/kernal-api.crate" "https://crates.io/api/v1/crates/kernal-api/${version}/download"
+          echo "${checksum}  $RUNNER_TEMP/kernal-api.crate" | sha256sum -c -
+          mkdir -p vendor/kernal-api
+          tar xzf "$RUNNER_TEMP/kernal-api.crate" -C vendor/kernal-api --strip-components=1
+          patch -p1 -d vendor/kernal-api < "$fix"
+
       - name: Write in-container build script
         run: |
           cat > "$RUNNER_TEMP/build.sh" <<'SCRIPT'
@@ -154,7 +170,9 @@ jobs:
       - name: Test wheel
         run: |
           set -euo pipefail
-          version=$(fbuild --version)
+          # Newer releases append +git.<build id> to the long --version; -V keeps
+          # the bare "fbuild <version>" (FastLED/fbuild#1742).
+          version=$(fbuild -V)
           echo "$version"
           [ "$version" = "fbuild ${FBUILD_VERSION}" ]
           fbuild-daemon --help >/dev/null

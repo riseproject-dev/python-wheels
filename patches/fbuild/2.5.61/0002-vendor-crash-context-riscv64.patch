@@ -40,16 +40,20 @@ issue affecting every crate including libc, not anything in this
 patch, so riscv64 codegen itself is unverified locally) and the whole
 patch applying cleanly against a fresh v2.5.21 checkout.
 
+Refreshed for 2.5.61: upstream's Cargo.toml no longer ends with the
+profile this patch used as context, so the [patch.crates-io] table is
+now appended after [workspace.lints.clippy]. Nothing else changed.
+
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
 diff --git a/Cargo.toml b/Cargo.toml
-index a7c341b..f4514cf 100644
+index 9d6bf83..ab27d96 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -205,3 +205,14 @@ debug = "line-tables-only"
- [profile.dev.package."*"]
- opt-level = 3
- debug = false
+@@ -365,3 +365,14 @@ large_futures = "warn"
+ create_dir = "deny"
+ # One guarded SQLite open; the allowlist lives in .clippy.toml.
+ disallowed_methods = "deny"
 +
 +[patch.crates-io]
 +# crash-context 0.6.3 (the version crash-handler 0.6/0.7 both require) has

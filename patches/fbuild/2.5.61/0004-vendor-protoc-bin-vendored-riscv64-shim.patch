@@ -64,21 +64,25 @@ execution available in this sandbox); unlike 0002/0003 there is no
 upstream source to diff this against, since the fix is new code rather
 than a vendored release.
 
+Refreshed for 2.5.61: the [patch.crates-io] entry follows the
+crash-context one directly, since 2.5.61 no longer locks crash-handler
+0.6.3 and the crash-handler vendoring patch was dropped.
+
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
 diff --git a/Cargo.toml b/Cargo.toml
-index 21a87d6..36da526 100644
+index ab27d96..3c3d4bc 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -227,3 +227,15 @@ crash-context = { path = "vendor/crash-context" }
- # "0.6" requirement; it depends on `crash-context = "0.6"`, which the
- # patch above already resolves to the riscv64-capable vendored copy.
- crash-handler = { path = "vendor/crash-handler" }
+@@ -376,3 +376,15 @@ disallowed_methods = "deny"
+ # requirement; everything else, including the riscv64 getcontext asm, is
+ # unmodified upstream code.
+ crash-context = { path = "vendor/crash-context" }
 +
 +# protoc-bin-vendored ships prebuilt protoc binaries for a fixed platform
 +# list (x86, x86_64, aarch64, ppc64le, s390x, macOS, Windows) and errors on
 +# every other target, including riscv64 -- not a version-lag issue like
-+# crash-context/crash-handler above (no release will ever add a riscv64
++# crash-context above (no release will ever add a riscv64
 +# binary this crate doesn't build from source), so this entry points at a
 +# small hand-written shim instead of a vendored upstream release. zccache's
 +# build-dependency pin (zccache-protocol's build.rs) hits this error before
