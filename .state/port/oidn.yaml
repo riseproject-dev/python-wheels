@@ -1,2 +1,38 @@
-status: queued
-worker: 53104191554
+status: blocked
+notes: |
+  There is a real riscv64 gap. A valid port cannot be built because the
+  wheel's payload is Intel Open Image Denoise, a vendored binary that cannot
+  be built for riscv64.
+
+  Current state (2027-01-01): the latest PyPI release is 0.2.1 (info.version;
+  uploaded 2023-04-02; 0.3a0 is a pre-release). It has three wheels:
+  py3-none-manylinux1_x86_64, py3-none-macosx_12_0_arm64 and
+  py3-none-win_amd64. There is no sdist. pypi.riseproject.dev/simple/oidn/
+  returns 404. main has no package file and no build-oidn.yml.
+  Upstream is https://github.com/sxysxy/OIDN-python (Apache-2.0). It was last
+  pushed 2024-05-31, and its tags are 0.2.1 and 0.3alpha.
+
+  The wheel is a vendored-binary case (gotchas 35/81/157/183). The manylinux
+  wheel is 57 MB. It holds a pure-Python ctypes binding (capi.py, constants.py)
+  plus Intel's prebuilt oidn/lib.linux.x64/libOpenImageDenoise.so.1.4.3 and
+  libtbb.so.12.5. Those .so files are committed in the upstream git tree and
+  compiled by nothing. The WHEEL file says Root-Is-Purelib: true.
+  oidn/__init__.py hard-codes ctypes.CDLL("lib.linux.x64/...") for every
+  sys.platform == 'linux', whatever the architecture.
+
+  Why there is no riscv64 build path: OIDN v1.4.3 sets OIDN_ARCH in
+  cmake/oidn_platform.cmake, where anything other than arm64/aarch64 falls
+  through to "X64". Two required parts exist only for x86-64 and ARM64:
+  - The neural runtime is DNNL (oneDNN) on X64 only, or BNNS on Apple ARM64
+    only.
+  - The ISPC kernels, which are required, have targets only for
+    sse4/avx2/avx512skx or neon-i32x8. ISPC has no riscv64 target.
+  OIDN 2.x (devices/cpu/CMakeLists.txt at v2.3.3) has the same X64/ARM64-only
+  ISPC target table. The binding would also need patching to load a
+  non-x64 library.
+
+  This changes when two things exist: an OIDN release whose CPU device builds
+  on riscv64 (ISPC with a riscv64 target, or OIDN without ISPC, plus a neural
+  runtime that runs there), and an oidn binding release that can load it.
+  A maintainer then re-queues the package. The package is also effectively
+  unmaintained since 2023.
