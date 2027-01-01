@@ -49,5 +49,10 @@ versions:
   - python: 3.11:manylinux
 - version: 0.14.0
   patched: true
+  tag: merman-v0.14.0-20270101130848
   files:
   - python: 3.11:manylinux
+    filename: merman-0.14.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 9a15867f0bce1185cba9cc823265aaefd2d89d406d624f11bed14be83309d55d
+    platform: manylinux
+    requires-python: '>=3.9'
