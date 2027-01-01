@@ -116,7 +116,7 @@ jobs:
       source: artifact-sdist
       source-artifact: opendp-${{ matrix.version }}-sdist
       artifact-tag: ${{ matrix.platform }}_riscv64
-      timeout-minutes: 1440
+      timeout-minutes: 2880
       cibw-build: cp312-${{ matrix.platform }}_riscv64 cp313-${{ matrix.platform }}_riscv64 cp314-${{ matrix.platform }}_riscv64
       # No Rust in the cibuildwheel images; default features pull in a vendored
       # OpenSSL build (openssl-src), which needs perl + a C compiler, and
