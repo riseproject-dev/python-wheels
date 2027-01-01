@@ -43,10 +43,32 @@ versions:
   - python: 3.14t:manylinux
   - python: 3.14t:musllinux
 - version: 10.8.17
+  tag: passagemath-lrslib-v10.8.17-20270101083627
   files:
   - python: 3.11:manylinux
+    filename: passagemath_lrslib-10.8.17-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 792b9a3b800a76a80bc64bcfe99d49382f542863bc720fc9571f9155d7f4a56b
+    requires-python: <3.15,>=3.11
   - python: 3.11:musllinux
+    filename: passagemath_lrslib-10.8.17-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 62c2f1e301ddb11d21bff0dfad67c14f9ba3355a9cd5056bae4e838ba0d7ea51
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:manylinux
+    filename: passagemath_lrslib-10.8.17-cp312-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2fd5f3811449dddd341bf62d30d617ff668f49cffc82324c8031b5b8ad93b5d6
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:musllinux
+    filename: passagemath_lrslib-10.8.17-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: 2dddd158e05983783dca3d79f8d8dd4a4f2b746b99f23ecb6430fcb058c3f387
+    requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
+    filename: passagemath_lrslib-10.8.17-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fcf4decd350781bacd48d885dc7431bf87f23034713cb43fd610d488caae166b
+    requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
+    filename: passagemath_lrslib-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 778568016a261e728b2bacd30c5c956fa1b883a8b6f3cd6b3a0d6fba9a42524c
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: lrslib
