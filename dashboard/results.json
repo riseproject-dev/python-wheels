@@ -14995,8 +14995,8 @@
   {
    "downloads": 112178,
    "name": "fermion-research",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "pure-py",
+   "icon": "\ud83d\udc0d",
    "riscv64_wheel": false,
    "rise_registry": false
   },
@@ -18305,5 +18305,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Friday, 01 January 2027, 14:22:51 UTC"
+ "last_update": "Friday, 01 January 2027, 14:30:28 UTC"
 }

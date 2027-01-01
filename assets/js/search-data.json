@@ -18194,7 +18194,7 @@
   },"2599": {
     "doc": "ncompress",
     "title": "ncompress",
-    "content": "Source code: https://github.com/valgur/ncompress . Select version: 1.0.2 (latest) pip install ncompress --index-url https://pypi.riseproject.dev/simple/ . License: The Unlicense (Unlicense) . Download files: ncompress-v1.0.2-20260908091116 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/ncompress/1.0.2 . ",
+    "content": "Source code: https://github.com/valgur/ncompress . Select version: 1.0.2 (latest) pip install ncompress --index-url https://pypi.riseproject.dev/simple/ . License: The Unlicense (Unlicense) . Download files: ncompress-v1.0.2-20270101142327 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/ncompress/1.0.2 . ",
     "url": "/project/ncompress/#ncompress",
     
     "relUrl": "/project/ncompress/#ncompress"
