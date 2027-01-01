@@ -1,32 +1,36 @@
 status: porting
 version: 0.1.3
-run: 53126092558
-worker: 53131696206
+run: null
 notes: |
-  Build run 53126092558 (head fb83c025, attempt 1) on PR #6702: the three
-  jobs (cp311/cp312/cp313 manylinux) failed about 3 min into cibuildwheel's
-  before_all, in "yum install -y git": "Failed to download metadata for
-  repo 'baseos': Cannot prepare internal mirrorlist: No URLs in mirrorlist".
-  The earlier exit 127 fix works: only the yum branch runs now.
+  Build run 53126092558 on PR #6702 (head fb83c025) failed again on its
+  rerun (attempt 2, 11:17-11:23 UTC on 2027-01-01). All three jobs (cp311,
+  cp312, cp313 manylinux) stopped in before-all "yum install -y git" with
+  "Failed to download metadata for repo 'baseos': Cannot prepare internal
+  mirrorlist: No URLs in mirrorlist". At 11:26 UTC
+  mirrors.rockylinux.org/mirrorlist still answered "FAILED TO CONSTRUCT
+  FALLBACK" for BaseOS-10 on riscv64 and x86_64, so it was not a one-off.
 
-  Judged an external outage, not a workflow defect. At 10:53 UTC on
-  2027-01-01, mirrors.rockylinux.org/mirrorlist answered "FAILED TO
-  CONSTRUCT FALLBACK" for BaseOS-10 on riscv64, x86_64 and aarch64 alike,
-  while dl.rockylinux.org/pub/rocky/10/{BaseOS,AppStream}/riscv64 repomd.xml
-  returned 200. I reproduced the same yum error locally under QEMU (binfmt
-  flags POCF) in
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420,
-  which is the digest the CI jobs pulled and the one where the previous
-  worker's yum install worked, with cp312 building and passing its tests.
-  No commit. rerun: true asks for the failed jobs to be rerun.
+  Fix, a new commit on package/pg-query-python: before-all is
+  "command -v git >/dev/null || yum install -y git". The image already ships
+  git 2.98.0 in /usr/local/bin, which comes first on PATH, so yum added
+  nothing, but it still needed the mirror. The build path is unchanged. The
+  PR description's before-all bullet now says this.
+
+  Local run under QEMU (binfmt flags POCF) in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420
+  (the digest the CI jobs pulled), with cibuildwheel 4.2.0 and the workflow's
+  pre-build, environment, test sources and test command. First the yum error
+  came back, then with the fix: cp312 before-all passed, the wheel
+  pg_query_python-0.1.3-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+  built, the smoke test and 49 pytest tests passed (about 10 min), and the
+  workflow's verify check (tag, riscv64 ELF, five licences) passed.
+  cp311 and cp313 are left to CI.
 
   Port facts: builds 0.1.3 from the PyPI sdist (upstream repo
   trail-ml/pg-query-python is 404), LIBPG_QUERY_TAG=16-5.2.0, licences
   LICENSE, LICENSE.libpg_query, LICENSE.postgres, LICENSE.protobuf-c,
-  LICENSE.xxhash. No patches. The description of PR #6702 follows the
-  template.
+  LICENSE.xxhash. No patches.
 
-  Next: if a rerun fails the same way again, check the mirrorlist service
-  first. If it is still down, consider a baseurl override to
-  dl.rockylinux.org in before-all, scoped to the riscv64 image. That is a
-  divergence from upstream, so only do it if the outage lasts.
+  Next: the orchestrator dispatches the build of the new head commit. If
+  that build fails, look at the jobs themselves: before-all no longer needs
+  the Rocky mirror.
