@@ -8170,7 +8170,7 @@
   },"1167": {
     "doc": "spacy-alignments",
     "title": "spacy-alignments",
-    "content": "Source code: https://github.com/explosion/spacy-alignments . Select version: 0.9.3 (latest) 0.9.2 pip install spacy-alignments --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: spacy-alignments-v0.9.3-20261101095005 . pip install spacy-alignments==0.9.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: spacy-alignments-v0.9.2-20261012131603 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/spacy-alignments/0.9.2 . ",
+    "content": "Source code: https://github.com/explosion/spacy-alignments . Select version: 0.9.3 (latest) 0.9.2 pip install spacy-alignments --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: spacy-alignments-v0.9.3-20261231235810 . pip install spacy-alignments==0.9.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: spacy-alignments-v0.9.2-20261012131603 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/spacy-alignments/0.9.2 . ",
     "url": "/project/spacy-alignments/#spacy-alignments",
     
     "relUrl": "/project/spacy-alignments/#spacy-alignments"
