@@ -1,2 +1,47 @@
-status: queued
-worker: 53115876330
+status: triaged
+version: 5.0.11
+notes: |
+  GAP: openmpi 5.0.11 (latest on PyPI) ships only
+  py3-none-{manylinux_2_28_x86_64,manylinux_2_28_aarch64,macosx_11_0_arm64,macosx_11_0_x86_64}
+  wheels, no sdist, no riscv64 wheel; pypi.riseproject.dev/simple/openmpi/ is 404. The py3-none
+  tag is honest (gotcha 81 shape): the aarch64 wheel (6 MB, 22.7 MB unpacked,
+  Root-Is-Purelib: false) is a compiled Open MPI install under openmpi-5.0.11.data/data/
+  {bin,include,lib}: libmpi.so.40, libopen-pal.so.80, lib/openmpi/{libpmix,libprrte,libhwloc,
+  libevent*,libfabric,libuc[mpst]}.so, ucx/ and libfabric/ provider plugins, ompi_info, prterun,
+  opal_wrapper, ompirun_wrapper. No Requires-Dist. One build serves every interpreter, so the
+  package file has the single 3.11:manylinux target from check_versions.py.
+  SIBLING: main already builds mpich (build-mpich.yml, same py3-none data-scheme wheel, same
+  upstream packager). Start from it: drive the manylinux_2_39_riscv64 image directly, relocate
+  the tree with in-place rpath rewrites (patchelf growth corrupts riscv64 ELFs there), bundle
+  licence files. Note the mpich PR said the recipe was not public; it is.
+  UPSTREAM RECIPE: https://github.com/mpi4py/mpi-publish (BSD-3-Clause, maintainer Lisandro
+  Dalcin, who is the PyPI maintainer of openmpi). .github/workflows/cd-wheel.yml runs
+  bootstrap.sh then cibuildwheel (cibuildwheel.toml: build cp315-*, archs native, skip musllinux,
+  before-all cibw-build-mpi.sh, before-build cibw-patch-cmd.sh, repair cibw-repair.sh,
+  test cibw-check-mpi.sh) on ubuntu-26.04 and ubuntu-26.04-arm. bootstrap.sh downloads
+  https://download.open-mpi.org/release/open-mpi/v5.0/openmpi-5.0.11.tar.gz (HTTP 200), extracts
+  the 3rd-party/*.tar.* (hwloc, libevent, openpmix, prrte), appends *_CFLAGS_BEFORE_PICKY lines
+  to three Makefile.in, and on Linux adds libfabric 2.5.1 and UCX 1.20.1 release tarballs into
+  3rd-party/. patches/ has openmpi patches only for 3.1.6 and 5.0.4, none for 5.0.11.
+  cibw-build-mpi.sh configures Open MPI with --prefix=/opt/openmpi, internal hwloc/libevent/
+  pmix/prrte, --with-ucx/--with-ofi pointing at the DESTDIR builds, --without-psm2/verbs/cuda/
+  rocm, --disable-dlopen --disable-static --disable-oshmem --disable-pci --disable-doc
+  --enable-mpi-fortran=mpifh (needs gfortran), then fixes up ucx/ofi layouts and rpaths.
+  It installs rdma-core-devel only when PLATFORM_ID is platform:el8, so on the el10-based
+  riscv64 image verbs/efa providers are simply not built, same as the mpich port.
+  RISCV64 FEASIBILITY: UCX v1.20.1 has src/ucs/arch/rv64; libfabric and Open MPI (C11/GCC
+  atomics) build on riscv64 in Debian/Fedora. No CUDA/x86/proprietary path is mandatory.
+  Risk: UCX on riscv64 is less exercised; if it fails, dropping UCX (as the mpich port did)
+  is a documented divergence, not a blocker. Also watch the opal_wrapper/ompirun_wrapper
+  relocation (upstream ompi-wrapper.c) and Fortran mpifh.
+  TESTS upstream runs: wheel-check.sh, then wheel-test.sh: install the wheel in a venv,
+  cibw-check-mpi.sh (ompi_info --version, compile and run a helloworld with mpicc), then
+  pip install mpi4py and mpiexec -n 1 python -m mpi4py --mpi-library/--mpi-std-version/
+  --mpi-lib-version, mpiexec -n 3 python -m mpi4py.bench helloworld and ringtest. mpi4py 4.1.2
+  riscv64 wheels exist on pypi.riseproject.dev (cp312-cp314, cp314t), so use the paired
+  PIP_EXTRA_INDEX_URL/PIP_PREFER_BINARY and a cp312+ interpreter for that test; run as root
+  needs --allow-run-as-root or OMPI_ALLOW_RUN_AS_ROOT(_CONFIRM)=1.
+  LICENSE: LicenseRef-OpenMPI, as upstream's wheel metadata: LICENSE at v5.0.11 is Open MPI's
+  BSD-3-style licence plus the MPICH-derived notice and government licence, not a single SPDX
+  id. The wheel ships LICENSE plus LICENSE.{hwloc,libevent,ofi,openpmix,prrte,treematch,ucx};
+  bundle the same set, plus the licence of any system library grafted in.
