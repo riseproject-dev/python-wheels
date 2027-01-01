@@ -1,0 +1,8 @@
+package-name: polars-iceberg
+source-code: https://github.com/pola-rs/polars
+license: MIT
+versions:
+- version: 0.1.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
