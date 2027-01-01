@@ -1,20 +1,19 @@
 status: backfilling
-run: 53189469138
-worker: 53192456160
+run: null
 notes: |
-  Run 53176587737 (attempt 1): all four build jobs (cp311..cp314 manylinux)
-  failed in cibuildwheel's test step at "pip install <wheel>": no riscv64
-  wheel for orjson>=3.11.6 (from versions: none). Cause: the migration to
-  _build-cibuildwheel.yml (d4225b571, 2026-11-20) moved the pip settings to
-  cibw-environment-linux, and CIBW_ENVIRONMENT_LINUX replaces the reusable
-  workflow's CIBW_ENVIRONMENT, so PIP_EXTRA_INDEX_URL (RISE index) was lost.
-  With PIP_ONLY_BINARY=orjson, PyPI alone has no riscv64 orjson.
-  Fix (the "navconfig: fix build" commit of this run): PIP_EXTRA_INDEX_URL is
-  back in cibw-environment-linux. This is the first fix for this problem.
-  Local check in porting-agent ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
-  (QEMU): the old env reproduces the pip error; the new env resolves
-  orjson-3.13.0-cp311 from the RISE index; cibuildwheel 4.2.0 cp311 with the
-  workflow's env and test command built, installed and ran pytest: 122
-  passed, 6 deselected (7 min).
-  Next: the orchestrator dispatches the build of 3.0.0 on main. The pytomlpp
-  1.1.0 cp311 wheel it needs is on the RISE index (it installed locally).
+  Run 53189469138 (attempt 1): all four build jobs (cp311..cp314 manylinux)
+  built and installed the wheel (orjson etc. now resolve from the RISE index,
+  so the fix 1c41273fa for the earlier run 53176587737 worked), then failed
+  in the test step with "ERROR: file or directory not found: tests" (pytest
+  exit 4). Cause: _build-cibuildwheel.yml stages test-sources under the
+  package directory, test_cwd/navconfig/tests, but the test command ran
+  "pytest tests" from test_cwd. A different problem from the first fix.
+  Fix (the "navconfig: fix build" commit of this run): the test command
+  starts with "cd navconfig". First fix for this problem.
+  Local check in porting-agent ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  (QEMU, ~12 min): published navconfig 3.0.0 cp312 wheel + test requirements
+  in a venv (pip upgraded; the image's pip 24.0 rejects manylinux riscv64
+  tags), upstream tests of tag 3.0.0 staged as in CI. Old command: same
+  pytest error, exit 4. New command: import checks ok, 122 passed,
+  6 deselected.
+  Next: the orchestrator dispatches the build of 3.0.0 on main.
