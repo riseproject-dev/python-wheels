@@ -10,6 +10,15 @@ versions:
   - python: 3.14:manylinux
   - python: 3.15:manylinux
 - version: 2.6.0
+  tag: finufft-v2.6.0-20270101044053
   files:
   - python: 3.11:manylinux
+    filename: finufft-2.6.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: b8ff7a00e0fd5dc3cff12db8f8db558a23389155d37d3e95ee1660fdfbe669ec
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: finufft-2.6.0-py3-none-musllinux_1_2_riscv64.whl
+    sha256: a7df2bef7f8c2c141493f3e4fa9e22aa2230831e37d62f30afd012f2dc03ab0c
+    platform: musllinux
+    requires-python: '>=3.10'
