@@ -1,6 +1,5 @@
 status: backfilling
 run: 53118959479
-rerun: true
 notes: |
   Run 53118959479 (attempt 1), job 164489682343 "Build akquant 0.4.39
   cp311-abi3-manylinux_riscv64" tested the polars fix (commit f1b2e30c0). That
