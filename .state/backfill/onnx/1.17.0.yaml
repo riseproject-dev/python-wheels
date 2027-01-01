@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-run: null
-blocked_on:
-- google-re2==1.1.20261208
+status: backfilling
 notes: |
   Declared 2027-01-01 for paddle2onnx 2.1.0 (blocked-on-dependency on
   onnx==1.17.0; it requires onnx>=1.16.1,<=1.17.0). The local commit
@@ -42,3 +39,5 @@ notes: |
   cp312 wheels, this version returns to backfilling and the orchestrator
   dispatches build-onnx.yml for 1.17.0. That run is the first CI run of
   the new recipe. If it fails, the repair starts from the notes above.
+
+  Unblocked by the orchestrator: google-re2==1.1.20261208 now available.

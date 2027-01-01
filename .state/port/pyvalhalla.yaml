@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 3.9.3
 notes: |
   Gap: PyPI 3.9.3 (latest, checked 2027-01-01) ships cp312-abi3 wheels for
