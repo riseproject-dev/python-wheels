@@ -1,2 +1,57 @@
-status: queued
-worker: 53111759835
+status: triaged
+version: 0.5.1
+notes: |
+  Genuine riscv64 gap. PyPI 0.5.1 (latest, uploaded 2026-12-30) ships only
+  cp39-abi3 wheels for manylinux2014 x86_64/aarch64, macOS x86_64/arm64 and
+  win_amd64, plus an sdist. It has no riscv64 or musllinux wheel and no
+  py3-none-any wheel. pypi.riseproject.dev has nothing for it (404). There is
+  no PR on package/betteroffice-pptx and no build workflow on main.
+
+  Source: https://github.com/openooxml/betteroffice, a monorepo with a release
+  train. Python 0.5.1 is tag v0.8.1 (commit 6de5941dd46d, "chore: release
+  (#3679)"). bindings/python-pptx/Cargo.toml there has version 0.5.1, and
+  v0.8.0 has 0.5.0. The tag has no python-specific name: map the PyPI version
+  to the v0.8.x tag by reading bindings/python-pptx/Cargo.toml. The sdist's
+  pyproject.toml matches the tag's, except that maturin sdist adds
+  manifest-path = "bindings/python-pptx/Cargo.toml".
+  License: Apache-2.0 (bindings/python-pptx/LICENSE and pyproject at the tag).
+  The wheel also statically links a vendored zstd decoder (BSD-3-Clause) and
+  the wuff crate (MIT). Their texts are shipped through license-files
+  (licenses/, NOTICE, THIRD-PARTY-NOTICES.md).
+
+  Build: maturin (>=1.7,<2.0), pyo3 0.29 with abi3-py39, so the target is
+  3.11-abi3:manylinux. Build it with the cp311 abi3 floor (for example the
+  PYO3 abi3-py311 feature or the maturin equivalent), and assert that the
+  wheel tag is cp311-abi3, never a renamed cp39 wheel. Upstream recipe:
+  .github/workflows/python-dist.yml (called by release.yml and
+  publish-python-binding.yml with binding=pptx). It runs
+  PyO3/maturin-action `build --release --out dist`, manylinux 2014, in
+  bindings/python-pptx. The Rust toolchain is pinned by the repo-root
+  rust-toolchain.toml (channel 1.100.1, edition 2024). Build from the
+  checkout: the sdist carries no rust-toolchain.toml. The lockfile is
+  bindings/Cargo.lock.
+  Crate audit (bindings/Cargo.lock, 183 crates): pure Rust (pyo3,
+  tiny-skia, resvg/usvg, rustybuzz/harfrust, skrifa, image, zip, zlib-rs,
+  yrs and others). There is no ring, aws-lc, openssl, v8 or other asm or
+  prebuilt native crate. The one C code is
+  crates/betteroffice-fonts/build.rs, which compiles the vendored zstd
+  decoder (vendor/zstd/zstddeclib.c) with cc. It is portable C. No prebuilt
+  binaries are in the sdist.
+
+  Runtime deps: betteroffice-fonts-latin==0.4.2, betteroffice-fonts-intl==0.4.2
+  and betteroffice-fonts-cjk==0.4.2. All three are py3-none-any on PyPI and
+  need no port. Build dep: maturin 1.17.3 has a
+  py3-none-manylinux_2_31_riscv64 wheel on PyPI.
+  Test (upstream "load" job): python -I scripts/python_font_packs.py --out
+  font-packs; pip install --only-binary :all: --find-links font-packs <wheel>;
+  pip install pytest; then from an empty directory, with PYTHONUTF8=1, run
+  python -m pytest -q bindings/python-pptx/tests. The font packs are also on
+  PyPI as py3-none-any wheels, so installing them from PyPI is an option.
+
+  Sibling: betteroffice-xlsx comes from the same repo and the same
+  python-dist.yml. It is being triaged separately. Each binding is its own
+  maturin build with its own sdist, so the ports are independent. Reuse the
+  workflow shape between them.
+  Risks: a large Rust build (about 183 crates with a release profile) on
+  riscv64 takes time, but this is a single abi3 job. The test suite may
+  need repo-root fixtures from the checkout.
