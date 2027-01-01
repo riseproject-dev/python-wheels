@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- ray
+status: queued
 notes: |
   Genuine gap. transferqueue 0.2.0 (latest on PyPI) ships only
   cp310-abi3-manylinux_2_28 x86_64/aarch64 wheels plus an sdist. The wheel
@@ -36,3 +34,5 @@ notes: |
   maintainer to add cp311-cp311 to the loop in build-ray.yml and to rebuild a
   ray version. No backfill alone fills the 3.11 slot, since the workflow never
   builds it.
+
+  Unblocked by the orchestrator: ray now available.
