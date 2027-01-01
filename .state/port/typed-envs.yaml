@@ -1,5 +1,43 @@
-status: queued
-worker: 53132101278
+status: triaged
+version: 0.2.4
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - typed-envs==0.2.4, for ypricemagic
+  Genuine gap. typed-envs 0.2.4 (latest on PyPI, requires-python >=3.9,<4) ships
+  only mypyc-compiled wheels: cp39-cp314 and cp314t for manylinux x86_64,
+  musllinux x86_64, macOS arm64 and Windows, plus an sdist. There is no
+  py3-none-any wheel, no riscv64 wheel on PyPI, nothing on pypi.riseproject.dev
+  (404), no build workflow on main and no package/typed-envs pull request.
+  ypricemagic (blocked-on-dependency) waits for typed-envs==0.2.4: it pins it in
+  its build-system requires.
+
+  Source: https://github.com/BobTheBuidler/typed-envs, tag v0.2.4 (b3eca141).
+  Build: setuptools + mypyc, the gotcha 28 shape (mypyc by default). setup.py
+  calls mypycify on CPython for typed_envs/{__init__,_typed,ENVIRONMENT_VARIABLES,
+  registry,typing}.py with group_name=typed_envs, so the wheel holds
+  typed_envs__mypyc.cpython-3XX-*.so plus one .so per compiled module
+  (_env_var.py, factory.py and mypy_plugin.py stay pure). build-system requires
+  pins mypy[mypyc]==1.19.1, setuptools, wheel and typing_extensions>=4.7. No
+  [tool.cibuildwheel] table. Upstream .github/workflows/release.yaml runs plain
+  `python -m cibuildwheel --output-dir wheelhouse` on ubuntu/macos/windows with
+  CIBW_ENVIRONMENT SETUPTOOLS_SCM_PRETEND_VERSION=<version> (unused: the version
+  is hard-coded in setup.py) and no test command. pytest.yaml runs
+  `pip install .` then `pytest` (3.9-3.14, 3.13t, 3.14t); tests/ has
+  test_typed_envs.py, test_factory.py and test_mypy_plugin.py, the last one
+  importorskips mypy.api. Prove the wheel is compiled: typed_envs.__file__ ends
+  with .so. The repo commits a stale build/ directory with generated C; build
+  from the checkout and let mypyc regenerate it.
+
+  Dependencies (all available for every target): runtime typing_extensions
+  (pure). Build: mypy 1.19.1 (py3-none-any), mypy_extensions and pathspec
+  (pure), librt (PyPI 0.17.0 has riscv64 manylinux_2_34 and musllinux_1_2 wheels
+  for cp311-cp314 and cp314t), setuptools, wheel. Test: pytest (pure).
+
+  License: MIT, declared as license="MIT" in setup.py at the tag and as
+  License: MIT in the wheel METADATA. Risk: the repository has no LICENSE file
+  at the tag or in its history (GitHub license API 404), and the upstream wheels
+  ship no licence file in dist-info. This is a declared grant, unlike gotcha
+  646. The port has to add the MIT text as a patch under
+  patches/typed-envs/0.2.4/ (patching-and-licensing.md: a missing LICENSE) with
+  an Upstream-Status of To upstream, so that the wheel carries it.
+
+  Targets from check_versions.py --python-targets: 3.11-3.14 and 3.14t, each for
+  manylinux and musllinux (10 rows).
