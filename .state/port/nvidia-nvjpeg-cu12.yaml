@@ -1,2 +1,8 @@
-status: queued
-worker: 53104286092
+status: blocked
+notes: |
+  Triaged 2027-01-01 against live PyPI 12.4.0.76 (LicenseRef-NVIDIA-Proprietary, Requires-Python >=3, homepage https://developer.nvidia.com/cuda-zone, no source repository).
+  main has no build-nvidia-nvjpeg-cu12.yml, no package/nvidia-nvjpeg-cu12 branch or PR exists, and pypi.riseproject.dev/simple/nvidia-nvjpeg-cu12/ returns 404.
+  Genuine gap, but no valid port is possible. PyPI ships only py3-none wheels for manylinux2014 x86_64, manylinux2014 aarch64 and win_amd64, no sdist. The x86_64 wheel holds only nvidia/nvjpeg/include/nvjpeg.h and the prebuilt closed-source nvidia/nvjpeg/lib/libnvjpeg.so.12 (CUDA JPEG library) under NVIDIA's CUDA Toolkit EULA; there is nothing to compile. The `-cu12` suffix is a CUDA toolkit selector (gotcha 387).
+  NVIDIA's CUDA redistrib manifests list libnvjpeg only for linux-x86_64, linux-sbsa, linux-aarch64 (12.x) and windows: redistrib_12.9.1.json has 12.4.0.76 for linux-x86_64/linux-sbsa/linux-aarch64/windows-x86_64, and the latest redistrib_13.5.1.json has no linux platform besides x86_64 and sbsa. No riscv64 payload, CUDA toolkit or driver exists, and the library needs an NVIDIA GPU.
+  Same shape as nvidia-npp-cu12 and nvidia-libnvcomp-cu12 (both blocked). It is an optional extra of nvidia-nvimgcodec-cu12, itself blocked.
+  Reconsider only if NVIDIA publishes a linux-riscv64 CUDA redistributable of libnvjpeg. No package file was written.
