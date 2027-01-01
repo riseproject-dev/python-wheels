@@ -1,3 +1,21 @@
 status: backfilling
-run: 53094336563
-worker: 53112667553
+run: null
+notes: |
+  Run 53094336563 (attempt 1): only job 164412909686
+  (cp312-manylinux_riscv64) failed, after about 52 min, in cibuildwheel's test
+  step: test_trainer, test_trainer_composition_model and
+  test_wandb_log_frequency failed with val e_MAE NaN ("Exit due to NaN").
+  Cause: the tests split 20 structures with an unseeded random.shuffle into a
+  one-structure val set, and structure 10 has a NaN energy. When it lands in
+  val (about 1 in 20), CombinedLoss takes the MAE of an empty tensor, which is
+  NaN. This is not a riscv64 or numpy issue: cp311 passed the same tests.
+  Fix: patches/chgnet/0.4.2/0002 backports upstream 507d987 (#255), which
+  gives a zero loss and MAE for a target with no valid label. This is the first
+  fix for this problem.
+  Local check: porting image linux/riscv64
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571,
+  CPython 3.12 with the CI job's dependency versions, and a pytest plugin that
+  forces structure 10 into val. tests/test_trainer.py with patch 0001 only
+  failed the same 3 tests; with 0001 and 0002, 5 passed (3m20s).
+  Next: the orchestrator rebuilds 0.4.2. If the trainer tests still fail, look
+  at that run's log; the other 292 tests passed in 53094336563.
