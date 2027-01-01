@@ -1,0 +1,8 @@
+package-name: tree-sitter-solidity
+source-code: https://github.com/JoranHonig/tree-sitter-solidity
+license: MIT
+versions:
+- version: 1.2.13
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
