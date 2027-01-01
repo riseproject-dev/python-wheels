@@ -1,0 +1,290 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheels` job of
+# https://github.com/sqlstack-io/fensu/blob/main/.github/workflows/publish.yml
+name: Build fensu-cli wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/fensu-cli.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-fensu-cli.yml'
+      - 'docs/packages/fensu-cli.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: fensu-cli
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build fensu-cli ${{ matrix.version }} manylinux_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      FENSU_CLI_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout fensu v${{ env.FENSU_CLI_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: sqlstack-io/fensu
+          ref: v${{ env.FENSU_CLI_VERSION }}
+          persist-credentials: false
+
+      - name: Check the checkout is the requested version
+        run: grep -q "^version = \"${FENSU_CLI_VERSION}\"" packages/fensu-cli/pyproject.toml
+
+      # Upstream's wheel ships no licence: LICENSE sits at the repository root,
+      # outside packages/fensu-cli where maturin looks for it.
+      - name: Add the licence to the wheel
+        run: cp LICENSE packages/fensu-cli/
+
+      # `[tool.maturin] bindings = "bin"`: the wheel is one compiled executable,
+      # so a single build covers every interpreter.
+      - name: Build native CLI wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          command: build
+          rust-toolchain: 1.95.0
+          target: riscv64gc-unknown-linux-gnu
+          args: --release --out ../../dist --interpreter python3.12
+          manylinux: '2_39'
+          container: quay.io/pypa/manylinux_2_39_riscv64
+          working-directory: packages/fensu-cli
+          before-script-linux: git config --global --add safe.directory "*"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          enable-cache: false
+
+      # dist/ belongs to the container's root user, so retag a copy.
+      - name: Retag native CLI wheel as interpreter-agnostic
+        run: |
+          set -euo pipefail
+          mkdir wheelhouse
+          cp dist/fensu_cli-*.whl wheelhouse/
+          for wheel in wheelhouse/*.whl; do
+            uvx --from wheel wheel tags --python-tag py3 --abi-tag none --remove "$wheel"
+          done
+          ls -l wheelhouse
+
+      - name: Check wheel contents
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          whl = wheels[0]
+          version = os.environ["FENSU_CLI_VERSION"]
+          name = os.path.basename(whl)
+          assert name.startswith(f"fensu_cli-{version}-py3-none-manylinux_"), name
+          assert name.endswith("_riscv64.whl"), name
+          with zipfile.ZipFile(whl) as zf:
+              names = zf.namelist()
+              exe = zf.read(f"fensu_cli-{version}.data/scripts/fensu")
+          assert exe[:4] == b"\x7fELF" and int.from_bytes(exe[18:20], "little") == 0xF3, "not a riscv64 ELF"
+          assert f"fensu_cli-{version}.dist-info/licenses/LICENSE" in names, names
+          print(name, "ok")
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: fensu-cli-${{ env.FENSU_CLI_VERSION }}-manylinux_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test fensu-cli ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      FENSU_CLI_VERSION: ${{ matrix.version }}
+      # Without this uv would reuse the runner image's system CPython.
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: fensu-cli-${{ env.FENSU_CLI_VERSION }}-${{ matrix.platform }}_riscv64
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install --reinstall --no-index --find-links . "fensu-cli==${FENSU_CLI_VERSION}"
+
+      # Upstream has no wheel-level test: its crates/fensu-cli/tests are Rust
+      # integration tests that drive the built executable. Replay two of them
+      # against the installed one.
+      - name: Test wheel
+        env:
+          NO_COLOR: '1'
+        run: |
+          set -euo pipefail
+          fensu --version | grep -F "${FENSU_CLI_VERSION}"
+          fensu --help | grep '^Usage: fensu' >/dev/null
+
+          # tests/init: sveltekit_only_repository_writes_explicit_web_target
+          web=$(mktemp -d)
+          mkdir -p "$web/src"
+          echo 'export default {};' > "$web/svelte.config.js"
+          echo '{"devDependencies":{"@sveltejs/kit":"latest"}}' > "$web/package.json"
+          echo '{}' > "$web/tsconfig.json"
+          (cd "$web" && FENSU_PYTHON="$web/missing-python" fensu init --yes --no-skills)
+          printf '%s\n' \
+            '[targets.web]' \
+            'analyzer = "svelte"' \
+            'root = "."' \
+            'roots = ["src"]' \
+            'tests = []' \
+            'tooling = []' \
+            'test_layout = "mirrored"' \
+            'rule_packs = ["sveltekit"]' \
+            'select = ["FPSK"]' \
+            '[targets.web.thresholds]' \
+            'max_entry_statements = 40' \
+            'max_entry_distinct_calls = 20' \
+            'max_entry_locals = 20' \
+            'max_function_statements = 70' > "$web/expected.toml"
+          diff -u "$web/expected.toml" "$web/fensu.toml"
+          printf '# Fensu\n.fensu/cache/\n' | diff -u - "$web/.gitignore"
+          test ! -e "$web/src/web/__init__.py"
+
+      - name: Test duplicate detection
+        env:
+          NO_COLOR: '1'
+        run: |
+          set -euo pipefail
+          # tests/dupes: rust exact and renamed clones are linked, unrelated code is not
+          repo=$(mktemp -d)
+          mkdir -p "$repo/crates/shop/src"
+          printf '%s\n' '[targets.rust]' 'analyzer = "rust"' 'roots = ["crates"]' 'tests = []' 'tooling = []' 'rule_packs = ["rust"]' 'select = ["FPRS"]' > "$repo/fensu.toml"
+          cat > "$repo/crates/shop/src/orders.rs" <<'RS'
+          pub fn summarize_orders(orders: &[Order], threshold: u64) -> Summary {
+              let mut total = 0;
+              let mut count = 0;
+              let mut skipped = Vec::new();
+              for order in orders {
+                  if order.amount > threshold {
+                      total += order.amount;
+                      count += 1;
+                  } else {
+                      skipped.push(order.identifier.clone());
+                      record_skip(order, "below threshold");
+                  }
+              }
+              let average = if count > 0 { total / count } else { 0 };
+              let report = Summary { total, count, average, skipped };
+              publish_summary(&report, "orders");
+              report
+          }
+          RS
+          cp "$repo/crates/shop/src/orders.rs" "$repo/crates/shop/src/billing.rs"
+          cat > "$repo/crates/shop/src/customers.rs" <<'RS'
+          pub fn summarize_customers(customers: &[Customer], limit: u64) -> Totals {
+              let mut amount_sum = 1;
+              let mut seen = 1;
+              let mut ignored = Vec::new();
+              for customer in customers {
+                  if customer.balance > limit {
+                      amount_sum += customer.balance;
+                      seen += 2;
+                  } else {
+                      ignored.push(customer.reference.clone());
+                      record_skip(customer, "under limit");
+                  }
+              }
+              let mean = if seen > 1 { amount_sum / seen } else { 1 };
+              let result = Totals { amount_sum, seen, mean, ignored };
+              publish_summary(&result, "customers");
+              result
+          }
+          RS
+          cat > "$repo/crates/shop/src/inventory.rs" <<'RS'
+          pub fn restock_products(inventory: &mut Vec<Product>, supplier: &Supplier) -> usize {
+              let mut remaining = 0;
+              while let Some(product) = inventory.pop() {
+                  match supplier.order(&product.sku, product.minimum.saturating_sub(product.quantity)) {
+                      Ok(receipt) => println!("ordered {}", receipt.number),
+                      Err(error) => {
+                          eprintln!("restock failed for {}: {error}", product.sku);
+                          remaining += 1;
+                      }
+                  }
+              }
+              remaining
+          }
+          RS
+          (cd "$repo" && FENSU_PYTHON="$repo/missing-python" fensu dupes --json) > "$repo/dupes.json"
+          python3 - "$repo/dupes.json" <<'PY'
+          import json, sys
+          report = json.load(open(sys.argv[1]))
+          links = set()
+          for cluster in report["clusters"]:
+              members = cluster["members"]
+              for link in cluster["links"]:
+                  pair = sorted((members[link["left"]]["path"], members[link["right"]]["path"]))
+                  links.add((*pair, link["category"]))
+          print(sorted(links))
+          assert ("crates/shop/src/billing.rs", "crates/shop/src/orders.rs", "exact") in links, links
+          assert ("crates/shop/src/customers.rs", "crates/shop/src/orders.rs", "renamed") in links, links
+          assert not any("inventory.rs" in path for link in links for path in link[:2]), links
+          PY
+
+  publish:
+    name: Publish fensu-cli ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: fensu-cli
+      version: ${{ matrix.version }}
