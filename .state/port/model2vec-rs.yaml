@@ -1,32 +1,24 @@
 status: porting
 version: 0.6.1
 run: 53119601143
-worker: 53139107779
+rerun: true
 notes: |
-  Port implemented on package/model2vec-rs (one commit): .github/workflows/build-model2vec-rs.yml
-  and patches/model2vec-rs/0.6.1/0001-python-Cargo.toml-bump-abi3-floor-to-py311.patch. No PR
-  existed before this run; the last step opens the draft PR. PyPI latest is still 0.6.1
-  (cp310-abi3 x86_64/aarch64 manylinux_2_28 + musllinux_1_2, no riscv64);
-  pypi.riseproject.dev/simple/model2vec-rs/ is 404.
+  PR #6704 (draft) carries the one port commit: .github/workflows/build-model2vec-rs.yml and
+  patches/model2vec-rs/0.6.1/0001-python-Cargo.toml-bump-abi3-floor-to-py311.patch. No review
+  or comment feedback. PyPI latest is 0.6.1 (cp310-abi3 x86_64/aarch64 only, no riscv64).
 
-  Shape: _build-cibuildwheel.yml from the py-v<version> tag, cibw-package-dir python (maturin,
-  pyproject in python/), rustup in before-all, MATURIN_PEP517_ARGS=--locked (python/Cargo.lock is
-  in sync: cargo metadata --locked passes after the patch). The patch turns pyo3 abi3-py310 into
-  abi3-py311, so the wheel is genuinely cp311-abi3 (abi3audit --strict: baseline 3.11, no
-  violations). pre-build copies LICENSE into python/ so maturin ships it (upstream wheels have
-  none). CIBW_ENVIRONMENT_LINUX replaces the shared CIBW_ENVIRONMENT, so it repeats
-  PIP_EXTRA_INDEX_URL plus PIP_PREFER_BINARY=1; without them the test install built PyPI's
-  numpy 2.4.6 sdist instead of RISE's numpy 2.4.3 wheel. Tests: upstream's python -m pytest tests
-  from python/, with tests/fixtures staged beside it.
+  Build run 53119601143 (attempt 1, head 179c6fd58): the cp311-abi3-manylinux_riscv64 leg
+  built and passed in 25 min. The cp311-abi3-musllinux_riscv64 leg compiled every dependency,
+  then went silent at "Compiling model2vec-rs v0.6.1" (09:51) until timeout-minutes: 180
+  cancelled it (12:32). That is the musl-hosted rustc wedge of gotcha 636 (two earlier cases
+  cleared by one rerun). The same leg with the same workflow built and passed 97/97 under QEMU
+  in the earlier local validation (porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5),
+  so the wedge is not deterministic. This run committed nothing and asked for one rerun of
+  the failed job.
 
-  Local validation (porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5,
-  linux/riscv64, QEMU binfmt flags POCF, driving cibuildwheel 4.2.0 via the Docker socket):
-  cp311-musllinux_riscv64 with the final workflow settings built, repaired to
-  musllinux_1_2_riscv64 and passed 97/97 tests in 50 min. cp311-manylinux_riscv64 built and
-  repaired to manylinux_2_34/2_39 in about 45 min; the first run lacked the index settings, so its
-  wheel was tested separately in manylinux_2_39_riscv64 with them: 97/97 passed, numpy 2.4.3
-  from RISE. Left to CI: both legs on the riscv64 runners and the publish dry run.
-
-  Next: the orchestrator dispatches the build of 0.6.1 on the PR branch. If a leg is red, read
-  its log; a musl leg that wedges inside rustc is worth one rerun before anything else.
+  Next: if the rerun of the musl leg is green, the PR is ready to merge. If it wedges or
+  segfaults again in the same crate, treat it as gotcha 639 (musl-hosted rustc unreliable on
+  the final cdylib): try CARGO_BUILD_JOBS or look for the rustc deadlock first, and otherwise
+  ask the maintainer before dropping musllinux. Keep timeout-minutes so a wedge fails on its
+  own. About 2x the manylinux leg (about 60 min) would free the runner sooner.
