@@ -1,2 +1,48 @@
-status: queued
-worker: 53110008399
+status: triaged
+version: 0.5.1
+notes: |
+  Gap: PyPI 0.5.1 ships cp39-abi3 wheels for manylinux2014 x86_64/aarch64,
+  macOS and Windows, plus an sdist; no riscv64 wheel on PyPI, none on
+  pypi.riseproject.dev (404). No pull request on package/betteroffice-xlsx.
+  Target: 3.11-abi3:manylinux (upstream cp39-abi3 clamped to the floor).
+  The port must make maturin/pyo3 genuinely target the 3.11 limited API
+  (e.g. pyo3 abi3-py311 feature or PYO3_ABI3 / --compatibility settings) and
+  assert the cp311-abi3 tag; never rename a cp39-abi3 wheel.
+
+  Build system: maturin (pyproject requires maturin>=1.7,<2.0; upstream
+  built 0.5.1 with maturin 1.17.1), manifest-path
+  bindings/python-xlsx/Cargo.toml, python-source python/, module
+  betteroffice_xlsx._betteroffice_xlsx, features pyo3/extension-module,
+  strip = true. Pure Rust (edition 2024, resolver 3: needs a recent stable
+  Rust) except crates/betteroffice-fonts/build.rs, which compiles the
+  vendored zstd decompressor amalgamation (vendor/zstd/zstddeclib.c) with
+  the cc crate; no arch-specific code beyond wasm32 cfgs. bindings/Cargo.lock
+  has ~150 common crates (pyo3, image, tiny-skia, rustybuzz, skrifa, zip,
+  zlib-rs, flate2, sha2/cpufeatures, nix, libc); nothing known to lack
+  riscv64. One git dependency: yrs patched to
+  github.com/openooxml/y-crdt rev 5349f4e1 (needs network at build time).
+  Release profile: opt-level 3, lto = true; expect a long link on riscv64.
+
+  Upstream recipe: monorepo github.com/openooxml/betteroffice,
+  .github/workflows/python-dist.yml (called from release.yml with
+  github.sha, changesets-driven; there is no per-release git tag for the
+  Python binding, only @betteroffice/* npm tags). It runs
+  PyO3/maturin-action `build --release --out dist`, manylinux 2014, in
+  working-directory bindings/python-xlsx. The PyPI sdist is self-contained
+  (Cargo.toml workspace, crates/, bindings/, python/, licenses/) and is the
+  practical source to build 0.5.1 from.
+
+  Tests (upstream "load" job): install the wheel with font packs
+  (scripts/python_font_packs.py builds them; on PyPI they are
+  betteroffice-fonts-latin/intl/cjk==0.4.2, all py3-none-any), pip install
+  pytest, then from $RUNNER_TEMP with PYTHONUTF8=1 run
+  python -m pytest -q bindings/python-xlsx/tests (tests are in the sdist).
+
+  Dependencies: runtime requires exactly betteroffice-fonts-latin,
+  -intl and -cjk ==0.4.2, all py3-none-any: no port needed. Build: maturin
+  (riscv64 wheels available), Rust toolchain, C compiler. Test: pytest (pure).
+
+  License: Apache-2.0 (LICENSE in sdist and repo; pyproject license =
+  "Apache-2.0"). Bundled: Carlito font OFL-1.1, zstd decoder BSD-3-Clause,
+  wuff MIT, declared in license-files and THIRD-PARTY-NOTICES.md, all
+  shipped in the wheel's dist-info.
