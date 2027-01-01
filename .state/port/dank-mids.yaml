@@ -1,5 +1,51 @@
-status: queued
-worker: 53131484867
+status: blocked-on-dependency
+blocked_on:
+- ez-a-sync==0.34.2
+- typed-envs==0.2.4
+- evmspec==0.5.2
+- async-lru-threadsafe==2.0.5
+- safe-pysha3==1.0.7
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - dank-mids==4.20.215, for ypricemagic
+  Genuine gap. dank-mids 4.20.216 is the latest on PyPI (requires-python
+  >=3.10,<3.14). It ships mypyc-compiled cp310-cp313 wheels for manylinux
+  x86_64, macOS arm64 and Windows, plus an sdist. There is no riscv64 wheel
+  on PyPI, nothing on pypi.riseproject.dev, no build workflow or package file
+  on main, and no package/dank-mids PR. Expected targets are 3.11, 3.12 and
+  3.13 manylinux only, because upstream release.yaml sets
+  CIBW_SKIP "pp* *-musllinux_* *-win32". That is 3 rows.
+  ypricemagic (blocked-on-dependency) waits for dank-mids==4.20.215. Once
+  this port lands, the backfill flow declares that version.
+
+  Source: https://github.com/BobTheBuidler/dank_mids, tag v4.20.216
+  (444169b7). LICENSE at the tag is MIT, and pyproject license = "MIT".
+  Build: hatchling with a custom hook (hatch_build.py ->
+  scripts/ci/mypyc_targets.py run_mypyc), which compiles dank_mids with
+  mypyc. mypyc type-checks with the mypy plugins typed_envs.mypy_plugin and
+  a_sync_mypy_plugin, so the build needs the [dependency-groups] build set
+  installed: mypy[mypyc]==2.2.0, ez-a-sync==0.34.2, typed-envs==0.2.4,
+  faster-eth-abi==5.2.30, faster-hexbytes==1.3.8, eth-retry==0.3.7,
+  eth-typing==5.2.1 and urllib3. The release.yaml recipe is cibuildwheel
+  v4.1.0, with
+  CIBW_TEST_REQUIRES "pytest eth-brownie==1.22.2" and CIBW_TEST_COMMAND
+  "pytest {project}/tests/compiled_imports/test_compiled_imports.py". It then
+  runs scripts/check_mypyc_wheel.py on the wheels.
+
+  Blockers: uv resolved the runtime closure for riscv64 on py3.11 and
+  py3.13. These compiled packages have no riscv64 wheel on PyPI or RISE and
+  are not on main. Each has its own queued port state file:
+  - ez-a-sync 0.34.2 (runtime, pinned in the build group)
+  - typed-envs 0.2.4 (runtime ==pin, build)
+  - evmspec 0.5.2 (runtime)
+  - async-lru-threadsafe 2.0.5 (via ez-a-sync)
+  safe-pysha3 1.0.7 (via evmspec) is declared on main but still pending: its
+  3.11 and musllinux slots are empty.
+  The test dependency eth-brownie==1.22.2 is declared on main and still
+  pending (backfill state file).
+  Already available: cchecksum, librt, cytoolz, bitarray, msgspec, regex,
+  pydantic-core (PyPI riscv64); faster-eth-abi, faster-eth-utils,
+  faster-hexbytes, ckzg, pycryptodome (RISE). aiohttp, multidict, yarl,
+  frozenlist, propcache and mypy have py3-none-any wheels. The rest are pure
+  Python.
+
+  Triage again once the entries above are available. Then write the package
+  file with check_versions.py --python-targets.
