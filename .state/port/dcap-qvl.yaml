@@ -1,2 +1,58 @@
-status: queued
-worker: 53126033837
+status: triaged
+version: 0.7.1
+notes: |
+  Gap: dcap-qvl 0.7.1 (latest on PyPI, uploaded 2026-11-03) ships
+  cp38-abi3 wheels for manylinux2014 and musllinux_1_1 x86_64/aarch64,
+  macOS and Windows, plus an sdist. No riscv64 wheel on PyPI, nothing on
+  pypi.riseproject.dev (404), no build workflow on main, no
+  package/dcap-qvl pull request.
+
+  Source and license: https://github.com/Phala-Network/dcap-qvl, tag
+  v0.7.1 (tag = v<version>), active (pushed 2026-12-28), not archived.
+  LICENSE at the tag is MIT (Copyright 2026 Phala Network). The Rust
+  crates vendored into the wheel are permissive (ring, aws-lc-sys are
+  ISC/Apache-2.0/OpenSSL-style; check that the licence files of
+  bundled crates are included if the port adds a licence step).
+
+  Build system: maturin (>=1.0,<2.0), PyO3 0.29 with feature
+  abi3-py38, extension module dcap_qvl._dcap_qvl, python-source =
+  "python". The Python project is python-bindings/pyproject.toml, with
+  manifest-path pointing at the root Cargo.toml; maturin features
+  "pyo3/extension-module", "python". The `python` cargo feature pulls
+  in pyo3-async-runtimes, tokio, `report` (reqwest 0.13 with rustls +
+  hickory-dns) and `ring`. Cargo.lock has ring 0.17.14, aws-lc-rs
+  1.17.3 / aws-lc-sys 0.43.0 (via rustls), cc and cmake crates: both
+  ring and aws-lc-sys support riscv64gc Linux; aws-lc-sys needs cmake
+  and a C compiler in the build container (manylinux riscv64 images
+  have them; check musllinux). No CUDA, x86 intrinsics or vendored
+  binaries.
+
+  CPython floor: upstream declares abi3-py38; the package file targets
+  3.11-abi3 (manylinux + musllinux). The port must make PyO3 really
+  compile against the 3.11 limited API (e.g. PYO3 abi3-py311 feature
+  via a patch of Cargo.toml, or a maturin/cargo feature override) and
+  assert the wheel tag cp311-abi3; never rename a cp38-abi3 wheel.
+
+  Upstream recipe: .github/workflows/python-wheels.yml at v0.7.1. Linux
+  wheels are cross-built with zig from python-bindings via
+  `uv run python scripts/build_wheels.py --platforms linux-x86_64
+  linux-aarch64 linux-x86_64-musl linux-aarch64-musl --zig
+  --install-targets --output-dir dist` (a wrapper around `maturin
+  build --release`). The sdist is `maturin sdist` in python-bindings.
+  For riscv64 a native maturin build in the manylinux/musllinux riscv64
+  container (cibuildwheel or maturin-action style) mirrors it; zig
+  cross-build is not needed.
+
+  Tests upstream runs on the wheel: test-wheels job installs the wheel
+  and runs `python tests/test_installation.py` from python-bindings.
+  python-bindings/tests also has pytest suites (test_python_bindings.py,
+  test_quote_parsing_samples.py, test_collateral_api.py,
+  test_all_async_functions.py, pytest + pytest-asyncio); some of the
+  async collateral tests may need network access to PCCS.
+
+  Dependencies: no runtime Python dependencies (requires_dist empty).
+  Build: maturin (has riscv64 wheels) and a Rust toolchain. Test:
+  pytest, pytest-asyncio (pure Python).
+
+  Risks: aws-lc-sys build on musllinux riscv64 (cmake/perl/clang
+  needs); build time of tokio + reqwest + aws-lc on riscv64 runners.
