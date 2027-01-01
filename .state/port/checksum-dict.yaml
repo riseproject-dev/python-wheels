@@ -1,37 +1,39 @@
 status: porting
 version: 2.1.16
-worker: 53147408658
+run: null
 notes: |
-  Genuine gap. checksum-dict 2.1.16 (latest on PyPI, requires-python
-  >=3.9,<3.15) ships mypyc-compiled cp39-cp314 and cp314t wheels for
-  manylinux x86_64, musllinux x86_64, macOS arm64 and Windows, plus an sdist.
-  No riscv64 wheel on PyPI, nothing on pypi.riseproject.dev (404), no build
-  workflow or package file on main, no package/checksum-dict PR. ypricemagic
-  waits for checksum-dict==2.1.16. Targets from check_versions.py: 3.11-3.14
-  and 3.14t x manylinux + musllinux (10 rows).
+  Port of checksum-dict 2.1.16, still the latest release on PyPI. This is a
+  genuine gap: PyPI has no riscv64 wheel, pypi.riseproject.dev answers 404,
+  and ypricemagic waits for checksum-dict==2.1.16. Source:
+  BobTheBuidler/checksum_dict, tag v2.1.16, MIT (LICENSE is in the wheel's
+  dist-info/licenses).
 
-  Source: https://github.com/BobTheBuidler/checksum_dict, tag v2.1.16
-  (ce350beb). LICENSE at the tag is MIT; setup.py license="MIT". Repo active,
-  not archived.
+  Commit on package/checksum-dict: .github/workflows/build-checksum-dict.yml
+  only. It is modelled on build-faster-hexbytes.yml and mirrors upstream's
+  release.yaml: cibuildwheel from the tag checkout, with
+  SETUPTOOLS_SCM_PRETEND_VERSION=<version>. The matrix comes from the setup
+  job: 10 rows, 3.11-3.14 and 3.14t, manylinux and musllinux. No patches and
+  no package file change. Every build dependency already has an upstream
+  riscv64 wheel for all 10 rows: cchecksum 0.6.0, and librt 0.17.0 for
+  mypy[mypyc]==1.19.1. mypy, eth-typing and mypy_extensions are
+  py3-none-any.
 
-  Build: setuptools + setuptools_scm + mypyc. pyproject build-system requires
-  setuptools, wheel, setuptools_scm, mypy[mypyc]==1.19.1,
-  cchecksum>=0.3.8.dev0,<1. setup.py mypycify()s checksum_dict/_utils.py,
-  base.py, default.py (strict_dunder_typing=True, group_name=checksum_dict).
-  Upstream .github/workflows/release.yaml runs cibuildwheel on ubuntu/macos/
-  windows with default selection, SETUPTOOLS_SCM_PRETEND_VERSION=<version>
-  in both env and CIBW_ENVIRONMENT (version derived from tag without 'v');
-  no CIBW test command, no pyproject [tool.cibuildwheel]. Set the pretend
-  version: the sdist/tag build otherwise relies on git metadata.
+  Tests: upstream's pytest suite needs brownie and a mainnet RPC node. Its
+  tests/test_default.py (DefaultChecksumDict(int)) segfaults on CPython
+  3.12, 3.13 and 3.14 with upstream's own x86_64 PyPI wheels and with an
+  x86_64 source build too, and passes on 3.11. That is an upstream mypyc bug,
+  not riscv64, and upstream master has no fix. So the workflow runs a
+  functional smoke test: checksum_dict.base is a .so, and ChecksumAddressDict
+  checksums keys given as a dict, as an iterable and on set/get.
 
-  Dependencies: runtime cchecksum>=0.0.3 (ships manylinux and musllinux
-  riscv64 wheels upstream for cp39-cp315 and cp314t/cp315t; depends on
-  eth-typing, py3-none-any) and mypy_extensions (pure). Build: mypy 1.19.1
-  has only py3-none-any (fine for mypyc), cchecksum as above. Nothing to
-  port first.
+  Local run: porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  under QEMU (binfmt flags POCF). pip wheel of the tag with the pretend
+  version took about 7 minutes, auditwheel gave
+  cp312-cp312-manylinux_2_31_riscv64 with the compiled checksum_dict__mypyc
+  and _utils/base/default .so files, and the workflow's exact test command
+  passed on that wheel. Everything else, including musllinux and cp314t, is
+  left to CI.
 
-  Tests: tests/ (pytest.yaml) import brownie and connect to a mainnet RPC
-  node (conftest network.connect), so they cannot run in CI here; use an
-  import smoke test of checksum_dict (ChecksumAddressDict,
-  DefaultChecksumDict) and check the compiled checksum_dict__mypyc module
-  loads.
+  Next: the orchestrator dispatches the build on the pull request branch. If
+  it fails, repair from that run.
