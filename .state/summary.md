@@ -1,13 +1,13 @@
 ## Pipeline
 
 **75.4 %** of packages ported\
-**12.20 %** of declared versions published
+**12.13 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1726 of 2288 packages ported
-- 1629 of 13351 declared versions published
-- 11704 versions of 1614 packages pending, which would queue 47713 riscv64 jobs
+- 1629 of 13425 declared versions published
+- 11778 versions of 1615 packages pending, which would queue 48051 riscv64 jobs
 
 State files:
 
@@ -73,7 +73,7 @@ State files:
 | [ez-a-sync:0.34.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ez-a-sync.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53190090087) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53196903783) | [#6728](https://github.com/riseproject-dev/python-wheels/pull/6728) |  |
 | [immunum:2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/immunum.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53194685661) |  |  |
 | [newmean-pii:1.7.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/newmean-pii.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53193838926) |  |  |
-| [parsanol:1.8.43.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/parsanol.yaml) | porting |  |  |  |  | worker launched |
+| [parsanol:1.8.43.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/parsanol.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53206830822) |  |  |
 | [pyvalhalla:3.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyvalhalla.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53184321905) |  | [#6724](https://github.com/riseproject-dev/python-wheels/pull/6724) |  |
 | [webai-provider:3.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/webai-provider.yaml) | porting | 8 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53204677224) |  | [#6730](https://github.com/riseproject-dev/python-wheels/pull/6730) |  |
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
@@ -181,4 +181,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [omega-cognitive-kernel:10.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/omega-cognitive-kernel.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/53197873631) |  | [#6726](https://github.com/riseproject-dev/python-wheels/pull/6726) | merged |
