@@ -1,2 +1,52 @@
-status: queued
-worker: 53128882198
+status: triaged
+version: 1.2.0
+notes: |
+  Gap: PyPI 1.2.0 (the only release, 2024-12-22) ships cp39-abi3 wheels for
+  manylinux x86_64/aarch64, musllinux x86_64, macOS and Windows, plus an
+  sdist. There is no riscv64 wheel, and
+  pypi.riseproject.dev/simple/tree-sitter-luau/ returns 404. origin/main has
+  no build-tree-sitter-luau.yml, and no package/tree-sitter-luau pull request
+  exists in any state. The wheel holds a real C extension (_binding, built
+  from src/parser.c, src/scanner.c and binding.c).
+
+  Source: https://github.com/tree-sitter-grammars/tree-sitter-luau, tag
+  v1.2.0 (ref a8914d6c1fc5131f8e1c13f769fa704c9f5eb02f). The repository is
+  active (last push 2026-12-28) and not archived. LICENSE at the tag is MIT
+  (Copyright (c) 2023 Amaan Qureshi). setup.py, pyproject.toml,
+  src/parser.c, src/scanner.c and bindings/python/tree_sitter_luau/binding.c
+  at the tag are byte-identical to the PyPI sdist. So the port is a plain
+  build from the checkout, with no code generation, even though publish.yml
+  passes generate: true (gotchas 114/150). The committed parser.c is
+  LANGUAGE_VERSION 14. queries/ exists and setup.py copies it into the wheel.
+  The sdist omits bindings/python/tests, so build from the checkout.
+
+  Build: setuptools>=42 and wheel (pure Python). Upstream releases through
+  publish.yml -> tree-sitter/workflows/.github/workflows/package-pypi.yml
+  (reusable cibuildwheel workflow). pyproject has [tool.cibuildwheel]
+  build = "cp39-*" and build-frontend = "build". Start from a sibling
+  build-tree-sitter-*.yml in this repo, such as build-tree-sitter-zig.yml
+  (also cp39-abi3) or build-tree-sitter-vb-dotnet.yml (3.11-abi3).
+
+  CPython floor / abi3: setup.py always defines Py_LIMITED_API=0x03090000,
+  with no free-threading check, and BdistWheel.get_tag() forces
+  ("cp39", "abi3") for every cp interpreter. The targets are
+  3.11-abi3:manylinux and 3.11-abi3:musllinux. The port needs a patch that
+  compiles against the 3.11 limited API (0x030B0000) and tags cp311-abi3,
+  and it must assert the emitted tag. The precedent is
+  patches/tree-sitter-vb-dotnet/0.3.0/0001-build-compile-against-the-CPython-3.11-limited-API.patch.
+  Never rename the wheel. There is no free-threaded upstream wheel or
+  target, so build no free-threaded job.
+
+  Dependencies: no runtime dependencies. The optional extra core =
+  tree-sitter~=0.22 is used only by the tests, and resolves to tree-sitter
+  0.27.0. It has manylinux_2_31 riscv64 wheels on PyPI for cp311-cp315 but no
+  musllinux riscv64 wheel on PyPI or RISE (.state/port/tree-sitter.yaml is
+  no-gap). A musllinux test job would build it from its sdist (plain C, no
+  system libraries). Follow how the sibling grammar workflows handle their
+  musllinux slots. This affects only the tests, not the build.
+
+  Test (gotcha 114): upstream CI runs pip install .[core] and
+  python -m unittest discover on bindings/python/tests. test_binding.py loads
+  the grammar through tree_sitter.Language, which proves that the .so loads
+  (gotcha 20). Use cibw-test-extras core, cibw-test-sources
+  bindings/python/tests and the unittest command, as the siblings do.
