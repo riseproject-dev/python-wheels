@@ -1,2 +1,52 @@
-status: queued
-worker: 53123765301
+status: triaged
+version: 1.5.2
+notes: |
+  Gap: parallax-align 1.5.2 (released 2027-01-01) ships cp310-cp313
+  manylinux_2_28 x86_64/aarch64 and macOS wheels, no riscv64 and no musllinux.
+  pypi.riseproject.dev has no parallax-align. The sdist build compiles real
+  code: setup.py builds three plain C-ABI shared libraries (not CPython
+  extensions) into parallax/_native/ (libparallax_fast.so,
+  libparallax_arrays.so, libparallax_seqcpu.so) from src/parallax/csrc/*.cpp
+  with -O3 -ffp-contract=off -fopenmp -std=c++17, loaded through ctypes by
+  _native_loader.py. The AVX2/AVX-512 paths in parallax_fast.cpp sit behind
+  #if defined(__AVX512BW__)/__AVX2__ and have scalar fallbacks; aarch64
+  wheels already build from the same source. The CUDA library
+  (libparallax_cuda.so, encoder.fatbin) is built only on Linux x86_64
+  (_maybe_build_cuda_lib returns early on other machines), so nothing CUDA is
+  involved on riscv64. Without a native lib the package falls back to numba,
+  so the riscv64 wheel must carry the .so files: build with
+  PARALLAX_REQUIRE_NATIVE=1 (cibuildwheel also sets CIBUILDWHEEL=1, which
+  turns a skipped extension into a failure).
+
+  Upstream recipe: .github/workflows/publish.yml at tag v1.5.2
+  (https://github.com/openevidence/parallax). It uses cibuildwheel v2.23 with
+  CIBW_BUILD "cp310-* cp311-* cp312-* cp313-*", CIBW_SKIP "*-musllinux_*",
+  manylinux_2_28 images, CIBW_ENVIRONMENT_LINUX PARALLAX_REQUIRE_NATIVE=1 and
+  CIBW_TEST_REQUIRES pytest. The test command is
+  "python {project}/scripts/smoke_wheel.py && pytest -q {project}/tests/",
+  and the sdist includes tests/ and scripts/smoke_wheel.py. The x86_64-only
+  before_all (NVIDIA repo, cuda-nvcc) and PARALLAX_REQUIRE_CUDA are dropped
+  for riscv64. Tag format is v<version>. Build backend: setuptools>=77
+  (pyproject.toml), requires-python >=3.10, so the targets are cp311-cp313
+  manylinux.
+
+  Dependencies: runtime numpy>=1.24 only. RISE has riscv64 manylinux numpy
+  wheels for cp311 (2.4.3), cp312 and cp313 (2.5.5). The extras torch,
+  transformers and numba are optional, and tests/conftest.py skips tests
+  whose optional package is absent; the scipy and triton imports in tests
+  are guarded. Upstream tests wheels with numpy and pytest only (pure
+  Python). Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
+  PIP_PREFER_BINARY=true in the test environment so numpy is not built from
+  source.
+
+  License: MIT (LICENSE at v1.5.2, Copyright (c) 2026 Alexander Tarashansky,
+  OpenEvidence; pyproject license = "MIT"). THIRD_PARTY_NOTICES.md credits
+  the ProstT5 weights (MIT), which are downloaded at run time and are not in
+  the wheel. The _data/*.npz/*.json tables are the project's own data.
+
+  Risks: -fopenmp needs libgomp, which auditwheel bundles. The test suite is
+  large (about 60 files, some over 100 KB) and does numeric work, so it may
+  run slowly on riscv64. Watch for scalar-path numeric divergence from
+  -ffp-contract=off expectations (see test-failures-and-flakes.md). Upstream
+  releases very often (49 releases, several a day), so new versions will
+  keep arriving.
