@@ -1,2 +1,43 @@
-status: queued
-worker: 53122146356
+status: triaged
+version: 0.3.6.post1
+notes: |
+  Genuine riscv64 gap. pyworld-prebuilt 0.3.6.post1 (latest on PyPI) ships
+  cp39-cp315t manylinux_2_24/2_28 x86_64 and aarch64 wheels, plus macOS and
+  Windows, but no riscv64 wheel and no musllinux wheel (upstream skips
+  *-musllinux*). pypi.riseproject.dev has no pyworld-prebuilt, and no PR
+  exists on package/pyworld-prebuilt. It is a fork of pyworld that exists
+  to publish wheels. The parked pyworld (.state/port/pyworld.yaml) ships no
+  Linux wheel at all, so its no-gap verdict does not apply to this fork.
+
+  Source: github.com/tsukumijima/pyworld-prebuilt, tag v0.3.6-post1
+  (version in setup.py is '0.3.6-post1', normalized to 0.3.6.post1). The
+  lib/World submodule (github.com/mmorise/World, commit d625e760) is vendored
+  in the PyPI sdist.
+  License: MIT (pyworld wrapper, LICENSE) AND BSD-3-Clause (WORLD,
+  lib/World/LICENSE.txt, modified BSD by M. Morise).
+
+  Build: setuptools plus Cython. One Extension, pyworld.pyworld, built from
+  pyworld/pyworld.pyx and lib/World/src/*.cpp (C++), with numpy headers.
+  There is no SIMD, no intrinsics and no arch-specific code in the WORLD
+  sources. build-system requires setuptools, numpy>=2 and cython.
+  Upstream recipe is .github/workflows/build-wheels.yml: it runs
+  pypa/cibuildwheel@main with checkout submodules: true,
+  CIBW_SKIP "pp* *-musllinux*" and CIBW_PROJECT_REQUIRES_PYTHON ">=3.9",
+  on ubuntu-24.04 (x86_64) and ubuntu-24.04-arm (aarch64). Check out the tag
+  with submodules, or build from the sdist, which contains lib/World.
+  Tests: upstream sets no CIBW_TEST_COMMAND and the repo has no test suite
+  (only the 'test' extra with nose). A smoke test is enough, for example:
+  import pyworld, numpy; x = numpy.random.randn(16000); f0, t =
+  pyworld.harvest(x, 16000); sp = pyworld.cheaptrick(x, f0, t, 16000);
+  ap = pyworld.d4c(x, f0, t, 16000); pyworld.synthesize(f0, sp, ap, 16000).
+
+  Dependencies: runtime numpy only. RISE has numpy riscv64 manylinux wheels
+  for cp311 (2.4.x) and for cp312, cp313, cp314, cp314t, cp315 and cp315t
+  (2.5.5), so pass PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+  and PIP_PREFER_BINARY=true to the build and test environments. cython and
+  setuptools are available as pure-Python or source builds.
+
+  Risks: the free-threaded targets (3.14t, 3.15t) come from upstream's
+  cp314t/cp315t wheels. The Cython module may emit a GIL warning at import;
+  upstream ships those wheels anyway. numpy for cp311 resolves to 2.4.x, which
+  still satisfies numpy>=2.
