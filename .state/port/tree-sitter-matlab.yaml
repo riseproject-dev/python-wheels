@@ -1,2 +1,53 @@
-status: queued
-worker: 53118317058
+status: triaged
+version: 1.3.6
+notes: |
+  Gap: PyPI 1.3.6 (latest) ships cp310-abi3 and cp314-cp314t wheels for
+  manylinux x86_64/aarch64, musllinux x86_64/aarch64, macOS and Windows,
+  plus an sdist; no riscv64 wheel. pypi.riseproject.dev has no
+  tree-sitter-matlab (404). No package/tree-sitter-matlab pull request and
+  no build-tree-sitter-matlab.yml on main. The wheel holds a real C
+  extension (tree_sitter_matlab._binding from src/parser.c, src/scanner.c
+  and bindings/python/tree_sitter_matlab/binding.c).
+
+  Source: https://github.com/acristoffers/tree-sitter-matlab, tag v1.3.6
+  (third-party repo, not the tree-sitter org; active, last push
+  2026-12-25). LICENSE at the tag is MIT (Copyright (c) 2023 Alan
+  Cristoffer). src/parser.c IS committed at the tag: parser.c, scanner.c,
+  binding.c, setup.py and pyproject.toml at the tag are byte-identical to
+  the PyPI sdist, so it is a plain build from the checkout with no
+  tree-sitter generate step (gotchas 114/242).
+
+  Build: setuptools>=42 + wheel. Upstream does NOT use the reusable
+  tree-sitter/workflows package-pypi.yml: its own .github/workflows/release.yml
+  runs `python -m cibuildwheel` (cibuildwheel==3.3.1, Python 3.14 host) on
+  ubuntu-latest/ubuntu-24.04-arm/windows/macos, with
+  [tool.cibuildwheel] build = "cp310-* cp314t-*", build-frontend = "build".
+  Start from the sibling build-tree-sitter-*.yml workflows (gotcha 150).
+
+  CPython floor / abi3: setup.py sets Py_LIMITED_API=0x030A0000 only when
+  Py_GIL_DISABLED is unset, and BdistWheel.get_tag() forces cp310-abi3 for
+  the non-free-threaded build (the free-threaded gate is correct here, so
+  cp314t is compiled against the full API and tagged cp314t). Targets:
+  3.11-abi3 manylinux/musllinux and 3.14t manylinux/musllinux (4 matrix
+  rows). The abi3 build needs a patch to compile against the 3.11 limited
+  API (0x030B0000) and tag cp311-abi3, then an assertion of the emitted tag;
+  precedent patches/tree-sitter-vb-dotnet/0.3.0/
+  0001-build-compile-against-the-CPython-3.11-limited-API.patch. Never
+  rename the wheel.
+
+  Dependencies: no runtime dependency. Build deps setuptools/wheel are pure
+  Python. Extra "core" = tree-sitter~=0.24 (test only). tree-sitter 0.27.0
+  has manylinux_2_31 riscv64 wheels on PyPI for cp311-cp315, but no
+  musllinux riscv64 wheel and no cp314t wheel on any platform (PyPI or
+  RISE). Upstream's cibuildwheel config has no test-command, so upstream
+  tests no wheel; the missing tree-sitter wheels only affect a smoke test
+  on the musllinux and cp314t rows (source build of tree-sitter from its
+  sdist, or a test limited to what can install), not the build.
+
+  Tests: bindings/python/tests/test_binding.py (unittest) loads the grammar
+  via tree_sitter.Language(tree_sitter_matlab.language()) and parses
+  sources; it also reads test/corpus/crlf.txt at the repo root
+  (Path(__file__).parents[3]), so CIBW_TEST_SOURCES must stage both
+  bindings/python/tests and test/corpus. Command as in siblings:
+  python -m unittest discover -v -s bindings/python/tests with test extra
+  core.
