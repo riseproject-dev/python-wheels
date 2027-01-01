@@ -1,2 +1,29 @@
-status: queued
-worker: 53104222207
+status: parked
+notes: |
+  Real riscv64 gap, deliberately deferred: upstream sunset and archived the project.
+
+  - PyPI latest is 2.10.3.6 (2026-02-19): sdist plus cp38-cp313 wheels for
+    manylinux x86_64, musllinux x86_64/i686, macOS arm64 and Windows. No riscv64
+    wheel on PyPI, nothing on pypi.riseproject.dev (simple/pysweph/ is 404).
+  - Source: https://github.com/sailorfe/pysweph, tag v2.10.3.6. The repository
+    was archived on 2026-12-17 with a final commit "update readme; archive repo";
+    the README now says "This project is sunset" and points users to
+    pyswisseph3 (https://github.com/aloistr/pyswisseph3), maintained by the
+    Swiss Ephemeris author. No release will follow 2.10.3.6.
+  - pysweph is a community fork of pyswisseph 2.10.3.2 (same `swisseph` C
+    extension, setuptools build of pyswisseph.c plus the vendored libswe C
+    sources, no runtime dependencies, nothing architecture-specific in
+    setup.py). pyswisseph itself is already built on main
+    (build-pyswisseph.yml), so the fork's users have the original on riscv64.
+    Its upstream test suite is declared deprecated in the README since
+    2026-02-06.
+  - License: AGPL-3.0-or-later (setup.py header) over Swiss Ephemeris, which is
+    dual AGPL / Swiss Ephemeris Professional License (LICENSE).
+  - Technically the port would be trivial (a copy of build-pyswisseph.yml with
+    cibuildwheel, cp311-cp313 manylinux and musllinux), so park rather than block.
+
+  What would change this: upstream un-archives and releases again, or a
+  maintainer decides the final 2.10.3.6 is still worth publishing; then set
+  `queued` to triage again. The successor pyswisseph3 (PyPI 3.2.1, manylinux
+  and musllinux x86_64/aarch64 only, no riscv64) has no file on main and is a
+  separate candidate for the queue.
