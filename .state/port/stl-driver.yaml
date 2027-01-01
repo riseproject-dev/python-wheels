@@ -1,5 +1,6 @@
 status: porting
 version: 37.26.1
+worker: 53131236569
 notes: |
   Genuine gap: 37.26.1 (PyPI latest, uploaded 2027-01-01) ships only
   cp310-abi3 manylinux_2_28 x86_64 and aarch64 wheels plus an sdist; no
