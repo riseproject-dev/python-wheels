@@ -54,7 +54,7 @@ jobs:
       repository: mardiros/xcomponent
       ref: v${{ matrix.version }}
       artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
-      timeout-minutes: 120
+      timeout-minutes: 180
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-before-all-linux: >-
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
