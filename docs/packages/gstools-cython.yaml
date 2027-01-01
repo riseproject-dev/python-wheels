@@ -3,14 +3,45 @@ source-code: https://github.com/GeoStat-Framework/GSTools-Cython
 license: LGPL-3.0-or-later
 versions:
 - version: 1.2.0
+  tag: gstools-cython-v1.2.0-20270101080825
   files:
   - python: 3.11:manylinux
+    filename: gstools_cython-1.2.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e0d6f11e97366cb8495e32f4dcf8a65a97a7dfd9002118a4de2c75b701bee19a
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: gstools_cython-1.2.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 7bea332e824f453de484e30b36c276ab67ca4a9b2ff7c73aba5d9a4ee6cc9e50
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: gstools_cython-1.2.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: aba2f2f3fa1d651935dde026203814388e2f35350698b9db404b3bf013ec9896
+    requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: gstools_cython-1.2.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: f306064ec11c9ce0cf07ee5485758bad39e7480d4a70ddfc5dd40f4263d57502
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: gstools_cython-1.2.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4a48ddd7118eaa3358320231cd3748c684f3f5fd5fef587735677a85cad4a69c
+    requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: gstools_cython-1.2.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: d8f8f8a57f5ed12eca34a806ba32760cfa82951ff07f4232cd60690f8a73734e
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: gstools_cython-1.2.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 60856dcff0c86ba2a0669d02955d13deaa42e9c2113543e99d4ca11c6d431f5c
+    requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: gstools_cython-1.2.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 285203beefab2018c3ca04de4f8c288127462b2a81278ff0ed3314b64f815f33
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
+    filename: gstools_cython-1.2.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 91b6a8fb781a8230484e9a6aac00d56fba46bf7922d601ddea80c46e6c79dec5
+    requires-python: '>=3.10'
   - python: 3.14t:musllinux
+    filename: gstools_cython-1.2.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 9be14d0cd759302ac0ea969b70d7f016af9b7941317e7f3c9f5c7cf1584cef9d
+    requires-python: '>=3.10'
