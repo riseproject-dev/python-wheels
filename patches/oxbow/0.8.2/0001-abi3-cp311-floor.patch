@@ -1,0 +1,16 @@
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only, so the stable ABI wheel is built against the 3.11 limited API and tagged cp311-abi3]
+
+Upstream builds the extension with pyo3's abi3-py39 feature and tags the wheel
+cp39-abi3. RISE does not build or publish targets below CPython 3.11, so build
+against the 3.11 limited API with abi3-py311 and tag the wheel cp311-abi3.
+diff --git a/py-oxbow/Cargo.toml b/py-oxbow/Cargo.toml
+--- a/py-oxbow/Cargo.toml
++++ b/py-oxbow/Cargo.toml
+@@ -15,5 +15,5 @@ arrow = { workspace = true }
+ noodles = { workspace = true }
+ bigtools = { workspace = true }
+ flate2 = { workspace = true }
+-pyo3 = { version = "0.28", features = ["abi3-py39"] }
++pyo3 = { version = "0.28", features = ["abi3-py311"] }
+ pyo3-arrow = { version = "0.17", default-features = false }
+\ No newline at end of file
