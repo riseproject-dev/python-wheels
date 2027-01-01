@@ -24,5 +24,9 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 0.4.3
+  tag: zyphra-textnorm-v0.4.3-20270101175301
   files:
   - python: 3.11-abi3:manylinux
+    filename: zyphra_textnorm-0.4.3-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: c1e36f29ec97dd5fe1f30edddd6a6d0aa95da6534f306ce3bcdb9b1194832019
+    requires-python: '>=3.9'
