@@ -107,7 +107,6 @@ State files:
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462604577) |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | blocked-on-dependency |  |  |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
-| [pyturso:0.8.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyturso.yaml) | triaged |  |  |  |  | pushed: pyturso: declare 4 versions |
 | [adblock:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/adblock.yaml) | triaged |  |  |  |  |  |
 | [agentsview:0.53.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/agentsview.yaml) | triaged |  |  |  |  |  |
 | [arid:2.2.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/arid.yaml) | triaged |  |  |  |  |  |
@@ -131,6 +130,7 @@ State files:
 | [pic-scale:0.7.19](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pic-scale.yaml) | triaged |  |  |  |  |  |
 | [ptts:0.10.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ptts.yaml) | triaged |  |  |  |  |  |
 | [pynauty:2.8.8.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pynauty.yaml) | triaged |  |  |  |  |  |
+| [pyturso:0.8.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyturso.yaml) | triaged |  |  |  |  |  |
 | [pyvalhalla:3.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyvalhalla.yaml) | triaged |  |  |  |  |  |
 | [readcon:0.29.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/readcon.yaml) | triaged |  |  |  |  |  |
 | [realesrgan-ncnn-py:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/realesrgan-ncnn-py.yaml) | triaged |  |  |  |  |  |
@@ -166,7 +166,7 @@ State files:
 | [libcuvs-cu13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcuvs-cu13.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53116414640) |  |  |
 | [libraft-cu13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libraft-cu13.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53115083687) |  |  |
 | [libstb](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libstb.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53121246292) |  |  |
-| [maafw](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/maafw.yaml) | queued |  |  |  |  | triage worker launched |
+| [maafw](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/maafw.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53123994176) |  |  |
 | [manyan](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/manyan.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53122374323) |  |  |
 | [meshlib-core](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/meshlib-core.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53123344104) |  |  |
 | [mistralai-blokhus-core](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mistralai-blokhus-core.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/53119133937) |  |  |
