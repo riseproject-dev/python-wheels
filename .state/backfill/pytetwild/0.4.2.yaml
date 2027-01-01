@@ -1,3 +1,23 @@
 status: backfilling
-run: 53044276308
-worker: 53054787357
+run: null
+notes: |
+  Run 53044276308 (attempt 1): both build jobs (cp311 job 164251083317,
+  cp312-abi3 job 164251083302) compiled the wheel in about 30 minutes and
+  failed in "Repairing wheel": "bash: tools/audit_wheel.sh: No such file or
+  directory". Upstream's linux repair-wheel-command calls the script
+  relative to the project root, but cibuildwheel runs it from /project and
+  the checkout is at /project/pytetwild. This is a deterministic failure,
+  not a flake.
+  Fix (first attempt, "pytetwild: fix build"): cibw-repair-wheel-command-linux
+  "auditwheel repair -w {dest_dir} {wheel} && bash {project}/tools/audit_wheel.sh {wheel}"
+  ({project} is rewritten to {project}/pytetwild).
+  Local check under QEMU: cibuildwheel 4.2.0, cp312-manylinux_riscv64,
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420.
+  The full build took 48 minutes. The repair step and abi3audit --strict
+  passed, and the verify_wheels check passed on the wheel. In
+  porting-agent@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571,
+  the pytest suite passed 17 tests with none failing, before upstream's
+  900 s session timeout stopped it under emulation.
+  Next: the orchestrator dispatches the build on main. If it fails again,
+  check the cp311 repair step (audit_wheel.sh exits 0 below 3.12) and the
+  test_wheels job, which runs natively.
