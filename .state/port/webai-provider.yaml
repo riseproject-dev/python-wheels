@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- flowevent
+status: queued
 notes: |
   Genuine riscv64 gap. webai-provider 3.3.4 (latest on PyPI, tag v3.3.4 of
   https://github.com/TahsinCr/webai-provider, GPL-3.0-only per LICENSE and
@@ -51,3 +49,5 @@ notes: |
     package drives ChatGPT, Gemini, Claude and Grok web sessions and
     generates ChatGPT sentinel tokens, which is a terms-of-service concern
     for the maintainer and not a technical one.
+
+  Unblocked by the orchestrator: flowevent now available.
