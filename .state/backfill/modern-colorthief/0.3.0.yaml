@@ -1,32 +1,32 @@
 status: backfilling
-run: 53189199792
-worker: 53195239159
+run: null
 notes: |
-  Run 53175577256 (attempt 1): all 11 build jobs were green, and the publish
-  job (164684217554) failed at "Validate complete wheel set": "release is
-  incomplete; no wheel was built for: 3.11:musllinux, 3.12:musllinux,
-  3.13:musllinux, 3.14:musllinux, 3.14t:musllinux". Cause: the workflow ran
-  maturin-action with the gnu target and manylinux 2_39 on every row, so the
-  musllinux jobs built manylinux wheels (job 164667381805 built
-  modern_colorthief-0.3.0-cp313-cp313-manylinux_2_39_riscv64.whl).
+  Run 53189199792 (attempt 1) tested the first fix (4da618f84, musllinux rows
+  build in quay.io/pypa/musllinux_1_2_riscv64). That fix worked: all five
+  musllinux jobs built a musllinux_1_2 wheel and passed the tag check, and
+  the six manylinux jobs and gpl_sources were green. Every musllinux job
+  then failed one test, with 83 passing:
+  tests/test_multithread.py::test_parallel_processing_faster_than_sequential_estimate
+  requires one get_color() call to finish under 5 s, and it took 5.3 to 6.8 s
+  (e.g. job 164710468270, cp313). Manylinux makes the same call in about
+  1.5 s, and the musl suite runs about 4x slower overall (274 s against 65 s),
+  as with musl's allocator in gotcha 317. This is a new problem, not a repeat
+  of the first one.
 
-  Fix (first attempt on this problem, local commit "modern-colorthief: fix
-  build"): the musllinux rows build with docker run in
-  quay.io/pypa/musllinux_1_2_riscv64 (musl-hosted rustup stable, maturin
-  --target riscv64gc-unknown-linux-musl --compatibility musllinux_1_2) and run
-  tests/ in the same image with Pillow from pypi.riseproject.dev; every row
-  checks its wheel tag; a gpl_sources job (packages: gcc) feeds the publish,
-  because the musllinux wheel vendors libgcc_s (gotcha 409). The manylinux
-  rows are unchanged.
+  Fix (local commit "modern-colorthief: fix build"):
+  patches/modern-colorthief/0.3.0/0001-tests-raise-the-parallel-timing-ceiling.patch
+  raises that ceiling to 20 s (Upstream-Status: Inappropriate, gotcha 316).
+  The workflow now checks out and applies patches/modern-colorthief/<version>/.
+  No target is dropped.
 
   Local check under QEMU, image
-  quay.io/pypa/musllinux_1_2_riscv64@sha256:14704cd444738966e99381b4c7a1d82199cc413cd274130c6e873f3447c94f90:
-  the new cp313 musllinux steps built
-  modern_colorthief-0.3.0-cp313-cp313-musllinux_1_2_riscv64.whl in 32 min
-  (rustc 1.101.0, maturin 1.17.3), the tag check passed and pytest tests/
-  passed 84 tests. pipeline publish --validate-only accepted that wheel for
-  the 3.13:musllinux row.
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:eba51a6a58e972a724d54b739b1b04a54f81b1b4272ae2d007d670735b118011:
+  ran the patch step and the cp313 musllinux build and test steps. The build
+  of modern_colorthief-0.3.0-cp313-cp313-musllinux_1_2_riscv64.whl took 31 min
+  (rustc 1.101.0, maturin 1.17.3), and pytest passed 84 tests in 174 s.
+  Under emulation the timed call stayed under 5 s, so the original failure
+  was not reproduced. The evidence for it is the CI log alone.
 
-  Next: the orchestrator dispatches the build of 0.3.0 on main. If it fails,
-  look first at the musllinux build step (musl rustc wedges, gotchas 636/639)
-  and at the gpl_sources job.
+  Next: the orchestrator dispatches the build of 0.3.0 on main. If a
+  musllinux job still fails on a timing assertion, read the measured times
+  before changing anything else.
