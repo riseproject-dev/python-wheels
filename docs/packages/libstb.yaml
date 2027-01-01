@@ -87,8 +87,24 @@ versions:
   - python: 3.12-abi3:manylinux
   - python: 3.12-abi3:musllinux
 - version: 0.12.3
+  tag: libstb-v0.12.3-20270101155143
   files:
   - python: 3.11:manylinux
+    filename: libstb-0.12.3-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: b2a002dd79ff8c691e2a55273e108f2b610583432abb6ec08500954d040a1e91
+    requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: libstb-0.12.3-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 10e3fafb19d59635b125a80d4a90b6031aa3fa4c039ffb47688d1091c5a50cfc
+    requires-python: '>=3.9'
   - python: 3.12-abi3:manylinux
+    filename: libstb-0.12.3-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: 87323c9894955ac4bb58f3c5169ba115efe4a5f9d4c52cb9c16ab0b5b44cd6d4
+    requires-python: '>=3.9'
   - python: 3.12-abi3:musllinux
+    filename: libstb-0.12.3-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: 407e6add2d1494e63c7faecbf7e9d4533fe0d2fe32bea73b5760318d2923103b
+    requires-python: '>=3.9'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
