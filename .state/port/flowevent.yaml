@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 2.1.0
 notes: |
   Genuine riscv64 gap. flowevent 2.1.0 (latest on PyPI, tag v2.1.0 of

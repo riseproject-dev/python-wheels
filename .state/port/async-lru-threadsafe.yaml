@@ -1,0 +1,4 @@
+status: queued
+notes: |
+  Queued by the orchestrator. A blocked package waits for it:
+  - async-lru-threadsafe==2.0.5, for ypricemagic

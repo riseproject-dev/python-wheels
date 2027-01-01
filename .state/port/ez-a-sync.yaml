@@ -1,0 +1,4 @@
+status: queued
+notes: |
+  Queued by the orchestrator. A blocked package waits for it:
+  - ez-a-sync==0.34.2, for ypricemagic

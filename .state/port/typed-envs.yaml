@@ -1,0 +1,4 @@
+status: queued
+notes: |
+  Queued by the orchestrator. A blocked package waits for it:
+  - typed-envs==0.2.4, for ypricemagic
