@@ -29,8 +29,21 @@ versions:
   - python: 3.14:manylinux
   - python: 3.15:manylinux
 - version: 1.7.4
+  tag: joulescope-v1.7.4-20270101205148
   files:
   - python: 3.12:manylinux
+    filename: joulescope-1.7.4-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b86719d15422b4ed4893d658af1595f550c2b5467650c4dbd51b002ba070434a
+    requires-python: ~=3.12
   - python: 3.13:manylinux
+    filename: joulescope-1.7.4-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a0a635cb9f70e69b5d5eba6e5ecbfb7ba7c00c6d7d06240df1e87fd29a79e074
+    requires-python: ~=3.12
   - python: 3.14:manylinux
+    filename: joulescope-1.7.4-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 758fb4a7cb5d1a0d4bbaf302d10446bd22b22978d8e99b31c8c2874977ceca5b
+    requires-python: ~=3.12
   - python: 3.15:manylinux
+    filename: joulescope-1.7.4-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c9e0b93d29c4f62c7e1e2495dfb7f8da92781b422c0e61fc4c7fb7c322d087c8
+    requires-python: ~=3.12
