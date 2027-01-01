@@ -1,2 +1,20 @@
-status: queued
-worker: 53104218641
+status: parked
+notes: |
+  Superseded distribution. Upstream renamed the project: github.com/edgedb/edgedb-python
+  now redirects to github.com/geldata/gel-python (Apache-2.0, not archived), and the
+  maintained distribution is `gel` (latest 3.1.0 on PyPI, Requires-Python >=3.9,
+  wheels cp39-cp313 manylinux x86_64/aarch64, no riscv64). The `gel` wheels ship a
+  complete `edgedb/` compatibility package next to `gel/` (checked in
+  gel-3.1.0-cp312-cp312-manylinux_2_17_x86_64.whl), so `import edgedb` works for users
+  who install `gel`.
+
+  `edgedb` itself has had no stable release since 2.2.0 (2024-11-06; 3.0.0b1..b5 betas
+  only, last 2024-12-12). 2.2.0 is a Cython extension with wheels cp38-cp312 manylinux
+  x86_64/aarch64 + sdist and no riscv64 wheel, so a real but legacy gap exists for
+  cp311/cp312 manylinux only (no cp313/cp314 upstream wheels). Not on pypi.riseproject.dev;
+  no docs/packages/edgedb.yaml, no build workflow and no package/edgedb PR on main.
+
+  Recommendation: port `gel` instead (not on main, not on pypi.riseproject.dev, no state
+  file); it covers `import edgedb` too. To build the legacy edgedb 2.2.0 anyway
+  (cp311/cp312 manylinux, source at geldata/gel-python tag v2.2.0, setup.py + Cython<3.1,
+  no runtime deps on Linux, tests need a Gel/EdgeDB server), set status: queued.
