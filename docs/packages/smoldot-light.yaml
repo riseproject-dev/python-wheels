@@ -3,13 +3,41 @@ source-code: https://github.com/JAMdotTech/py-smoldot-light
 license: Apache-2.0
 versions:
 - version: 0.1.0
+  tag: smoldot-light-v0.1.0-20270101131911
   files:
   - python: 3.11:manylinux
+    filename: smoldot_light-0.1.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 44e81dfa243cb753b711472c5d41d0bc936bd1fd0a5ba07b200d5edec571c1a3
+    requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: smoldot_light-0.1.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 796a06e0a8b0983b2aa25416c09daec006080452fbf0ad8375b00e90a1aa949f
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
+    filename: smoldot_light-0.1.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c004c150096f6357acd6eb9bee3221196be321b017055614f13da96f21ab29d5
+    requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: smoldot_light-0.1.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: ba8058c49b403a2f0535e7f39b710565c6e008366b15b07ad3a111f32e299b2c
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
+    filename: smoldot_light-0.1.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c969c6ed782d40f617d42b61f2e757f86a34f928160d16ecdddc9cc78440f89e
+    requires-python: '>=3.8'
   - python: 3.13:musllinux
+    filename: smoldot_light-0.1.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 71c72010261c8963ab169f702f345090bfbed775af31f8e5f30660f3fae65b7b
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
+    filename: smoldot_light-0.1.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 080dd386e49722b457f2ed10b09e7ce345b2591e1b2a2167d8d746729c1545a0
+    requires-python: '>=3.8'
   - python: 3.14:musllinux
+    filename: smoldot_light-0.1.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 4df5c6a8374c68e62884e3f04ab23557195b2705c66b31e4d8f18d770bb8ab1b
+    requires-python: '>=3.8'
   - python: 3.14t:manylinux
+    filename: smoldot_light-0.1.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0621a17bb3bde10d3c9d7c08461c3986aeffd5a4f61b06025616078f3ea37563
+    requires-python: '>=3.8'
