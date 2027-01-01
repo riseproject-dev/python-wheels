@@ -1,2 +1,40 @@
-status: queued
-worker: 53104210466
+status: triaged
+version: 0.4.0
+notes: |
+  Genuine riscv64 gap. PyPI 0.4.0 (latest, 2025) ships cp310-abi3 wheels for
+  manylinux/musllinux x86_64, i686, aarch64, armv7l (+ manylinux ppc64le,
+  s390x), macOS and Windows, plus an sdist; no riscv64 wheel on PyPI or on
+  pypi.riseproject.dev. No build workflow, package file or package/ PR on main.
+
+  Source: https://github.com/herzceo/fast-blurhash (the PyPI/Cargo URL
+  uuuutsu/fast-blurhash redirects there), tag v0.4.0 == version 0.4.0.
+  License MIT (LICENSE at the tag, Cargo.toml license = "MIT"). Not archived,
+  last push 2025-08.
+
+  Build: maturin (>=1.9,<2.0) + pyo3 0.25.0 with features extension-module and
+  abi3-py310 (set in both Cargo.toml and [tool.maturin] features). Module
+  fast_blurhash._fast_blurhash, python-packages fast_blurhash. Only native
+  dependency is the pure-Rust fast-blurhash crate 1.0.1; Cargo.lock holds only
+  portable crates (pyo3*, libc, portable-atomic, syn, quote, ...). No C code,
+  no SIMD, no vendored binaries. Release profile: lto fat, codegen-units 1.
+  Upstream recipe (.github/workflows/ci.yml): PyO3/maturin-action with
+  `--release --out dist --find-interpreter`, manylinux: auto and
+  musllinux_1_2; sdist via `maturin sdist`.
+
+  CPython floor: upstream abi3 floor is 3.10, so the targets are
+  3.11-abi3:manylinux and 3.11-abi3:musllinux. The port must build against the
+  3.11 limited API for real (e.g. override the pyo3 abi3-py310 feature to
+  abi3-py311, via a patch to Cargo.toml/pyproject.toml features or
+  PYO3 cargo feature args) and assert the emitted tag is cp311-abi3; never
+  rename a cp310-abi3 wheel. No free-threaded target (abi3 only).
+
+  Runtime dependencies: none (extra `pillow` is optional).
+  Tests (noxfile.py): `uv sync --group=dev` then `pytest tests -n=10`, also
+  with `--all-groups` (adds blurhash-python for comparison tests). Tests have a
+  `no_pillow` marker and run with or without Pillow. Test deps pytest,
+  pytest-xdist are pure Python. Pillow 13.0.0 has riscv64 cp312/cp313/cp314
+  wheels on RISE (none for cp311 there); blurhash-python has a RISE cp312
+  manylinux riscv64 wheel only. Running tests with the dev group only (no
+  Pillow, no blurhash-python) avoids any source build; tests/assets holds the
+  images. Risk: Pillow-dependent tests skip on an interpreter without a Pillow
+  wheel.
