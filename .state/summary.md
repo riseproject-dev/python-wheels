@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1736 of 2198 packages ported
-- 1528 of 12323 declared versions published
-- 10777 versions of 1629 packages pending, which would queue 46580 riscv64 jobs
+- 1528 of 12326 declared versions published
+- 10780 versions of 1629 packages pending, which would queue 46588 riscv64 jobs
 
 State files:
 
@@ -131,6 +131,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [anise](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/anise.yaml) |  |  |  |  |  | pushed: anise: declare v1.0.0 |
-| [sqlload](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sqlload.yaml) |  |  |  |  |  | pushed: sqlload: declare v0.127.0 |
-| [sqlload-cli](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sqlload-cli.yaml) |  |  |  |  |  | pushed: sqlload-cli: declare v0.127.0 |
