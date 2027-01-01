@@ -1569,3 +1569,30 @@ versions:
 - version: 37.41.0
   files:
   - python: 3.11-abi3:manylinux
+- version: 37.42.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 37.43.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 37.43.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 37.44.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 37.45.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 37.45.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 37.46.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 37.47.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 37.48.0
+  files:
+  - python: 3.11-abi3:manylinux
