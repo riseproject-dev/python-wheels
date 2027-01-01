@@ -83,8 +83,10 @@ jobs:
       # wheel ships no actual drivers, so its "sqlite"-marked tests (which dynamically
       # load adbc_driver_sqlite) can't run here; "duckdb" isn't used by this
       # component's own tests but upstream excludes it too, so match that.
+      # The reusable builder checks the source out under adbc-driver-manager/
+      # and copies cibw-test-sources into the test cwd under that same prefix.
       cibw-test-command: >-
-        python -m pytest python/adbc_driver_manager/tests
+        python -m pytest adbc-driver-manager/python/adbc_driver_manager/tests
         -k "not sqlite and not duckdb"
       timeout-minutes: 60
 
