@@ -1,0 +1,39 @@
+From 6f41b0917c0cd3300eb344577a6f985753d26aa5 Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 20:20:02 +0000
+Subject: [PATCH] python: build against the CPython 3.11 limited API
+
+Upstream-Status: Inappropriate [RISE distribution policy: python-wheels builds a cp311-abi3 wheel, upstream targets cp39-abi3]
+
+setup.py compiles newmean_pii._core with Py_LIMITED_API=0x03090000 and
+tags the wheel cp39-abi3. The RISE distribution floor is CPython 3.11,
+so compile against the 3.11 limited API and tag the wheel cp311-abi3.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ python/setup.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/python/setup.py b/python/setup.py
+index 8d03efe..74977de 100644
+--- a/python/setup.py
++++ b/python/setup.py
+@@ -54,12 +54,12 @@ ext = Extension(
+     sources=["src/newmean_pii/_core.c", "src/newmean_pii/_search.c"] + [rel(CORE / f) for f in CORE_FILES if f.endswith(".c")],
+     include_dirs=[rel(CORE), rel(CORE / "src"), "src/newmean_pii"],
+     depends=["src/newmean_pii/_search.h"],
+-    define_macros=[("Py_LIMITED_API", "0x03090000")] if LIMITED else [],
++    define_macros=[("Py_LIMITED_API", "0x030B0000")] if LIMITED else [],
+     py_limited_api=LIMITED,
+ )
+ 
+ setup(
+     ext_modules=[ext],
+     cmdclass={"build_ext": BuildExt, "sdist": Sdist},
+-    options={"bdist_wheel": {"py_limited_api": "cp39"}} if LIMITED else {},
++    options={"bdist_wheel": {"py_limited_api": "cp311"}} if LIMITED else {},
+ )
+-- 
+2.56.1
+
