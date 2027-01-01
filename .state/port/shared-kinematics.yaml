@@ -1,2 +1,41 @@
-status: queued
-worker: 53129480329
+status: triaged
+version: 0.1.17
+notes: |
+  Genuine gap: 0.1.17 (latest on PyPI, requires-python >=3.11) ships cp311-cp313
+  manylinux_2_28 wheels for x86_64 and aarch64 plus macOS, none for riscv64. No
+  RISE release yet. Each wheel holds a compiled pybind11 module (_core) that wraps a
+  header-only C++17 core on Eigen, so a riscv64 wheel is needed.
+
+  Source: https://github.com/Positronic-Robotics/shared-kinematics, tag v0.1.17
+  (pyproject version 0.1.17). License: Apache-2.0 (LICENSE and pyproject at the
+  tag). The bundled URDFs in data/ come from MIT and BSD-3-Clause sources (data/NOTICE).
+  They are used by the tests only.
+
+  Build: scikit-build-core>=0.10 + pybind11>=2.13, CMake>=3.18. CMakeLists.txt uses
+  an installed Eigen3 (find_package), or EIGEN3_INCLUDE_DIR, or FetchContent of
+  Eigen 3.4.0 from gitlab.com (with a pinned sha256), headers only. The only
+  compile option is -ffp-contract=off. There is no arch-specific code, SIMD or
+  -march flag. The wheel also installs the C++ headers under
+  shared_kinematics/include.
+
+  Upstream recipe: .github/workflows/release.yaml, cibuildwheel v2.23,
+  CIBW_BUILD "cp311-manylinux_* cp312-manylinux_* cp313-manylinux_*" (auto64),
+  manylinux_2_28 image. The test step uses CIBW_TEST_REQUIRES "pytest trimesh scipy"
+  and CIBW_TEST_COMMAND "pytest {project}/python". No musllinux build upstream, so
+  the targets are 3.11/3.12/3.13 manylinux only.
+
+  Dependencies for riscv64 on cp311-cp313 manylinux:
+  - Runtime: numpy>=1.22 (RISE has cp311 up to 2.4.3 and cp312/cp313 2.5.5),
+    pydantic>=2 -> pydantic-core==2.50.5 (PyPI ships cp311-cp315
+    manylinux_2_31_riscv64).
+  - Test: scipy (RISE has cp311 1.17.1 and cp312/cp313 1.18.1); pytest and
+    trimesh are pure Python.
+  - Build: scikit-build-core, pybind11 and cmake/ninja, all available.
+  Set PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true for the test resolver, so that numpy and scipy come
+  from the RISE registry.
+
+  Risks: the build downloads Eigen from gitlab.com unless libeigen3-dev or
+  EIGEN3_INCLUDE_DIR provides it. Tests compare floating-point results and
+  rely on -ffp-contract=off. riscv64 has FMA, so the flag matters there as it
+  does on aarch64.
