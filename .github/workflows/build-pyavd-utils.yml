@@ -74,13 +74,15 @@ jobs:
       # Test sources are staged under test_cwd/pyavd-utils/. From 0.0.12 the
       # tests import pyavd_utils_gen, which upstream builds from
       # python/pyavd-utils-gen of the same checkout and installs before pytest.
+      # -v shows cargo's output, so that a stalled compile shows where it stops.
       cibw-test-command: >-
         cd pyavd-utils &&
         if [ -d {project}/python/pyavd-utils-gen ]; then
-        python -m pip install --no-deps {project}/python/pyavd-utils-gen; fi &&
+        python -m pip install -v --no-deps {project}/python/pyavd-utils-gen; fi &&
         python -m pytest tests
         ${{ matrix.platform == 'musllinux' && '--deselect tests/schema_generation/test_python_models.py::test_regenerate_python_model_fixture' || '' }}
-      timeout-minutes: 240
+      # The musllinux test step once stalled compiling pyavd-utils-gen (gotcha 639).
+      timeout-minutes: 360
 
   publish:
     name: Publish pyavd-utils ${{ matrix.version }}
