@@ -1,2 +1,44 @@
-status: queued
-worker: 53104235886
+status: triaged
+version: 1.2.13
+notes: |
+  Gap: PyPI 1.2.13 (latest, 2025-08-04) ships cp38-abi3 wheels for manylinux
+  x86_64/aarch64, musllinux x86_64, macOS and Windows, plus an sdist; no
+  riscv64 wheel. pypi.riseproject.dev has no tree-sitter-solidity (404). No
+  package/tree-sitter-solidity pull request exists. The wheel holds a real C
+  extension (_binding, built from src/parser.c + binding.c).
+
+  Source: https://github.com/JoranHonig/tree-sitter-solidity, tag v1.2.13
+  (4e938a46c7030dd001bc99e1ac0f0c750ac98254). LICENSE at the tag is MIT
+  (Copyright (c) 2020 Joran Honig). setup.py, pyproject.toml, src/parser.c,
+  binding.c and LICENSE at the tag are byte-identical to the PyPI sdist, so
+  this is a plain build from the checkout with no code generation (gotcha
+  114/150). The grammar has no src/scanner.c; queries/ exists.
+
+  Build: setuptools>=42 + wheel (pure Python). Upstream releases via
+  publish.yml -> tree-sitter/workflows/.github/workflows/package-pypi.yml
+  (reusable cibuildwheel workflow), [tool.cibuildwheel] build = "cp39-*",
+  build-frontend = "build". Start from the sibling build-tree-sitter-*.yml
+  workflows in this repo (gotcha 150).
+
+  CPython floor / abi3: setup.py defines Py_LIMITED_API=0x03090000 and its
+  BdistWheel.get_tag() forces "cp38", "abi3" (mislabel upstream: 3.9 API,
+  cp38 tag). The targets are 3.11-abi3:manylinux and 3.11-abi3:musllinux, so
+  the port needs a patch that compiles against the 3.11 limited API
+  (0x030B0000) and tags cp311-abi3, then asserts the emitted tag. The
+  precedent is patches/tree-sitter-vb-dotnet/0.3.0/
+  0001-build-compile-against-the-CPython-3.11-limited-API.patch. Never
+  rename the wheel. Free-threaded: no cp3XXt upstream wheel and no target, so
+  no job.
+
+  Dependencies: no mandatory runtime dependency. Extra "core" =
+  tree-sitter~=0.22 (test only); it resolves to tree-sitter 0.27.0, which has
+  manylinux_2_31 riscv64 wheels on PyPI for cp311-cp315 but no musllinux
+  riscv64 wheel on PyPI or RISE. That is a test-time issue for the musllinux
+  job only (how sibling workflows handle it decides the approach), not a
+  build blocker.
+
+  Tests: the tag has no bindings/python/tests directory, and upstream's
+  pypi workflow runs no tests. A smoke test that loads the grammar through
+  tree_sitter.Language(tree_sitter_solidity.language()) and parses
+  sample-file.sol is the proof that the .so loads (gotcha 20), as in the
+  siblings.
