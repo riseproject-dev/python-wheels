@@ -3,5 +3,8 @@ source-code: https://github.com/douban/greenify
 license: BSD
 versions:
 - version: 0.5.0
+  tag: greenify-v0.5.0-20270101180623
   files:
   - python: 3.11-abi3:manylinux
+    filename: greenify-0.5.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1d20fb9096bea55e08a2af8e11f78fdd64a0b90f8276a014da7562281cd0803a
