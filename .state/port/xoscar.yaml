@@ -1,5 +1,6 @@
 status: porting
 version: 0.13.2
+worker: 53216418899
 notes: |
   Genuine gap. xoscar 0.13.2 (latest on PyPI, requires-python >=3.11) ships
   manylinux x86_64/aarch64, macOS and Windows wheels, no riscv64 wheel and no
