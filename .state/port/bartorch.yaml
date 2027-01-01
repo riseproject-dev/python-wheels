@@ -1,5 +1,43 @@
-status: queued
-worker: 53112671352
+status: blocked-on-dependency
+blocked_on:
+- blochsim
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - bartorch, for pulserver
+  Genuine gap. bartorch 0.0.63 (latest on PyPI) ships only
+  py3-none-manylinux_2_28_x86_64 and py3-none-win_amd64 wheels plus an
+  sdist. There is no riscv64 or aarch64 wheel. Nothing is on
+  pypi.riseproject.dev, main has no build-bartorch.yml and no package file,
+  and there is no package/bartorch PR. pulserver waits for it.
+  The py3-none tag is real per-platform content (the gotcha 81 shape): the
+  38 MB wheel carries bartorch/libbartorch.so, which is BART, FINUFFT,
+  pocketfft and the Blocks runtime compiled from the sdist's external/
+  submodules and loaded with ctypes. The libbartorch_finufft_x86_64_v{2,3,4}[_mkl].so
+  modules exist only on x86-64: cmake/finufft.cmake sets no -march and no
+  SIMD levels on other processors, and MKL is x86-64 only. The CUDA builds
+  are separate distributions (bartorch-cudaNN). requires-python >=3.10.
+
+  Build, for the later port: scikit-build-core + setuptools-scm (dynamic
+  version from the tag; fetch-depth 0), wheel.py-api = "py3", so one build
+  serves every interpreter. Upstream's .github/workflows/publish.yml uses
+  cibuildwheel with CIBW_BUILD cp312-*, musllinux skipped, the manylinux_2_28
+  image (needs GCC 14 for -ftrampoline-impl=heap, or clang with Blocks),
+  `auditwheel repair --exclude libgomp.so.1` (libgomp comes from torch), an
+  inspection step with readelf, and tests `pytest {project}/tests -q` with
+  pytest numpy scipy plus CPU torch, then a test-wheels job on 3.10 and 3.14
+  that runs `pytest tests/test_openmp.py -v -s` and `pytest tests -q`.
+  License: MIT (LICENSE, Copyright 2024-2026 Matteo Cencini). The wheel also
+  carries the notices of the compiled-in BART (BSD-3-Clause style), FINUFFT
+  (Apache-2.0), pocketfft, the Blocks runtime, and FINUFFT's DUCC0, POET and
+  xsimd. Source https://github.com/pulserver/bartorch, with submodules
+  pulserver/bart (downstream branch) and flatironinstitute/finufft.
+
+  Runtime dependencies: blochsim>=0.0.36,<0.1 is a hard dependency.
+  blochsim 0.0.37 has only cp310-abi3 manylinux/musllinux x86_64 and
+  aarch64 wheels, with no riscv64 wheel on PyPI or RISE. Its port state is
+  queued, because pulserver waits for blochsim==0.0.37. Available now:
+  torch (RISE 2.15.0+cpu, cp311 and up), numpy, scipy, h5py, matplotlib and
+  simpleitk (RISE 2.5.6 cp311-abi3) on RISE. mri-nufft, ismrmrd, pydicom and
+  nibabel are pure Python.
+
+  Condition to change: once blochsim has a riscv64 wheel, triage again. It
+  should then be triaged with the targets that check_versions.py derives
+  from upstream's py3-none manylinux wheel.
