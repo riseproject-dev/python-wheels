@@ -1,2 +1,49 @@
-status: queued
-worker: 53120436204
+status: triaged
+version: 0.29.0
+notes: |
+  Genuine gap. readcon-chemfiles 0.29.0 (PyPI latest) ships cp310-cp315, cp314t, cp315t
+  manylinux2014 x86_64+aarch64 wheels (plus macOS, Windows, pp311), no musllinux and no
+  riscv64; pypi.riseproject.dev/simple/readcon-chemfiles/ is 404. No PR or branch on
+  package/readcon-chemfiles, no workflow on main. Compiled pyo3 extension (~9.7 MB .so,
+  libchemfiles statically linked), not a universal wheel.
+
+  Source: https://github.com/lode-org/readcon-core, tag v0.29.0, the same tree as the
+  `readcon` package (docs/packages/readcon.yaml, port triaged). License MIT (LICENSE at
+  the tag, pyproject.chemfiles.toml `license = "MIT"`, wheel License-Expression MIT).
+  The wheel statically links libchemfiles (BSD-3-Clause) and its vendored externals
+  (zlib, bzip2, lzma/xz, fmt, gemmi, mmtf-cpp, molfiles (VMD plugins), pugixml, tng,
+  toml11) from the chemfiles-sys 0.10.41 crate: check licence files/notices in the port.
+
+  Build: this is the "chemfiles" variant of upstream .github/workflows/python_wheels.yml
+  at v0.29.0. Steps: `cp pyproject.chemfiles.toml pyproject.toml` (name readcon-chemfiles,
+  module-name readcon, features python,chemfiles,mimalloc-allocator), then
+  PyO3/maturin-action `--release --out dist --features python,chemfiles-from-sources
+  --find-interpreter`, manylinux: auto, rust-toolchain 1.91.1, RUSTFLAGS
+  `-C link-arg=-fuse-ld=bfd` plus scripts/release-rustflags.sh, and docker env
+  CMAKE_POLICY_VERSION_MINIMUM=3.5. Build the sdist the same way (maturin sdist after the
+  pyproject swap). Linux uses chemfiles-from-sources: chemfiles-sys build.rs runs CMake on
+  the vendored C++ tree (needs cmake and a C++ compiler in the container); it has no
+  riscv64 prebuilt, so from-sources is also what riscv64 needs. No arch-specific code
+  found in chemfiles' CMake. Share as much as possible with the readcon port
+  (same repo, same recipe, one pyproject swap and one feature set differ; gotchas 79/150/185),
+  and with build-readcon-db.yml (cibuildwheel+rustup precedent).
+
+  Dependency audit: Requires-Dist is empty. numpy is imported at runtime by rust-numpy but
+  not declared; RISE has numpy riscv64 wheels for cp311-cp315, cp314t, cp315t (manylinux):
+  use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple + PIP_PREFER_BINARY=true.
+  Crates as for readcon (pyo3 0.29.3, numpy 0.29, mimalloc, zstd-sys, rayon: portable;
+  x86-only code cfg-gated) plus chemfiles/chemfiles-sys 0.10.41. Free-threaded: upstream
+  ships cp314t/cp315t.
+
+  Tests: upstream's wheel smoke test (Linux) installs the cp314t wheel with numpy and runs
+  `import readcon; assert len(readcon.read_con("tests/fixtures/survey_frame.con")) == 1`.
+  Full suite (ci_python.yml, chemfiles job): `python -m pytest tests/python/ -q --tb=short`
+  with pytest numpy ase chemfiles MDAnalysis==2.11.0 gemmi==0.7.5 h5py==3.16.0
+  snakemake==8.30.0 cogapp towncrier and `pip install -e ase-readcon`; tests/ is from the
+  git checkout at the tag. The `chemfiles` Python package (test only) has no riscv64 wheel
+  on PyPI; main has build-chemfiles.yml and docs/packages/chemfiles.yaml (0.10.4), but it
+  is not published yet (pypi.riseproject.dev/simple/chemfiles/ is 404 on 2027-01-01). Heavy optional test deps may lack
+  riscv64 wheels: skip/deselect rather than source-build (upstream uses importorskip).
+
+  Targets (check_versions.py --python-targets): 3.11-3.15 + 3.14t, 3.15t manylinux only
+  (upstream ships no musllinux). cp310 dropped by the floor.
