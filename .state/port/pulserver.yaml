@@ -1,2 +1,35 @@
-status: queued
-worker: 53104289688
+status: blocked-on-dependency
+blocked_on:
+- blochsim==0.0.37
+- bartorch
+- pypulseqpp==0.0.111
+notes: |
+  Genuine gap: pulserver 0.4.84 (latest on PyPI, 2026-12-23) ships only
+  cp310-cp314 manylinux_2_28 x86_64 and win_amd64 wheels plus an sdist; no
+  riscv64 (nor aarch64) wheel, nothing on pypi.riseproject.dev, no
+  build-pulserver.yml and no package file on main, no package/pulserver PR.
+  It is a native extension: scikit-build-core + pybind11 + setuptools_scm,
+  CMakeLists.txt needs only pybind11, Python Development.Module and Threads
+  (no CUDA/MKL/x86 intrinsics seen). requires-python >=3.10, so targets
+  3.11-3.14 manylinux. License MIT (LICENSE, plus MIT third-party texts in
+  LICENSES/: gadgetron-python, python-ismrmrd-server). Source
+  https://github.com/pulserver/pulserver.
+
+  Runtime dependencies of 0.4.84 that riscv64 cannot install today:
+  - blochsim==0.0.37 (exact pin): cp310-abi3 wheels for manylinux/musllinux
+    x86_64 and aarch64 only, no riscv64 wheel on PyPI or RISE, not built on
+    main and never triaged. Source https://github.com/pulserver/blochsim.
+    Needs its own port (abi3 floor clamps to 3.11-abi3).
+  - bartorch>=0.0.61rc1,<0.1 (latest 0.0.63): py3-none-manylinux_2_28_x86_64
+    and win_amd64 wheels only, so architecture-specific; no riscv64 wheel on
+    PyPI or RISE, not on main. It also depends on blochsim, simpleitk,
+    torch>=2.7.1. Source https://github.com/pulserver/bartorch.
+  - pypulseqpp>=0.0.110,<0.1: main builds it, but 0.0.110 and 0.0.111 are
+    declared and still pending (no tag); RISE only has older versions.
+  Available: torch (RISE cp311-cp315t 2.15.0), numpy, packaging, ismrmrd,
+  pydicom (pure), pypulseq/mrsd/mri-nufft/nibabel (pure), scipy, h5py,
+  simpleitk (RISE).
+
+  Condition to change: once blochsim 0.0.37 and bartorch have riscv64 wheels
+  and pypulseqpp 0.0.111 is published, triage again; it should then be
+  triaged with targets 3.11-3.14 manylinux.
