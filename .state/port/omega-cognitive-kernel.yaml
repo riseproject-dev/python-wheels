@@ -1,41 +1,30 @@
 status: porting
 version: 10.0.0
-run: 53186488953
-worker: 53189791825
+run: null
 notes: |
-  Port in flight: one commit on package/omega-cognitive-kernel adds
-  .github/workflows/build-omega-cognitive-kernel.yml, with no patch. No pull
-  request was open before this run. The next step is the build of 10.0.0 on the
-  branch, dispatched by the orchestrator.
-  Triage checked and still true: PyPI latest is 10.0.0, with cp310-cp315 wheels
-  for manylinux2014 x86_64, macOS and Windows only. pypi.riseproject.dev has
-  nothing (404). No runtime dependency; the tests need only pytest.
-  Main now also declares 73 older versions (0.5.8 to 9.0.0, commit ad92add53).
-  They are backfill work after the merge. Their layouts (bindings/python,
-  scripts/check-python-wheel-tags.py) were not checked.
-  Workflow: mirrors build-linux and test-wheels of release-pypi.yml at
-  v10.0.0. It uses PyO3/maturin-action with maturin v1.9.4,
-  working-directory bindings/python, --release --locked, and
-  PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1, all as upstream does. manylinux is
-  '2_39', because manylinux2014 from bindings/python/pyproject.toml has no
-  riscv64 variant; skip-audit stays on. The step before the build copies
-  LICENSE-MIT, LICENSE-APACHE and NOTICE into bindings/python (gotcha 146):
-  upstream's own wheels carry no license file. The job then runs upstream's
-  check-python-wheel-tags.py, asserts the wheel name, the .so and the three
-  license files, installs the wheel and pytest with uv, and runs
-  `python -m pytest` from the repo root, as upstream does. The matrix is the
-  setup matrix: cp311-cp315 manylinux.
-  Local validation: the manylinux_2_39_riscv64 image
+  Repair of PR #6726 after build run 53186488953 (head fa75b35c1): all five
+  jobs (cp311-cp315 manylinux) failed in maturin-action's "Install maturin"
+  group after about 4 minutes with "gzip: stdin: not in gzip format". The
+  action downloads maturin-riscv64gc-unknown-linux-musl.tar.gz, and maturin
+  v1.9.4 (upstream's pin) has no such asset: a 9-byte 404 body. v1.12.0 has
+  one but it is dynamically linked against musl (needs
+  /lib/ld-musl-riscv64.so.1) and cannot run in the glibc manylinux image.
+  v1.13.0 is the first release with a static riscv64 binary. The new commit
+  pins maturin-version v1.13.3, which build-sglang-router.yml already uses.
+  Upstream's build-system requires maturin>=1.4,<2.0, so it is in range.
+  Local validation: quay.io/pypa/manylinux_2_39_riscv64
   (sha256:dcbe4592cb61a9669257034549ef6bdd3d56353325e0dd7ef0a8d3d60f232b4a)
-  under QEMU, with rustup stable 1.101.0 and maturin 1.9.4, built
-  omega_cognitive_kernel-10.0.0-cp312-cp312-manylinux_2_39_riscv64.whl with
-  --locked. The cargo build took 49 min. The porting image
+  under QEMU, using the action's in-container steps. It reproduced the v1.9.4 tar error
+  and the v1.12.0 musl-loader error. With v1.13.3 it built
+  omega_cognitive_kernel-10.0.0-cp315-cp315-manylinux_2_39_riscv64.whl
+  with --locked in about 49 min. The porting image
   ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  installed that wheel and pytest (the stock pip 24.0 refused the riscv64
-  manylinux tag until it was upgraded) and ran upstream's
-  `python -m pytest`: 71 passed in 18 s. Upstream's tag checker and the
-  wheel-name and .so checks passed on that wheel. The license staging was
-  proved with an x86_64 maturin 1.9.4 build, which put the three files
-  under dist-info/licenses/. It was not rebuilt on riscv64.
-  Left to CI: cp311, cp313, cp314 and cp315. The risks are cp315 under pyo3
-  0.30.1 with the forward-compatibility flag, and uv-managed 3.15 on riscv64.
+  ran the workflow's checks on that wheel: upstream's tag checker, the wheel
+  name, the .so and the three files under dist-info/licenses. It then
+  installed the wheel and pytest with uv-managed CPython 3.15.3 and ran
+  `python -m pytest`: 71 passed. The earlier worker proved cp312 the same
+  way with maturin 1.9.4.
+  Left to CI: cp311, cp312, cp313 and cp314 with maturin 1.13.3. No
+  maintainer feedback on the PR. Next: the orchestrator dispatches the build
+  of 10.0.0 on the new head commit. Main also declares 73 older versions
+  (0.5.8 to 9.0.0), which are backfill work after the merge.
