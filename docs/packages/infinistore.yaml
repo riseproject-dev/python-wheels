@@ -3,6 +3,11 @@ source-code: https://github.com/bd-iaas-us/infiniStore
 license: Apache-2.0
 versions:
 - version: 0.2.35
+  tag: infinistore-v0.2.35-20270101085851
   files:
   - python: 3.11:manylinux
+    filename: infinistore-0.2.35-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 9f5a1c472499c2e170ca0b07e2935b64f407ac0ea68b79e59109dc0212b2f89a
   - python: 3.12:manylinux
+    filename: infinistore-0.2.35-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 3a772d51572a36414909e51f8d69319d2cbdf376610662fafd3c9505b5562904
