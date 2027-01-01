@@ -1,2 +1,39 @@
-status: queued
-worker: 53116106715
+status: triaged
+version: 0.8.1
+notes: |
+  Gap: PyPI 0.8.1 ships cp310-cp314 wheels for manylinux_2_28 and
+  musllinux_1_2 x86_64/aarch64, macOS and Windows, with no riscv64 wheel.
+  pypi.riseproject.dev has no statementkit. No PR on package/statementkit.
+  main had no package file or workflow.
+
+  Build: setuptools>=77 + setuptools-rust>=1.10. The Rust cdylib
+  crates/statementkit-c (binding = "NoBinding", cargo --locked) is bundled
+  as statementkit/_statementkit_c*.so and loaded through ctypes by
+  bindings/python/statementkit/__init__.py. The wheels are tagged cpXY-cpXY
+  although the library uses no Python API. Cargo workspace with edition 2024,
+  rust-version 1.85. Cargo.lock has only the two workspace crates, so there
+  are no third-party crates. The only target_arch code is wasm32-only
+  allocator exports, so nothing blocks riscv64.
+
+  Upstream recipe: .github/workflows/release.yml at v0.8.1. It uses
+  pypa/cibuildwheel@v4.3.5 on ubuntu-24.04 and ubuntu-24.04-arm with
+  CIBW_BUILD "cp310-* cp311-* cp312-* cp313-* cp314-*", manylinux_2_28 and
+  musllinux_1_2 images, and
+  CIBW_BEFORE_ALL_LINUX installing rustup stable (minimal profile) plus
+  CIBW_ENVIRONMENT_LINUX PATH="$HOME/.cargo/bin:$PATH". Test:
+  CIBW_TEST_COMMAND "python {project}/scripts/wheel-smoke.py
+  {project}/tests/vectors". scripts/ is in the git tag but not in the
+  sdist, so build from the checkout of tag v0.8.1, as upstream does.
+  ci.yml also runs cargo test and the Go/Java/Node bindings, which are out
+  of scope.
+
+  Dependencies: no runtime requires_dist. Build needs only setuptools and
+  setuptools-rust, which are pure Python, plus a Rust toolchain.
+  wheel-smoke.py is a stdlib smoke test over the JSON vectors.
+
+  License: Apache-2.0. The LICENSE file at the root and pyproject `license`
+  at v0.8.1 both say so, and there are no vendored third-party sources.
+
+  Risks: the upstream is very young (repo created 2026-11-18, 1 star) and
+  releases often: 0.8.1 was uploaded 2027-01-01. Check that rustup stable
+  installs on the riscv64 manylinux_2_28 and musllinux_1_2 images.
