@@ -41,8 +41,21 @@ versions:
   - python: 3.13:manylinux
   - python: 3.13:musllinux
 - version: 0.8.24
+  tag: argus-redact-v0.8.24-20270101162215
   files:
   - python: 3.12:manylinux
+    filename: argus_redact-0.8.24-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4de66737bd35e5a925d2bf687e4c45190c7f3baa6734c9dec22a7e45d4604d3b
+    requires-python: '>=3.12'
   - python: 3.12:musllinux
+    filename: argus_redact-0.8.24-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 9cd72d8b8463f87ed52f7715901864e7a9895e7b543418dfb17df7b97dfc79ce
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
+    filename: argus_redact-0.8.24-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8ef6b8f9301f65336de84c8e76e3db1b0c52a875348bac9d8e9b75cfecb245ab
+    requires-python: '>=3.12'
   - python: 3.13:musllinux
+    filename: argus_redact-0.8.24-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: dc1eb235f39d3c0820c3f5277062bc7d273da8fab6f0c9858be2e7301fb4023f
+    requires-python: '>=3.12'
