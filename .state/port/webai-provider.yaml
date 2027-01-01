@@ -1,51 +1,50 @@
 status: porting
 version: 3.3.4
-worker: 53191826303
+run: null
 notes: |
-  Genuine riscv64 gap. webai-provider 3.3.4 (latest on PyPI, tag v3.3.4 of
-  https://github.com/TahsinCr/webai-provider, GPL-3.0-only per LICENSE and
-  COPYRIGHT in the sdist and pyproject `license`) ships cp310-cp314 wheels for
-  manylinux_2_28 and musllinux_1_2 on x86_64 and aarch64 only, plus an sdist.
-  The wheels hold a real C extension (webaiprovider/_core.*.so) statically
-  linked with a CMake-built C/C++ core (libwebaiprovider.a), which links
-  libcurl, lz4, yyjson (FetchContent, tag 0.10.0) and OpenSSL. Nothing on
-  main, no package/webai-provider pull request, nothing on pypi.riseproject.dev.
-  No x86/ARM-only code found in src/.
+  Port of 3.3.4 committed on package/webai-provider (workflow, one patch,
+  `patched: true` on 3.3.4). No pull request or branch existed before this
+  run. PyPI's latest is 3.3.6; main already declares 2.0.0-3.3.6, and this
+  port builds 3.3.4 only.
 
-  Dependency: the one runtime dependency, flowevent>=2.0.0,<3 (same
-  author, MIT, latest 2.1.0), is imported by `import webaiprovider`. main
-  builds it (build-flowevent.yml) and has published 2.1.0 riscv64 wheels for
-  cp311-cp314 (plus cp314t/cp315) on manylinux and musllinux, on
-  pypi.riseproject.dev. Every target of this port is covered. Install it
-  from the RISE index in the test step.
+  Gap confirmed: 3.3.4 ships cp310-cp314 manylinux/musllinux wheels for
+  x86_64/aarch64 only. The only runtime dependency, flowevent 2.1.0, has RISE
+  riscv64 wheels for cp311-cp314 on manylinux and musllinux. Local tests
+  installed it from the RISE index.
 
-  Handoff for the port worker:
-  - Targets from check_versions.py --python-targets: 3.11-3.14 on manylinux and
-    musllinux, with no free-threaded target.
-  - Upstream recipe: .github/workflows/wheels.yml at v3.3.4 runs cibuildwheel
-    4.3.5 with CIBW_BUILD "cp310-* ... cp314-*". CIBW_BEFORE_ALL_LINUX installs
-    cmake git libcurl-devel lz4-devel openssl-devel sqlite-devel (dnf/yum/apk),
-    then builds the static core: cmake -S . -B /tmp/wp_core
-    -DCMAKE_BUILD_TYPE=Release -DWP_BUILD_TESTS=OFF -DWP_BUILD_BENCHMARKS=OFF
-    -DWP_BUILD_SHARED=OFF -DWP_BUILD_ADDONS=ON
-    -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DWP_ALLOW_FETCH_DEPS=ON, then
-    cmake --build ... --target webaiprovider_static
-    webaiprovider_browser_auth_static. CIBW_ENVIRONMENT_LINUX:
-    WP_ALLOW_FETCH_DEPS=1 WP_REQUIRE_NATIVE=1 WP_CORE_LIB_DIR=/tmp/wp_core.
-    The build-system is setuptools>=77 (setup.py drives the extension).
-  - Upstream wheel test: python -I -c "from webaiprovider import _core; from
-    webaiprovider._native_bridge import has_native_core; assert
-    has_native_core(); srt = _core.SentinelRuntime(); assert
-    srt.build_requirement_token('free', 'chatgpt-send',
-    'Mozilla/5.0').startswith('gAAAAAC')". It imports flowevent.
-  - Sibling: the same workflow builds webaiprovider-browser-auth from
-    bindings/python/browser-auth (optional extra `browser-auth`, requires
-    webai-provider>=3.3.4, same targets). This is one build (gotcha 382), but
-    that distribution is not part of this port.
-  - Risks: auditwheel bundles the system libcurl and its dependency tree
-    (krb5, ldap, ssh, nghttp2, brotli, idn2, psl and others) into
-    webai_provider.libs. The `gpl_sources` job must cover GPL-3.0-only. The
-    yyjson FetchContent step needs network access during the build. The
-    package drives ChatGPT, Gemini, Claude and Grok web sessions and
-    generates ChatGPT sentinel tokens, which is a terms-of-service concern
-    for the maintainer and not a technical one.
+  Workflow: _build-cibuildwheel.yml with upstream's before-all (cmake
+  -S {package}, target webaiprovider_static only). It adds
+  -DCMAKE_CXX_FLAGS=-Wno-error=maybe-uninitialized, because GCC 14.4 in
+  manylinux_2_39 fails chatgpt_provider.cpp on a std::optional false
+  positive under upstream's -Werror. It reproduced locally.
+  - A pre-build heredoc writes collect-licenses.sh. On manylinux it sweeps
+    the rpm licences of the libcurl/liblz4/libcrypto closure, plus lz4's
+    BSD lib/LICENSE. On musllinux it fetches each apk package's licence from
+    the upstream release tag, because Alpine ships no licence texts. It
+    also copies yyjson's licence.
+  - Patch 0001 widens license-files with LICENSE.* (To upstream).
+  - verify_wheels checks the wheel tag, the _core .so, and that every rpm/apk
+    package in the auditwheel SBOM has a LICENSE.<pkg>.* file.
+  - gpl_sources: gcc keyutils-libs libcap libidn2 libssh libunistring
+    libxcrypt lz4-libs pcre2 systemd-libs. This is the copyleft part of the
+    22 rpm packages that the manylinux SBOM lists.
+
+  Local validation: cibuildwheel 4.2.0 inside the porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  under QEMU, with the Docker socket mounted for cibuildwheel.
+  - cp312-manylinux: built and upstream's test passed in about 19 min. The
+    verify step passed (22 vendored packages, all with licences).
+  - cp312-musllinux: built and the test passed twice, about 17-20 min each.
+    Both runs' licence sweeps missed the root libraries: musl's ldd and
+    BusyBox's readlink take one file each. verify_wheels caught it. Fixed
+    with per-root loops. The final script, run in cibuildwheel's pinned
+    musllinux image (sha256:aaf12357...) and in manylinux_2_39, covers all
+    13 and all 22 SBOM packages. No full wheel was rebuilt with that final
+    script: CI's verify_wheels is the check.
+  - Local build and test took about 110 min in total. The other 6 rows are
+    left to CI.
+
+  Next: the orchestrator dispatches the build of 3.3.4 on the branch. After
+  the merge, other declared versions have no patches/webai-provider/<v>/
+  and fail "patch pattern matched no files" until a backfill repair copies
+  0001 (it applies while pyproject keeps the same license-files line).
