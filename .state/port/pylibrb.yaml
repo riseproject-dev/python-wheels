@@ -1,2 +1,54 @@
-status: queued
-worker: 53127322298
+status: triaged
+version: 0.1.2
+notes: |
+  Genuine gap. pylibrb 0.1.2 (latest on PyPI, released 2023-12-03; upstream
+  https://github.com/pawel-glomski/pylibrb, tag v0.1.2, not archived, no
+  commits since) ships cp38-cp311 and cp312-abi3 wheels for manylinux x86_64,
+  macOS and Windows only, plus an sdist. No riscv64 or aarch64 wheel, nothing
+  on pypi.riseproject.dev, no PR on package/pylibrb. Targets from
+  check_versions.py: 3.11:manylinux and 3.12-abi3:manylinux (upstream skips
+  musllinux and PyPy in [tool.cibuildwheel]).
+
+  Build system: scikit-build-core (>=0.6) + nanobind (>=1.5.2), CMake >=3.26.
+  One extension, src/bindings.cpp -> pylibrb/pylibrb_ext.abi3.so, built with
+  nanobind_add_module(STABLE_ABI NB_STATIC); wheel.py-api = "cp312" so 3.11
+  gets a cp311-cp311 wheel and 3.12+ one cp312-abi3 wheel. Assert both tags.
+  The x86_64 wheel (Generator scikit-build-core 0.7.0) statically links all
+  native deps: DT_NEEDED is only libstdc++, libm, libgcc_s, libc (3.3 MB .so).
+
+  Native deps (found via pkg_check_modules(rubberband) and
+  find_package(fmt CONFIG)): upstream gets them from vcpkg with a custom
+  registry, the git submodule pylibrb_vcpkg (a fork of microsoft/vcpkg,
+  baseline 3cef6329d23401941500effc99bb27ff7581ada5; vcpkg.json: rubberband,
+  fmt, pkgconf). Its rubberband port is 3.3.0 built with meson,
+  -Dfft=fftw -Dresampler=libsamplerate, so the chain is rubberband 3.3.0
+  (GPL-2.0-or-later) + fftw3 (GPL-2.0-or-later) + libsamplerate (BSD-2-Clause)
+  + fmt (MIT). All are portable C/C++ with no x86-only code path. Upstream's
+  release.yml uses lukka/run-vcpkg@v11 then cibuildwheel 2.16.2 with
+  CMAKE_TOOLCHAIN_FILE=./pylibrb_vcpkg/scripts/buildsystems/vcpkg.cmake. The
+  vcpkg tool has no prebuilt riscv64 binary: either bootstrap vcpkg from
+  source in CIBW_BEFORE_ALL (submodule checkout, checkout with
+  submodules: true; the sdist excludes pylibrb_vcpkg, so build from the
+  checkout) or build the same versions of the four libraries statically in
+  CIBW_BEFORE_ALL and expose them via PKG_CONFIG_PATH / CMAKE_PREFIX_PATH
+  (see the build-ale-py.yml precedent for replacing upstream vcpkg). Keep
+  fftw and libsamplerate as rubberband's backends to match upstream.
+
+  Python deps: runtime numpy only; RISE has riscv64 manylinux numpy wheels for
+  cp311..cp314 (public PyPI numpy 2.6.0 has none), so set
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true for the test env. Build deps scikit-build-core and
+  nanobind are pure Python. Risk: requirements are unpinned (nanobind >=1.5.2)
+  and the 2023 bindings may not compile against nanobind 2.x; upstream built
+  with the nanobind current in Dec 2023 (1.8.x). Pin via
+  PIP_BUILD_CONSTRAINT if the latest fails.
+
+  Tests: upstream runs `pytest {project}/tests` as cibuildwheel test-command
+  with test-requires pytest (tests/test_stretcher.py, tests/test_utils.py,
+  tests/requirements.txt = pytest). Tests are in the repo, not in the sdist.
+
+  License: LICENSE is the GPL-2.0 text with no "or later" notice anywhere in
+  the source, hence GPL-2.0-only (PyPI: "GPLv2"). The wheel statically
+  bundles GPL-2.0-or-later rubberband and fftw3, so the port needs the
+  gpl_sources job and the bundled libraries' license files (COPYING of
+  rubberband, fftw, libsamplerate; fmt LICENSE) in the wheel.
