@@ -87,8 +87,8 @@ jobs:
         cmake --install udunits2-build
         echo /usr/local/lib > /etc/ld.so.conf.d/udunits2.conf
         ldconfig
-        cp UDUNITS-2-2.2.28/COPYRIGHT LICENSE.udunits2
-      cibw-environment-linux: "CF_UNITS_LIMITED_API=1 UDUNITS2_INCDIR=/usr/local/include UDUNITS2_LIBDIR=/usr/local/lib UDUNITS2_XML_PATH=/usr/local/share/udunits/udunits2.xml SETUPTOOLS_SCM_PRETEND_VERSION_FOR_CF_UNITS=${{ matrix.version }} PIP_ONLY_BINARY=numpy"
+        cp UDUNITS-2-2.2.28/COPYRIGHT {package}/LICENSE.udunits2
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple CF_UNITS_LIMITED_API=1 UDUNITS2_INCDIR=/usr/local/include UDUNITS2_LIBDIR=/usr/local/lib UDUNITS2_XML_PATH=/usr/local/share/udunits/udunits2.xml SETUPTOOLS_SCM_PRETEND_VERSION_FOR_CF_UNITS=${{ matrix.version }} PIP_ONLY_BINARY=numpy"
       cibw-test-requires: "pytest tomli"
       cibw-test-command: "python -c \"import cf_units; print(f'cf-units v{cf_units.__version__}')\" && python -m pytest --pyargs cf_units"
 
