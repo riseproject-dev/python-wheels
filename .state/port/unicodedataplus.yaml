@@ -1,46 +1,34 @@
 status: porting
 version: 16.0.0.post1
-worker: 53216415001
+run: null
 notes: |
-  Gap: PyPI latest is 16.0.0.post1 (2025-03-01). Its wheels are CPython
-  cp38-cp313 for manylinux x86_64/i686 and musllinux x86_64/i686, plus macOS
-  arm64, Windows and PyPy. There is no riscv64 or aarch64 Linux wheel and no
-  file on pypi.riseproject.dev. main has no build-unicodedataplus.yml and
-  there is no package/unicodedataplus pull request.
+  Triage holds: PyPI latest is still 16.0.0.post1, with no riscv64 wheel on
+  PyPI and none on pypi.riseproject.dev. No package/unicodedataplus branch
+  or pull request existed before this run.
 
-  Source: https://github.com/iwsfutcmd/unicodedataplus. Release tag
-  v16.0.0-1 is 16.0.0.post1: setup.py at that tag has version="16.0.0-1",
-  which normalizes to 16.0.0.post1. Earlier tags use the same pattern, for
-  example v15.0.0-2 for 15.0.0.post2. License is Apache-2.0 (LICENSE at the
-  tag). unicodedata.c and unicodectype.c are modified from CPython's
-  unicodedata module. Master, after the tag, adds CPython and Unicode notice
-  files; the release tag ships only LICENSE.
+  Port: build-unicodedataplus.yml on package/unicodedataplus, through
+  _build-cibuildwheel.yml from a checkout of upstream's tag. Upstream tags
+  a .postN release as v<release>-N, so the ref comes from a version->tag
+  map for 16.0.0.post1 and falls back to v<version>; a pre-build step
+  asserts that setup.py (or pyproject.toml) declares the matrix version.
+  Tests mirror upstream: pytest {project}/tests. A post-build step asserts
+  the compiled .so and the three licence files in the wheel.
 
-  Build: plain setuptools setup.py with one C Extension "unicodedataplus"
-  (unicodedata.c, unicodectype.c, with pypy_ctype.c only on PyPy). It has no
-  pyproject.toml, no runtime dependencies, no native libraries and no
-  submodules (.gitmodules is empty). The Unicode data tables are generated
-  headers that are committed (unicode*_db.h), so nothing is generated at
-  build time. The sdist holds the sources and tests.
+  Patch 0001 (Backport of upstream 6f21f8b) adds LICENSE.cpython and
+  LICENSE.unicode, which upstream added after the release;
+  docs/packages/unicodedataplus.yaml marks the version patched: true.
 
-  Upstream CI at the tag (.github/workflows/test.yml) runs
-  pypa/cibuildwheel@v2.21.1 on ubuntu/macos/windows with CIBW_ARCHS=auto,
-  CIBW_SKIP="cp36-* cp37-* pp37-* pp38-*", CIBW_TEST_REQUIRES=pytest and
-  CIBW_TEST_COMMAND="pytest {project}/tests". The deploy job builds the
-  sdist with "python setup.py sdist" and uploads with twine. Mirror the
-  cibuildwheel build from a checkout of the tag.
+  Local: ubuntu-24.04-riscv porting image (linux/riscv64 digest
+  sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26)
+  under QEMU (binfmt flags POCF). The patched tag built a cp312 wheel with
+  python -m build in about 1.5 minutes, the 40 upstream tests passed in
+  56 s against the installed wheel, and the wheel holds the .so and
+  LICENSE, LICENSE.cpython, LICENSE.unicode. The workflow's pre-build and
+  post-build snippets passed against that tree and wheel. Left to CI: the
+  cibuildwheel manylinux/musllinux images, auditwheel repair, cp311/cp313.
 
-  Dependencies: none to build beyond setuptools and wheel. Tests need only
-  pytest, which is pure Python.
-
-  Local check on x86_64: the PyPI sdist built from source with CPython 3.12,
-  and tests/ passed (40 tests).
-
-  Targets: 3.11, 3.12 and 3.13, manylinux and musllinux, from upstream's
-  wheels. cp314 and free-threaded are not declared because upstream ships
-  no wheels for them.
-
-  Risks: master (2026-12-28 to 2026-12-31, "release-18-packaging") moves
-  metadata to pyproject.toml and adds Linux ARM64 wheels for an unreleased
-  Unicode 18 version. It has no riscv64 job. The next release will be
-  declared by a tick and needs its own recipe check.
+  Next: the orchestrator dispatches the build of 16.0.0.post1 on the
+  branch. A later release (master moves to pyproject.toml, Unicode 18)
+  will get a copy of patch 0001, which will not apply because master
+  already ships both notice files: that version's repair drops the patch
+  and patched: true.
