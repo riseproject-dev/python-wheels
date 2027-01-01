@@ -73,13 +73,33 @@ jobs:
         v = Vina(sf_name="vina", verbosity=0)
         assert v.__class__.__name__ == "Vina"
         EOF
+
+        cat > riscv64-before-all.sh <<'EOF'
+        #!/bin/sh
+        set -eu
+        if [ -e /sbin/apk ]; then
+          exec apk add --no-cache boost-dev swig
+        fi
+        pkgs="boost-devel swig"
+        dnf -y install --enablerepo=crb $pkgs && exit 0
+        echo "dnf failed through the Rocky mirrorlist; retrying with dl.rockylinux.org" >&2
+        sed -i -E -e 's;^(mirrorlist|metalink)=;#&;' \
+          -e 's;^#baseurl=https?://dl.rockylinux.org/;baseurl=https://dl.rockylinux.org/;' \
+          /etc/yum.repos.d/rocky*.repo
+        dnf clean all
+        dnf -y install --enablerepo=crb $pkgs
+        EOF
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # Rocky 10's own boost-devel (behind crb) and swig packages, and Alpine's
       # boost-dev and swig on musllinux, replace upstream's from-source SWIG
       # 4.0.2 + Boost 1.82.0 builds (both built purely for a build-time
       # compiler/linker, so the substitution has no effect on what ships in
-      # the wheel).
-      cibw-before-all: "${{ matrix.platform == 'musllinux' && 'apk add --no-cache boost-dev swig' || 'dnf -y install --enablerepo=crb boost-devel swig' }}"
+      # the wheel). riscv64-before-all.sh, written by pre-build, installs them.
+      # When mirrors.rockylinux.org serves no mirror for riscv64 ("No URLs in
+      # mirrorlist", run 53139182610), dnf retries once against
+      # dl.rockylinux.org, the baseurl that Rocky's own .repo files carry
+      # commented out for that case.
+      cibw-before-all: "sh {project}/riscv64-before-all.sh"
       # The reusable workflow prefixes a relative test-source with the checkout
       # directory, and cibuildwheel keeps that path in the test cwd (gotchas 36
       # and 104), so the script runs as vina/test_vina.py. Run as a script, its
