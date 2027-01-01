@@ -3,8 +3,17 @@ source-code: https://github.com/TeskaLabs/cysimdjson
 license: Apache-2.0 AND MIT
 versions:
 - version: '26.27'
+  tag: cysimdjson-v26.27-20270101102959
   files:
   - python: 3.11:manylinux
+    filename: cysimdjson-26.27-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 568d61b71fb943f996f16d4bb87a1e00c4fba8cc388a4c2787fb753ae67dc5ea
   - python: 3.12:manylinux
+    filename: cysimdjson-26.27-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 73f73d2e35dcf6213ebef5c006b25d854c3a2f808b83bee77848e1fe1a738694
   - python: 3.13:manylinux
+    filename: cysimdjson-26.27-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: d720fbe1f692ff0b82db23ab7c30e82387b3dedec877471f233fa4c7aa07bba6
   - python: 3.14:manylinux
+    filename: cysimdjson-26.27-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 2f5f7ec27cec5c3ff06f34b760652dc08f78f1a150c1773986b040bcfebbcc52
