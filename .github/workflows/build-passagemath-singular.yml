@@ -1,0 +1,248 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-singular is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-singular, tagged passagemath-<version>.
+name: Build passagemath-singular wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-singular.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-singular.yml'
+      - 'docs/packages/passagemath-singular.yaml'
+      - 'patches/passagemath-singular/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-singular
+      version: ${{ inputs.version }}
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-singular ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # sage_setup() makes the singular spkg, with the flint, ntl, gf2x and
+    # cddlib it depends on, through passagemath-conf; gmp, mpfr, readline and
+    # ncurses come from the system. setup.py also wants givaro and gsl from
+    # pkg-config, whose headers sage.libs.singular includes: SAGE_CONF_TARGETS
+    # has passagemath-conf build givaro, and gsl is built from build/pkgs/gsl's
+    # pin, as in build-passagemath-pari.yml. The Singular executables that
+    # repair_wheel.py bundles link non-PIE at riscv64's 0x10000 on manylinux
+    # and would SIGSEGV after auditwheel's patchelf (gotcha 595). A specs file
+    # raises the base of executables only: -Ttext-segment in LDFLAGS also
+    # moves the shared libraries, so the vendored NTL differs from
+    # passagemath-ntl's, and once libSingular is loaded RTLD_GLOBAL the two
+    # copies mix and polynomial_zz_pex segfaults. Upstream vendors the same
+    # build of NTL in both wheels.
+    # repair_wheel.py's passagemath-conf is pinned to the build's release
+    # (gotcha 721). passagemath-conf opens its lock file in ~/.sage before
+    # creating it. sage_setup's Cython include path is SAGE_SRC, which
+    # passagemath-conf points at its own sage_root/src: patch 0003 adds the
+    # installed library, for singular.pyx's include of sage/libs/ntl/decl.pxi.
+    # The test runs the bundled Singular, then upstream's
+    # doctests on the modules its known-test-failures.json records as passing.
+    # Three of them fail on upstream's own x86_64 wheel with the test extra
+    # (info does not find the bundled singular.info, a GF(2^160) modulus from
+    # a Conway database it lacks, an alarm in factor), so they run against a
+    # baseline, as upstream's tox does; the smoke test builds that GF(2^160)
+    # ring outside it.
+    # No pyzmq wheel exists for musllinux riscv64, so the test extra builds it
+    # against Alpine's zeromq.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-singular
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      timeout-minutes: 360
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import re, sys, zipfile
+        for whl in sys.argv[1:]:
+            assert "-${{ matrix.wheel-tag }}-" in whl, whl
+            names = zipfile.ZipFile(whl).namelist()
+            so_files = [n for n in names if n.endswith(".so") and n.startswith(("sage/", "PySingular."))]
+            assert len(so_files) >= 20, (whl, len(so_files))
+            for module in ("PySingular.", "sage/libs/singular/singular.", "sage/libs/singular/function.", "sage/rings/polynomial/multi_polynomial_libsingular.", "sage/rings/polynomial/plural.", "sage/matrix/matrix_mpolynomial_dense.", "sage/algebras/letterplace/free_algebra_letterplace.", "sage/algebras/fusion_rings/poly_tup_engine."):
+                assert any(n.startswith(module) for n in so_files), (whl, module)
+            for data in ("sage_wheels/bin/Singular", "sage_wheels/lib/singular/MOD/gfanlib.so", "sage_wheels/share/singular/LIB/standard.lib", "sage_wheels/share/factory/gftables/961"):
+                assert data in names, (whl, data)
+            libs = {re.sub(r"-[0-9][0-9.]*$", "", re.sub(r"-[0-9a-f]{8}(?=[.-])", "", n.rsplit("/", 1)[1]).split(".so")[0]) for n in names if n.startswith("passagemath_singular.libs/")} - {""}
+            assert {"libSingular", "libpolys", "libfactory", "libomalloc", "libsingular_resources", "libflint", "libntl", "libgf2x", "libcddgmp", "libmpfr", "libgmp"} <= libs, (whl, libs)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            expected = {"LICENSE"} | {"LICENSE." + name for name in ("singular", "flint", "ntl", "gf2x", "cddlib", "mpfr", "gmp", "readline", "ncurses")}
+            assert licences == expected, (whl, sorted(licences ^ expected))
+            licence_of = {"libSingular": "singular", "libpolys": "singular", "libfactory": "singular", "libomalloc": "singular", "libsingular_resources": "singular", "libflint": "flint", "libntl": "ntl", "libgf2x": "gf2x", "libcddgmp": "cddlib", "libmpfr": "mpfr", "libgmp": "gmp", "libgmpxx": "gmp", "libreadline": "readline", "libtinfo": "ncurses", "libtinfow": "ncurses", "libncurses": "ncurses", "libncursesw": "ncurses", "libgcc_s": None, "libstdc++": None}
+            unknown = {lib for lib in libs if licence_of.get(lib, "") == ""}
+            assert not unknown, (whl, unknown)
+            print(whl, "ok", len(so_files), "extensions", sorted(libs))
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: |-
+        set -euo pipefail
+        mkdir -p "$HOME/.sage"
+        if command -v apk >/dev/null; then
+        apk add --no-cache curl cmake ninja-build gmp-dev mpfr-dev mpc1-dev openblas-dev readline-dev ncurses-dev zeromq-dev
+        else
+        dnf install -y --setopt=install_weak_deps=False cmake ninja-build gmp-devel mpfr-devel libmpc-devel openblas-devel readline-devel ncurses-devel
+        fi
+        printf '*link:\n+ %%{!shared:%%{!r:-Ttext-segment=0x200000}}\n\n' > /usr/local/lib/ttext-segment.specs
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/gsl.tar.gz https://ftp.gnu.org/gnu/gsl/gsl-2.9.tar.gz
+        echo "9af74cd9f2dde82f36eb9bab12b6c56e408f2f635f56e0b117cb29ba6dd1b31e  /tmp/gsl.tar.gz" | sha256sum -c -
+        tar xzf /tmp/gsl.tar.gz -C /tmp
+        cd /tmp/gsl-2.9
+        ./configure --prefix=/usr/local --libdir=/usr/local/lib --disable-static
+        make -j"$(nproc)"
+        make install
+        ldconfig || true
+      cibw-environment-linux: >
+        SAGE_CONF_TARGETS="base givaro"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:$PKG_CONFIG_PATH
+        LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
+        LDFLAGS="${{ matrix.platform == 'manylinux' && '-specs=/usr/local/lib/ttext-segment.specs' || '' }}"
+      cibw-repair-wheel-command-linux: >
+        python3 -m pip install "passagemath-conf~=${{ matrix.version }}.0" auditwheel &&
+        python3 {project}/repair_wheel.py {wheel} &&
+        auditwheel repair -w {dest_dir} {wheel}
+      cibw-test-extras: test
+      cibw-test-command: >
+        echo 'ring r = 0, (x,y), dp; poly f = (x+y)^2; f; quit;' |
+        "$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')/sage_wheels/bin/Singular" -q | grep -x 'x2+2xy+y2' &&
+        python -c "from sage.all__sagemath_singular import GF, QQ, PolynomialRing;
+        R = PolynomialRing(QQ, 'x,y,z');
+        x, y, z = R.gens();
+        assert type(x).__name__ == 'MPolynomial_libsingular';
+        assert len((x**2 - y**2).factor()) == 2;
+        assert R.ideal([x - y, y - z]).dimension() == 1;
+        S = PolynomialRing(GF(2**160), 'a,b', implementation='singular');
+        assert type(S.gen()).__name__ == 'MPolynomial_libsingular';
+        print('singular ok')" &&
+        echo '{"sage.libs.singular.function": {"failed": true}, "sage.libs.singular.ring": {"failed": true}, "sage.rings.polynomial.multi_polynomial_libsingular": {"failed": true}}' > /tmp/known-test-failures.json &&
+        cd "$(python -c 'from sage.env import SAGE_LIB; print(SAGE_LIB)')" &&
+        sage-runtests -p --force-lib --initial --environment=sage.all__sagemath_singular --probe all
+        --baseline-stats-path=/tmp/known-test-failures.json
+        sage/algebras/quatalg/quaternion_algebra_cython.pyx sage/libs/singular/function.pyx
+        sage/libs/singular/function_factory.py sage/libs/singular/groebner_strategy.pyx sage/libs/singular/option.pyx
+        sage/libs/singular/polynomial.pyx sage/libs/singular/ring.pyx sage/libs/singular/singular.pyx
+        sage/libs/singular/standard_options.py sage/matrix/matrix_mpolynomial_dense.pyx
+        sage/rings/function_field/derivations_polymod.py sage/rings/function_field/element_polymod.pyx
+        sage/rings/function_field/function_field_polymod.py sage/rings/function_field/ideal_polymod.py
+        sage/rings/function_field/order_polymod.py sage/rings/function_field/place_polymod.py
+        sage/rings/polynomial/multi_polynomial_ideal_libsingular.pyx sage/rings/polynomial/multi_polynomial_libsingular.pyx
+
+  gpl_sources:
+    name: Collect GPL sources for passagemath-singular ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    runs-on: ubuntu-24.04-riscv
+    env:
+      PASSAGEMATH_SINGULAR_VERSION: ${{ matrix.version }}
+
+    # auditwheel vendors Singular and cddlib (GPL), FLINT and NTL (LGPL), gf2x
+    # and readline (GPL), gmp and mpfr (LGPL), ncurses and on musllinux the GCC
+    # runtime. passagemath-conf carries the pins and patches of the spkgs it
+    # builds.
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          packages: gcc gmp mpfr readline ncurses
+          output: rpm-gpl-sources.tar
+
+      - name: Combine GPL sources into one archive
+        run: |
+          set -euo pipefail
+          mkdir gpl-sources conf
+          tar xf rpm-gpl-sources.tar -C gpl-sources
+          python3 - <<'PY'
+          import hashlib, json, os, re, urllib.request
+          version = os.environ["PASSAGEMATH_SINGULAR_VERSION"]
+          with urllib.request.urlopen("https://pypi.org/pypi/passagemath-conf/json") as response:
+              releases = json.load(response)["releases"]
+          pattern = re.compile(re.escape(version) + r"(?:\.post(\d+)|\.(\d+))?")
+          matches = [(tuple(int(g or 0) for g in m.groups()), r) for r in releases if (m := pattern.fullmatch(r)) and releases[r]]
+          release = max(matches)[1]
+          sdist = next(f for f in releases[release] if f["packagetype"] == "sdist")
+          path, _ = urllib.request.urlretrieve(sdist["url"], "gpl-sources/" + sdist["filename"])
+          with open(path, "rb") as stream:
+              assert hashlib.sha256(stream.read()).hexdigest() == sdist["digests"]["sha256"], path
+          print("passagemath-conf", release, sdist["filename"])
+          PY
+          tar xzf gpl-sources/passagemath_conf-*.tar.gz -C conf --strip-components=1
+          for spkg in singular cddlib flint ntl gf2x; do
+            pkgs="conf/sage_root/build/pkgs/$spkg"
+            version=$(head -n1 "$pkgs/package-version.txt")
+            tarball=$(sed -n 's/^tarball=//p' "$pkgs/checksums.ini" | sed "s/VERSION/$version/")
+            sha256=$(sed -n 's/^sha256=//p' "$pkgs/checksums.ini")
+            curl -fsSL --retry 5 --retry-all-errors -o "gpl-sources/$tarball" "https://github.com/passagemath/passagemath/releases/download/passagemath-${PASSAGEMATH_SINGULAR_VERSION}/$tarball"
+            echo "$sha256  gpl-sources/$tarball" | sha256sum -c -
+          done
+          tar cf gpl-sources.tar -C gpl-sources .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-singular-${{ env.PASSAGEMATH_SINGULAR_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  publish:
+    name: Publish passagemath-singular ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-singular
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-singular-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc, gmp, mpfr, readline, ncurses, Singular, cddlib, FLINT, NTL and gf2x
