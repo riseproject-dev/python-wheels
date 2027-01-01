@@ -1,5 +1,46 @@
-status: queued
-worker: 53139111843
+status: triaged
+version: 2.0.9
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - nglpy, for topopy
+  Genuine riscv64 gap. nglpy 2.0.9 (latest on PyPI, uploaded 2026-12-15,
+  requires-python >=3.11) is a compiled C++ extension (_ngl, nanobind).
+  Upstream ships cp311-cp315 manylinux_2_28 and musllinux_1_2 wheels for
+  x86_64 and aarch64, plus macOS and Windows, and none for riscv64.
+  pypi.riseproject.dev has no nglpy, main has no build-nglpy.yml, and no
+  package/nglpy pull request exists. topopy (blocked-on-dependency) waits
+  for it. GitHub also has tags v2.1.0, v2.2.0 and v2.3.0 (2026-12-17..19)
+  that were never uploaded to PyPI; the port builds 2.0.9.
+
+  Source: https://github.com/maljovec/nglpy, tag v2.0.9 (the sdist matches
+  it). License: LICENSE is BSD-3-Clause (University of Utah); the vendored
+  original NGL headers (ngl.h, *.hpp, Carlos D. Correa) carry a BSD-2-Clause
+  notice, hence BSD-3-Clause AND BSD-2-Clause. GitHub reports NOASSERTION.
+
+  Build: scikit-build-core>=0.10 + nanobind>=2.0 + setuptools_scm (version
+  from the git tag, so the checkout needs tags, or set
+  SETUPTOOLS_SCM_PRETEND_VERSION). CMakeLists.txt builds one module with
+  -ffp-contract=off and links OpenMP when found (NGLPY_USE_OPENMP, ON except on
+  Windows). cmake and ninja have py3-none riscv64 wheels (manylinux and
+  musllinux) on PyPI. Nothing arch-specific in the source.
+
+  Upstream recipe: .github/workflows/publish.yaml runs
+  `uvx --from "cibuildwheel[uv]==4.3.5" cibuildwheel` on ubuntu-latest and
+  ubuntu-24.04-arm, then checks every wheel is named nglpy-$VERSION-*.
+  [tool.cibuildwheel] in pyproject.toml: build-frontend build[uv], build
+  cp311-cp315, test-requires pytest, test-sources nglpy/tests,
+  test-command `pytest nglpy/tests`, test-skip "*-musllinux_* *-win32".
+
+  Dependencies: runtime scipy, numpy, scikit-learn (tests also import
+  sklearn). Build deps are pure Python. On pypi.riseproject.dev numpy
+  (<=2.5.5) and scipy (<=1.18.1) have cp311-cp315 manylinux and musllinux
+  riscv64 wheels; scikit-learn has cp311-cp315 manylinux only. Upstream
+  scikit-learn ships no musllinux wheel on any arch, so this is not a
+  riscv64 gap, and the musllinux jobs do not need it: upstream skips tests
+  on musllinux. Tests (manylinux only) need
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true (and the UV_* equivalents, since the frontend is
+  build[uv]); PyPI's numpy 2.6.0 has no riscv64 wheel yet.
+
+  Risks: test_openmp.py and test_threads.py exercise OpenMP and threads,
+  so make sure libgomp is found in the manylinux and musllinux images and
+  bundled by auditwheel. The fp-contract and boundary tests may be
+  sensitive to riscv64 FMA; upstream already disables contraction.
