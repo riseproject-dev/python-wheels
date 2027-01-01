@@ -1,39 +1,28 @@
 status: porting
 version: 0.12.3
 run: 53146351790
-worker: 53152665631
+rerun: true
 notes: |
-  Waited for by novasvg (blocked-on-dependency on libstb==0.12.3), which links libstb.so
-  and its CMake package from the wheel: the riscv64 wheels keep upstream's layout
-  (libstb/sdk/lib/libstb.so, sdk/include, sdk/lib/cmake/libstb, extension RPATH
-  $ORIGIN/sdk/lib).
+  Repair iteration on PR #6712 (head 211a550ac, no maintainer feedback, description kept).
+  Build run 53146351790 (attempt 1): all four wheel rows green (cp311 and cp312-abi3,
+  manylinux and musllinux); only "Collect GPL sources for libstb 0.12.3" failed after
+  ~3 min, publish skipped. Its log: dnf in quay.io/pypa/manylinux_2_39_riscv64 got
+  "Failed to download metadata for repo 'baseos': Cannot prepare internal mirrorlist: No
+  URLs in mirrorlist" from Rocky Linux 10, before any source download: an upstream mirror
+  outage, not a workflow defect.
+  Local reproduction (same image under QEMU, binfmt flags POCF): enabling the -source repos
+  and `dnf download --source gcc` succeeded, gcc-14.4.1-5.el10_3.src.rpm (90 MB). So
+  rerun: true, no commit.
 
-  Triage holds: PyPI latest is still 0.12.3 with no riscv64 wheel, nothing on
-  pypi.riseproject.dev, no PR before this one. docs/packages/libstb.yaml on main also
-  declares 0.3.0-0.12.2 (same cp311 + cp312/cp312-abi3 targets); the workflow is generic
-  over them (v<version> tags, tests/python in every tag checked), but only 0.12.3 was
-  built locally.
+  Port recap: build-libstb.yml builds from tag v<version> with _build-cibuildwheel.yml and
+  the setup matrix, upstream's [tool.cibuildwheel] test (pytest {project}/tests/python),
+  test extra from RISE (PIP_EXTRA_INDEX_URL + PIP_PREFER_BINARY), post-build asserts tag,
+  extension .so and LICENSE.txt; gpl_sources (gcc) because the musllinux wheels vendor
+  libstdc++/libgcc_s. novasvg waits on libstb==0.12.3. main also declares 0.3.0-0.12.2,
+  built on main after the merge. Earlier local builds (porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571):
+  cp312-abi3 manylinux and cp311 musllinux, 2128 passed / 71 skipped each.
 
-  Port: build-libstb.yml on package/libstb, _build-cibuildwheel.yml from tag
-  v<version>, setup matrix rows, upstream's [tool.cibuildwheel] except the test command
-  (pytest {project}/tests/python, re-pointed to the subdirectory checkout) and the
-  TEMPORARY musllinux diagnostic pre-run (left out; only its final full pytest counted).
-  Test extra (numpy, pillow, uharfbuzz) resolves from RISE via PIP_EXTRA_INDEX_URL +
-  PIP_PREFER_BINARY; pytest-memray is excluded on riscv64 by upstream's marker. Post-build
-  asserts the wheel tag from matrix.wheel-tag, the extension .so and LICENSE.txt.
-  musllinux wheels vendor libstdc++/libgcc_s (upstream's x86_64 musl wheel does too), so
-  a gpl_sources job (packages: gcc) feeds the publish job.
-
-  Local validation (porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571,
-  linux/riscv64, QEMU binfmt flags POCF, cibuildwheel 4.2.0 with the workflow's env):
-  - cp312-manylinux_riscv64 -> libstb-0.12.3-cp312-abi3-manylinux_2_39_riscv64.whl,
-    abi3audit --strict clean, 2128 passed / 71 skipped (optional scipy, skimage, torch,
-    fontTools, memray, fonts), 35 min.
-  - cp311-musllinux_riscv64 -> libstb-0.12.3-cp311-cp311-musllinux_1_2_riscv64.whl,
-    2128 passed / 71 skipped, 34 min. No segfault.
-  Left to CI: the cp311 manylinux and cp312-abi3 musllinux rows, the gpl_sources job and
-  the publish dry run.
-
-  Next: the orchestrator dispatches the build of 0.12.3 on the PR branch; on a red run,
-  repair from its log.
+  Next: if the rerun of the GPL job fails the same way again, check whether Rocky's
+  mirrorlist for riscv64 is still broken (then needs a baseurl fallback in the shared
+  _collect-gpl-sources.yml, a maintainer change) rather than rerunning again.
