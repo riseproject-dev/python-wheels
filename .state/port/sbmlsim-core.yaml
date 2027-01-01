@@ -1,2 +1,46 @@
-status: queued
-worker: 53119483621
+status: triaged
+version: 0.111.0
+notes: |
+  Gap: sbmlsim-core 0.111.0 (requires-python >=3.12) ships one cp312-abi3 wheel per platform:
+  manylinux_2_28 x86_64/aarch64, macOS, win_amd64. No sdist, no riscv64 wheel, nothing on
+  pypi.riseproject.dev. Target: 3.12-abi3:manylinux (check_versions.py --python-targets).
+
+  Source: https://github.com/matthiaskoenig/sbmlsim-core, tag v0.111.0. License MIT (LICENSE,
+  pyproject `license = "MIT"`); the wheel also ships THIRD_PARTY.md (BSD-3-Clause, Apache-2.0,
+  MIT, OFL-1.1 notices of SUNDIALS, resvg, fonts, mimalloc) via license-files.
+
+  Build: maturin (>=1.16,<2; upstream pins maturin[zig]==1.17.1), manifest crates/python/Cargo.toml,
+  python-source python/, module sbmlsim_core._core, pyo3 0.30 abi3-py312, rust-numpy 0.30.
+  rust-toolchain.toml pins 1.101.0 with targets wasm32-wasip1 and wasm32-unknown-unknown.
+  Submodule crates/csolvers/sundials (LLNL SUNDIALS, compiled by cc in build.rs): checkout
+  with submodules: true.
+  Recipe: .github/workflows/wheels.yml (called from ci.yml, published by publish.yml). A job
+  `runtime` on ubuntu-latest builds the arch-independent wasm runtime once:
+    cargo build --release --locked -p sbmlsim-cli --features browser
+    target/release/sbmlsim-core runtime -o runtime
+  (needs wasi-sdk via .github/actions/wasi-sdk, WASI_SDK_PATH). Each wheel job then runs
+    SBMLSIM_CORE_WASM_DIR=$PWD/runtime maturin build --release --locked --zig --compatibility manylinux_2_28 --out dist
+  and asserts one dist/sbmlsim_core-*-cp312-abi3-*.whl. Mirror this: build the runtime job on
+  an x86_64 runner (wasi-sdk has no riscv64 host build) and pass the artifact to the riscv64
+  job through SBMLSIM_CORE_WASM_DIR; without it crates/host/build.rs needs WASI_SDK_PATH.
+  --zig: ziglang has a riscv64 wheel, but dropping --zig and using the native manylinux
+  compatibility is also an option.
+
+  Dependency audit: runtime numpy>=1.16.0 only (RISE has cp312..cp315 riscv64 wheels).
+  Native path (sbmlsim-host feature native; wasmtime is NOT in the python crate's tree) uses
+  cranelift-codegen/jit/native 0.139 for an in-process JIT: cranelift supports riscv64 and
+  cranelift-jit 0.139 handles riscv64 relocations (is_pic only on x86_64). mimalloc 0.1
+  (v2, local_dynamic_tls) builds from C. ring 0.17 / zstd-sys appear in the lock; both build
+  on riscv64. No target_arch gates beyond wasm32 in the crates. Optional burn/cuda/tch features
+  are off by default and not used for the wheel.
+  Tests (upstream, against the installed wheel): uv venv; uv pip install dist/*.whl --group dev
+  (pytest>=9.2,<10 any; ruff==0.17.8 and ty==1.5.0 have py3-none-manylinux_2_31_riscv64
+  wheels); import check from outside the checkout; pytest python/tests -q; then
+  ty check --error-on-warning on python/typecheck/usage.py from a separate dir.
+  pytest filterwarnings = error.
+
+  Risks: large Rust workspace (~240 crates), slow on riscv64; allow a long timeout. The C
+  target in crates/c/src/build.rs compiles model code at runtime with -march=native, which may
+  behave differently with riscv64 GCC; tests exercising that path may need attention.
+  Numerical results are bit-checked in places (fp-contract=off); riscv64 FMA/contraction
+  differences could show up in tests.
