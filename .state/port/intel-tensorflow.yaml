@@ -1,2 +1,32 @@
-status: queued
-worker: 53105967488
+status: parked
+notes: |
+  Triaged 2027-01-01 against live PyPI. Parked: an x86_64-only vendor build of
+  the already-parked `tensorflow` tree. It closes no riscv64 gap of its own and
+  inherits the tensorflow verdict (gotcha 426, the same shape as tensorflow-cpu
+  and tensorflow-intel).
+
+  Evidence:
+  - Latest release 2.14.0, uploaded 2023-11-02, with nothing since. It is stale
+    and effectively abandoned. Intel's oneDNN optimizations have been on by
+    default in stock TensorFlow on x86 since 2.9, and Intel moved its further
+    work to intel-extension-for-tensorflow.
+  - Across the whole release history PyPI has only x86_64 manylinux wheels
+    (manylinux1, manylinux2010, manylinux2014) and win_amd64, plus one
+    py3-none-any file. There is no aarch64 or other Linux arch and no sdist.
+    The 2.14.0 files are cp39, cp310 and cp311 manylinux2014_x86_64 only, about
+    250MB each. The only interpreter at or above the CPython 3.11 floor is cp311.
+  - There is no distinct source. project_urls point only at
+    tensorflow/tensorflow tags, and the metadata (requires_dist, including the
+    tensorflow-cpu-aws aarch64 and tensorflow-intel Windows markers and the
+    nvidia-* and-cuda extra) is the stock tensorflow 2.14.0 metadata. It is the
+    same Bazel tree built with Intel's x86 oneDNN/MKL config. That config is
+    x86-only by construction, so a riscv64 wheel under this name would invent a
+    name upstream uses on one architecture only.
+  - There is no riscv64 wheel on PyPI, and pypi.riseproject.dev
+    /simple/intel-tensorflow/ returns 404. main has no package file and no
+    workflow, and there is no package/intel-tensorflow branch or pull request.
+  - License: Apache-2.0, the same as tensorflow. No licensing blocker.
+
+  Revisit never under this name. If riscv64 TensorFlow is ever wanted, unpark
+  the `tensorflow` entry (see its notes for the Bazel, platform_tag, -mavx and
+  embed_bitcode walls) and keep this entry parked.
