@@ -1,2 +1,46 @@
-status: queued
-worker: 53104214715
+status: triaged
+version: 37.26.1
+notes: |
+  Genuine gap: 37.26.1 (PyPI latest, uploaded 2027-01-01) ships only
+  cp310-abi3 manylinux_2_28 x86_64 and aarch64 wheels plus an sdist; no
+  riscv64 wheel on PyPI, nothing on pypi.riseproject.dev, no prior PR.
+  The wheel carries a compiled PyO3 module, stl_driver._core.
+
+  Source: github.com/autowarefoundation/autoware_carla_scenario (Apache-2.0,
+  LICENSE at the tag), subdirectory stl_driver/. Tag v37.26.1
+  (28c61856e536). stl-driver is released with the framework under the same
+  version; the framework release bumps both.
+
+  Build: maturin mixed project (pyproject.toml: maturin>=1.9,<2,
+  python-source=src, module-name=stl_driver._core,
+  manifest-path=python/Cargo.toml, features pyo3/extension-module). Cargo
+  workspace core/ + python/, pyo3 0.29 with abi3-py310; Cargo.lock deps are
+  pure Rust (serde, serde_json, pyo3, itoa, memchr, zmij, ...), no C, no
+  SIMD, no vendored binaries. Upstream also builds core for wasm32, so it is
+  architecture-neutral. Target is 3.11-abi3:manylinux: the abi3-py310
+  feature must be raised to abi3-py311 (e.g. a patch to python/Cargo.toml,
+  or PYO3 abi3 override) so the wheel is genuinely cp311-abi3; assert the
+  tag. maturin has riscv64 wheels on PyPI (1.17.3).
+
+  Upstream recipe: .github/workflows/release.yml, job stl-driver-build:
+  PyO3/maturin-action@v1, working-directory stl_driver, manylinux "2_28",
+  targets x86_64/aarch64. Install check (stl-driver-install): import
+  stl_driver, _core, stl_driver.policy.EgoPolicy and assert __version__.
+  Tests: .github/workflows/stl-driver.yml: from stl_driver/,
+  `uv run pytest -v --tb=short -m "not slow"` then
+  `-m "slow and not latency"` (latency tests are wall-clock budgets, skip
+  them); plus `cargo test --release --locked`. The tests/ directory is in
+  the git tree, not in the PyPI sdist: build and test from the checkout of
+  the tag, stl_driver/ subdirectory. pytest config in pyproject
+  (pythonpath ".", timeout 300, pytest-timeout needed).
+
+  Runtime deps: carla-driver-interface>=2.14.0,<3 (py3-none-any; needs
+  grpcio, protobuf, numpy, scipy, pillow, pyyaml) and numpy>=1.24. All
+  have cp311 manylinux riscv64 wheels on pypi.riseproject.dev (numpy 2.4.3,
+  scipy 1.17.1, pillow 13.0.0, pyyaml 6.0.4, grpcio 1.86.0, protobuf
+  7.37.0 abi3); use PIP_EXTRA_INDEX_URL + PIP_PREFER_BINARY for tests.
+  Test deps pytest, pytest-timeout are pure Python.
+
+  Risks: the slow closed-loop tests may be slow on riscv64 runners (300 s
+  per-test timeout); the tag is v<version> on a monorepo, so the checkout
+  is the whole framework repo.
