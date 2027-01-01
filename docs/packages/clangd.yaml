@@ -3,9 +3,25 @@ source-code: https://github.com/jmpfar/clangd-wheel
 license: Apache-2.0 WITH LLVM-exception
 versions:
 - version: 22.1.1
+  tag: clangd-v22.1.1-20270101230215
   files:
   - python: 3.11:manylinux
+    filename: clangd-22.1.1-py2.py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e866d1592e3fb3c0d0ba66816ed99495d24e3aa2fec8265646ff30903d722431
+    platform: manylinux
   - python: 3.12:manylinux
+    filename: clangd-22.1.1-py2.py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e866d1592e3fb3c0d0ba66816ed99495d24e3aa2fec8265646ff30903d722431
+    platform: manylinux
   - python: 3.13:manylinux
+    filename: clangd-22.1.1-py2.py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e866d1592e3fb3c0d0ba66816ed99495d24e3aa2fec8265646ff30903d722431
+    platform: manylinux
   - python: 3.14:manylinux
+    filename: clangd-22.1.1-py2.py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e866d1592e3fb3c0d0ba66816ed99495d24e3aa2fec8265646ff30903d722431
+    platform: manylinux
   - python: 3.15:manylinux
+    filename: clangd-22.1.1-py2.py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e866d1592e3fb3c0d0ba66816ed99495d24e3aa2fec8265646ff30903d722431
+    platform: manylinux
