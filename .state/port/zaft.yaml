@@ -1,2 +1,41 @@
-status: queued
-worker: 53109137077
+status: triaged
+version: 0.3.23
+notes: |
+  Gap: zaft 0.3.23 (latest on PyPI) ships Linux wheels for x86_64, i686,
+  aarch64, armv7l, ppc64le and s390x (manylinux and musllinux, CPython
+  3.9-3.15 and 3.14t/3.15t), none for riscv64. RISE has no zaft.
+  No package file or build workflow on main before this triage, and no
+  package/zaft pull request.
+
+  Build: maturin/pyo3 (pyproject requires maturin>=1.5). Rust FFT core in
+  the repository root crate `zaft`, bindings in `zaft-py/` (pyo3 0.30.1,
+  numpy crate 0.30.0, manifest-path zaft-py/Cargo.toml, python-source
+  python/, module zaft._zaft). rust-version 1.89, edition 2024, release
+  profile lto=fat, codegen-units=1 (slow link under riscv64).
+  Upstream recipe: .github/workflows/publish_pypi.yml (maturin generate-ci),
+  PyO3/maturin-action with working-directory ./zaft-py, --release
+  --find-interpreter, manylinux: auto and musllinux_1_2. Tag is the bare
+  version (`0.3.23`, sha 5e845b4668e614ca9ad4d6be3f74836be8c6da02).
+  zaft-py default features are avx+neon; s390x/ppc64le/armv7 build with
+  features "" (the generic scalar path), which is what riscv64 should do:
+  SIMD code is gated on target_arch x86/x86_64/aarch64/wasm32 only, no
+  compile_error for other arches. Cargo deps (num-complex, num-traits,
+  pxfm, num-integer, novtb) are pure Rust.
+
+  Dependencies: runtime numpy>=1.23. RISE has numpy riscv64 wheels for
+  every row of the matrix (cp311 via 2.4.x, cp312-cp315 and cp314t/cp315t
+  via 2.5.x, manylinux and musllinux). PyPI numpy 2.6.0 has no riscv64
+  wheel, so the test environment needs PIP_EXTRA_INDEX_URL /
+  PIP_PREFER_BINARY for RISE.
+  Tests: zaft-py/tests/test_zaft.py (pytest; imports numpy and pytest
+  only). The dev extra also lists scipy>=1.10, which RISE has only for
+  cp312+; the test file does not import it, so install numpy + pytest.
+  The sdist does not include tests: take them from the tag checkout.
+
+  License: Cargo.toml of both crates declares `BSD-3-Clause OR
+  Apache-2.0`, and LICENSE.md (BSD-3-Clause) and LICENSE-APACHE.md ship
+  in the sdist; pyproject declares BSD-3-Clause only.
+
+  Risks: fat LTO build time on riscv64; free-threaded rows rely on pyo3
+  0.30 / rust-numpy 0.30 free-threaded support (upstream builds 3.14t on
+  64-bit targets).
