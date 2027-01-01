@@ -779,6 +779,11 @@ jobs:
           only: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
         env:
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.VALHALLA_IMAGE }}:latest
+          # riscv64 ld links non-PIE executables at 0x10000 (= mmap_min_addr); auditwheel's patchelf
+          # prepends a segment below it and the bundled tools die at exec, so raise the base (gotcha 595).
+          CIBW_ENVIRONMENT: >-
+            LD_LIBRARY_PATH="/usr/local/lib:/usr/local/lib64"
+            LDFLAGS="-Wl,-Ttext-segment=0x200000"
           # upstream's before-build, after staging the image's licences for what auditwheel vendors
           CIBW_BEFORE_BUILD: >-
             cp /opt/licenses/COPYING.* {package}/ &&
@@ -788,7 +793,7 @@ jobs:
       - name: Check the wheel
         run: |
           python3 - "${{ matrix.wheel-tag }}-${{ matrix.platform }}" wheelhouse/*.whl <<'EOF'
-          import re, sys, zipfile
+          import re, struct, sys, zipfile
           tag, wheels = sys.argv[1], sys.argv[2:]
           assert len(wheels) == 1, wheels
           whl = wheels[0]
@@ -797,6 +802,14 @@ jobs:
           assert "valhalla/_valhalla.abi3.so" in names, whl
           bins = sorted(n for n in names if n.startswith("valhalla/bin/"))
           assert "valhalla/bin/valhalla_service" in bins and "valhalla/bin/valhalla_build_tiles" in bins, bins
+          for b in (b for b in bins if not b.endswith("/")):
+              elf = zipfile.ZipFile(whl).read(b)
+              phoff, = struct.unpack_from("<Q", elf, 0x20)
+              phentsize, phnum = struct.unpack_from("<HH", elf, 0x36)
+              loads = [struct.unpack_from("<Q", elf, phoff + i * phentsize + 16)[0]
+                       for i in range(phnum) if struct.unpack_from("<I", elf, phoff + i * phentsize)[0] == 1]
+              etype, = struct.unpack_from("<H", elf, 0x10)
+              assert etype == 3 or min(loads) >= 0x10000, (b, etype, hex(min(loads)))
           libs = sorted(n for n in names if n.startswith("pyvalhalla.libs/"))
           lic = sorted(n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n)
           for want in ["COPYING", "COPYING.prime_server", "COPYING.czmq", "COPYING.zeromq", "COPYING.lua",
