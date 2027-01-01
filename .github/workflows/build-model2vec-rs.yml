@@ -54,7 +54,7 @@ jobs:
       repository: MinishLab/model2vec-rs
       ref: py-v${{ matrix.version }}
       artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
-      timeout-minutes: 180
+      timeout-minutes: 360
       # patches/ moves pyo3's abi3-py310 to abi3-py311 (the RISE CPython floor).
       patches: true
       # maturin globs licence files next to python/pyproject.toml, so upstream's wheels carry none.
