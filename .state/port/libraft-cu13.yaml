@@ -1,2 +1,9 @@
-status: queued
-worker: 53115083687
+status: blocked
+notes: |
+  The package requires CUDA, and NVIDIA ships no CUDA toolkit or driver for riscv64. Same wall as libraft-cu12, checked on this package's own 26.12.0 artifacts and the upstream v26.12.00 tag.
+  PyPI latest is 26.12.0. It ships only two wheels, py3-none-manylinux_2_27/2_28 x86_64 and manylinux_2_26/2_28 aarch64, and no sdist: the only sdist on PyPI is the 479-byte 0.0.0a0 placeholder. pypi.riseproject.dev has no libraft-cu13 (404), and main has no build-libraft-cu13.yml.
+  The x86_64 wheel's payload is libraft/lib64/libraft.so (5.5 MB), the headers and a grafted libgomp. In libraft.so, .nv_fatbin is 3.3 MB (GPU device code) and .text is 1.2 MB. cudart is linked statically: strings include "Failed to load libcuda.so.1" and "Failed to load CUDA driver!". DT_NEEDED lists libcublas.so.13, libcublasLt.so.13, libcusolver.so.12, libcusparse.so.12, libcurand.so.10, libnvJitLink.so.13, librmm.so and librapids_logger.so, and the RPATH points into nvidia/{cublas,curand,cusolver,cusparse,nvjitlink,cu13}/lib.
+  Upstream rapidsai/raft (Apache-2.0) at v26.12.00: cpp/CMakeLists.txt appends CUDA to the project languages unconditionally (line 19), calls rapids_cuda_init_runtime(USE_STATIC ON) and finds CUDAToolkit REQUIRED. There is no CPU backend option. RAFT_DISABLE_CUDA is a header-only macro that does not affect the .cu sources of libraft.so (see libraft-cu12), so gotcha 411/459 does not apply.
+  Every runtime requirement is unconditional and CUDA-blocked. cuda-toolkit[cublas,curand,cusolver,cusparse]==13.* pulls NVIDIA-proprietary nvidia-* wheels that exist only for x86_64, aarch64 and Windows. nvidia-nvjitlink<14,>=13.4 has the same problem. librmm-cu13==26.12.* is itself blocked on CUDA (.state/port/librmm-cu13.yaml).
+  NVIDIA's newest CUDA redist manifest, redistrib_13.5.1.json (release_date 2026-12-07), lists cuda_cudart for linux-x86_64, linux-sbsa, windows-x86_64 and windows-arm64 only, and contains no "riscv" anywhere.
+  Revisit only if NVIDIA ships a riscv64 CUDA toolkit and driver.
