@@ -77,8 +77,10 @@ jobs:
       # pure-Python dictionary package) so the suite exercises real
       # tokenization instead of skipping on "Not using mecab-ko-dic".
       cibw-test-requires: "pytest mecab-ko-dic"
+      # The reusable workflow stages test-sources under the package's
+      # checkout directory, so the suite lands at test_cwd/mecab-ko/test.
       cibw-test-sources: "test"
-      cibw-test-command: "pytest test"
+      cibw-test-command: "pytest mecab-ko/test"
 
   publish:
     name: Publish mecab-ko ${{ matrix.version }}
