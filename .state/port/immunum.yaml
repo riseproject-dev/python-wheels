@@ -1,2 +1,38 @@
-status: queued
-worker: 53104275189
+status: triaged
+version: 2.1.1
+notes: |
+  Gap: immunum 2.1.1 (latest on PyPI) ships cp39-abi3 wheels for manylinux
+  x86_64/aarch64, macOS and Windows plus an sdist; no riscv64 wheel on PyPI, none on
+  pypi.riseproject.dev, no build-immunum.yml on main, no package/immunum PR. The wheel
+  is a compiled pyo3 extension (immunum._internal) that also carries the Rust CLI, so
+  riscv64 users otherwise need a Rust toolchain and a large polars crate build.
+  Target: 3.11-abi3:manylinux only (from check_versions.py --python-targets).
+
+  Source and license: https://github.com/ENPICOM/immunum, tag v2.1.1 (tag = "v" +
+  version). MIT (LICENSE at the tag, Cargo.toml license = "MIT"). requires-python >=3.10.
+
+  Build: maturin (pyproject build-system requires maturin>=1.10.2,<2.0 and
+  polars>1.30.0), [tool.maturin] module-name immunum._internal, features
+  python,polars,cli; release profile lto=fat, codegen-units=1 (slow link on riscv64).
+  Upstream recipe: .github/workflows/release.yml, build-linux job, PyO3/maturin-action
+  with manylinux: auto, args --release --interpreter python3.13, one abi3 wheel per arch.
+  build.rs only generates scoring tables from resources/ (no network, no downloads).
+  Risk: Cargo.toml pins pyo3 0.25 with feature abi3-py39; to emit cp311-abi3 the port
+  must genuinely build against the 3.11 limited API (e.g. patch the feature to
+  abi3-py311) and assert the wheel tag, never rename. Cargo.lock: 419 crates, polars
+  0.51 (default-features off), pyo3-polars 0.24, ring 0.17.14, zstd-sys, lz4-sys,
+  psm/stacker: all build on riscv64 (RISE already builds polars-runtime from source).
+
+  Dependency audit: runtime deps none (polars only in the [polars] extra). Build dep
+  polars is py3-none-any and needs polars-runtime-32, which RISE publishes for riscv64
+  (2.1.0 cp311-abi3 manylinux); polars>1.30.0 is satisfied by it, so use
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true
+  (and UV_* equivalents). Test group: pytest, pytest-xdist, pytest-benchmark,
+  pytest-markdown-docs (pure), polars (as above), rtoml>=0.14.0: RISE has riscv64
+  rtoml 0.14.0 for cp312-cp314 only, no cp311 yet (cp311 is declared and pending in
+  rtoml.yaml); on cp311 it would source-build (maturin, small), or test on a later
+  interpreter since the wheel is abi3.
+
+  Tests upstream runs (ci.yml ci-tests): uv sync --locked --no-default-groups --group
+  test, then uv run --no-sync pytest README.md docs tests immunum --benchmark-disable
+  -n auto. Tests need the checkout (README.md, docs/, tests/), not only the sdist.
