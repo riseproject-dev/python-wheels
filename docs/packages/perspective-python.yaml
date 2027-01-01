@@ -48,8 +48,12 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 5.13.1
+  tag: perspective-python-v5.13.1-20270101120039
   files:
   - python: 3.11-abi3:manylinux
+    filename: perspective_python-5.13.1-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 555da60a6cd160f0a733c24df666621c0679d0ff6267f179e290869d4ab28670
+    requires-python: '>=3.9'
 - version: 5.14.0
   files:
   - python: 3.11-abi3:manylinux
