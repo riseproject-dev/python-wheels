@@ -1,2 +1,64 @@
-status: queued
-worker: 53111976602
+status: triaged
+version: 1.8.43.0
+notes: |
+  Gap: PyPI 1.8.43.0 (uploaded 2027-01-01T00:04Z) ships only
+  cp39-abi3 platform wheels: manylinux2014 x86_64/i686/aarch64/armv7l/
+  ppc64le/s390x, musllinux_1_2 x86_64/i686/aarch64/armv7l, macOS, Windows.
+  No riscv64 wheel and no sdist (upstream publishes wheels only: the sdist
+  would carry no engine). Nothing on pypi.riseproject.dev, no
+  package/parsanol PR, no build workflow on main. Each wheel carries real
+  compiled code: parsanol/lib/libparsanol.so (Rust cdylib, parsanol-ffi)
+  and parsanol/_native.abi3.so (PyO3 0.30.1, abi3-py39). Targets from
+  check_versions: 3.11-abi3:manylinux and 3.11-abi3:musllinux (the abi3
+  floor clamped from cp39; upstream ships no cp314t wheel).
+
+  Source and version: https://github.com/parsanol/parsanol-py, no git tags
+  at all. 1.8.43.0 is commit 9d8ff007706e8bbb1f6309c1e1ed0baa122fed27
+  ("ride the 1.8.43 engine train", 2026-12-31T23:19Z, the commit that
+  sets version = "1.8.43.0" in pyproject.toml; wheel file dates 23:43Z).
+  The three later commits on main (da36f90, e53c316, 170a70a) postdate the
+  upload and keep the same version, so the workflow must map the version
+  to that commit (see gotchas on no-tag upstreams), not to main HEAD.
+  The engine is parsanol/parsanol-rs at the commit in
+  parsanol-rs-version.txt (b06d94606e6aa7baf4a9ff519b6d8e41c929affd at
+  9d8ff00); scripts/vendor_engine.sh downloads it from codeload. The
+  parsanol-rs submodule (e4f8972) is a different commit and only supplies
+  the test corpus.
+
+  Build recipe (.github/workflows/wheels.yml, release.yml): not
+  cibuildwheel. Each Linux leg runs in the pypa manylinux2014/musllinux_1_2
+  container: bash scripts/vendor_engine.sh (installs rustup if no cargo,
+  builds parsanol-ffi cdylib + ext/parsanol_native PyO3 module, stages them
+  under src/parsanol/), scripts/assert_glibc_2_17.sh on glibc, then
+  `pip wheel . --no-deps` (setuptools>=68 tags it py3-none-any) and
+  `python3 scripts/retag_wheel.py dist/*.whl cp39 abi3 <platform_tag>`.
+  vendor_engine.sh already has a riscv64 branch (rustup target
+  riscv64gc-unknown-linux-gnu, or -musl with PARSANOL_MUSL=1). For RISE
+  retag to cp311 abi3 and build the PyO3 module against the 3.11 limited
+  API (pyo3 feature abi3-py39 in ext/parsanol_native/Cargo.toml must
+  become abi3-py311, e.g. via a patch or PYO3 config; verify the emitted
+  tag). The glibc 2.17 assertion will not hold for manylinux_2_39 riscv64:
+  retag with the real riscv64 platform tag and skip/adapt that check. The
+  musl leg needs -C target-feature=-crt-static for the cdylib (upstream
+  does this for x86_64/aarch64 musl hosts; the riscv64 branch passes an
+  explicit --target, check that cdylib links).
+
+  Dependencies: no Requires-Dist. Build: setuptools, pip, wheel, a Rust
+  toolchain (MSRV 1.86). Engine crates are portable pure Rust (serde,
+  serde_json, rmp-serde, regex*, hashbrown, ahash, sha2, pyo3,
+  parking_lot); no C deps, no arch-specific blobs.
+
+  Tests (upstream smoke on every wheel): pip install pytest + the wheel,
+  PARSANOL_CORPUS_DIR=<checkout>/parsanol-rs/corpus/conformance
+  python3 -m pytest tests -q (checkout with submodules: recursive). Tests
+  for vllm/torch/sglang/llguidance/tokenizers importorskip; do not install
+  them.
+
+  License: MIT. pyproject.toml at 9d8ff00 declares license = {text =
+  "MIT"}; parsanol-py has no LICENSE file in the repo and the wheels carry
+  none. The engine parsanol-rs is MIT (LICENSE, Copyright 2024 Ribose Inc.)
+  and is linked into both shared objects; consider shipping its LICENSE
+  plus the statically linked crate licenses.
+
+  Risks: no tags and a very fast release cadence (several versions a day);
+  wheel-only releases; the build is a bespoke script, not cibuildwheel.
