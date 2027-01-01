@@ -1,2 +1,41 @@
-status: queued
-worker: 53104345067
+status: triaged
+version: 1.5.0
+notes: |
+  Genuine gap: xlspy 1.5.0 (latest on PyPI, requires-python >=3.11) ships
+  cp311-cp315 manylinux_2_28 and musllinux_1_2 wheels for x86_64 and aarch64
+  only, plus an sdist. No riscv64 wheel on PyPI or pypi.riseproject.dev; no
+  build-xlspy.yml on main and no package/xlspy pull request. Installing the
+  sdist needs a Rust toolchain, so riscv64 users have no binary.
+
+  Build system: maturin (>=1.9,<2) building the PyO3 0.30 extension
+  xlspy._rs_core from rust/xlspy_core (edition 2024, rust-version 1.88,
+  release profile lto=fat, codegen-units=1). Crates: pyo3, memchr, ryu and
+  their usual deps (libc, portable-atomic, target-lexicon...); no
+  target_arch/SIMD/asm code in the crate. The accelerator is optional at
+  runtime (XLSPY_ACCEL=python falls back to pure Python), but the wheel is
+  per-interpreter (cpXY, not abi3). No runtime dependencies.
+
+  Upstream recipe (.github/workflows/publish.yml at tag v1.5.0): cibuildwheel
+  with [tool.cibuildwheel] build = "cp311-* ... cp315-*",
+  CIBW_BEFORE_ALL_LINUX installs rustup minimal,
+  CIBW_ENVIRONMENT_LINUX PATH="$HOME/.cargo/bin:$PATH", Rust pinned via
+  dtolnay/rust-toolchain@1.99.1 on the host. Test: CIBW_TEST_REQUIRES=pytest,
+  CIBW_TEST_COMMAND "python {project}/tools/wheel_smoke.py &&
+  python {project}/tools/wheel_tests.py {project}". tools/ and tests/ are
+  not in the sdist: build from the git tag v1.5.0 (tags are v<version>).
+  Build times will be dominated by fat LTO of a small crate; expect
+  moderate compile time under riscv64.
+
+  Dependency audit: build needs maturin (PyPI ships riscv64 wheels) and
+  Rust (rustup supports riscv64gc-unknown-linux-gnu and -musl). The wheel
+  test needs only pytest (pure). The full [test] extra (pandas, polars,
+  psutil, openpyxl==3.1.5, pyxlsb, xlsxwriter, hypothesis, fsspec) is not
+  used by upstream's wheel test; pandas, psutil and polars-runtime have RISE
+  riscv64 wheels if needed. Nothing blocks.
+
+  License: MIT (LICENSE at tag v1.5.0, pyproject license = {file = LICENSE}).
+  Source: https://github.com/justybase/xlspy, active, not archived.
+
+  Risks: cp315 targets depend on the CPython 3.15 interpreter in the
+  manylinux/musllinux riscv64 images and PyO3 0.30 support for it (upstream
+  ships cp315 on other arches). musllinux needs the rustup musl target.
