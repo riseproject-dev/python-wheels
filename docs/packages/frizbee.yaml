@@ -1,0 +1,8 @@
+package-name: frizbee
+source-code: https://github.com/saghen/frizbee
+license: MIT
+versions:
+- version: 0.13.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
