@@ -43,10 +43,32 @@ versions:
   - python: 3.14t:manylinux
   - python: 3.14t:musllinux
 - version: 10.8.17
+  tag: passagemath-rubiks-v10.8.17-20270101084528
   files:
   - python: 3.11:manylinux
+    filename: passagemath_rubiks-10.8.17-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5bad56e1a5b7d726d6caa20c4c97d8eb326822ff5c8891b6c01da11051de1559
+    requires-python: <3.15,>=3.11
   - python: 3.11:musllinux
+    filename: passagemath_rubiks-10.8.17-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: ae3e648bfd41c2f05d34396eacfbd009d5b005ca008f6ef79f6b57d15a081d1d
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:manylinux
+    filename: passagemath_rubiks-10.8.17-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: df66a51d9ab3e99b78369b919ecfa681e1421f2d1a0069b9781a71de67e7f226
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:musllinux
+    filename: passagemath_rubiks-10.8.17-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: f057c317d8601a8864a036b336391298975cae7c0799fed99ddf4eaa1b33d025
+    requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
+    filename: passagemath_rubiks-10.8.17-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ed3e2c30fd6d32db08bcad654b2db8778d38eff112cc7fe40537d0cfa661ff5f
+    requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
+    filename: passagemath_rubiks-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: d5349e802739d773275b5afccd46fa189870f00767f0c3ff97b208ae2d95d501
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: rubiks
