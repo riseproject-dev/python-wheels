@@ -1,36 +1,36 @@
 status: porting
 version: 2.0.9
-run: 53162376690
-worker: 53167076219
+run: null
 notes: |
-  Triage holds: nglpy 2.0.9 (latest on PyPI) is a nanobind C++ extension
-  with no riscv64 wheel upstream; no package/nglpy branch or pull request
-  existed. The package file on main declares 1.1.11..2.0.9; the port builds
-  2.0.9 only. GitHub tags v2.1.0..v2.3.0 were never uploaded to PyPI.
+  Port of nglpy 2.0.9 (a nanobind C++ extension with OpenMP, no riscv64
+  wheel upstream) in draft PR #6718. The package file on main declares
+  1.1.11..2.0.9; the port builds 2.0.9 only.
 
-  Workflow (commit "nglpy: add riscv64 build workflow" on package/nglpy):
-  _build-cibuildwheel.yml from the v2.0.9 tag with full history and tags for
-  setuptools_scm; upstream's [tool.cibuildwheel] config is inherited, with
-  the frontend overridden to build (no host uv on the runner),
-  PIP_EXTRA_INDEX_URL + PIP_PREFER_BINARY for the RISE index, and
-  test-sources/test-command re-rooted under the nglpy/ checkout dir (the
-  inherited nglpy/tests path does not exist from the workspace root).
-  Musllinux tests stay skipped, as upstream does. post-build checks each
-  wheel is nglpy-<version>-<tag>-<tag>-<platform>_*_riscv64 and holds the
-  riscv64 _ngl .so. A gpl_sources job (packages: gcc) covers the vendored
-  libgomp, passed to publish.
+  Build run 53162376690 (head a59af7cc8, attempt 1): the five musllinux
+  jobs and gpl_sources were green (musllinux tests are skipped, as
+  upstream does). All five manylinux jobs segfaulted after about 6-8
+  minutes in test_core.py::test_empty_region_graph, inside
+  EmptyRegionGraph.build, the same on every interpreter. That is the
+  runners' libgomp fault on dynamic schedules (gotcha 166,
+  riseproject-dev/python-wheels#617), which QEMU does not reproduce.
+
+  Repair (commit "nglpy: use schedule(static) for the dynamic OpenMP
+  loops"): patches/nglpy/2.0.9/0001 moves the only two
+  schedule(dynamic, 64) loops in the tree (emptyRegion.hpp, pruning.hpp)
+  to schedule(static), Upstream-Status: Inappropriate. The workflow sets
+  patches: true, adds patches/nglpy/** to the pull_request paths, and pins
+  SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NGLPY because the patch dirties the
+  checkout (gotcha 31). The full-history fetch is dropped as a result.
+  Older declared versions have no patch directory yet: their backfill
+  needs one if they carry the same loops.
 
   Local run (porting image
   ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
-  QEMU, cibuildwheel 4.2.0, manylinux_2_39_riscv64): cp312-manylinux built
-  nglpy-2.0.9-cp312-cp312-manylinux_2_39_riscv64.whl with
-  nglpy.libs/libgomp-*.so and 989 tests passed, about 16 minutes. Test
-  deps resolved to RISE wheels (numpy 2.5.5, scipy 1.18.1, scikit-learn
-  1.10.0). Other interpreters and musllinux are left to CI.
+  QEMU, cibuildwheel 4.2.0, nested Docker): patched cp312-manylinux built
+  nglpy-2.0.9-cp312-cp312-manylinux_2_39_riscv64.whl with the right
+  version and 989 tests passed, about 12 minutes. The segfault itself
+  cannot be reproduced under QEMU; the runners are left to CI.
 
-  Risk for CI: emptyRegion.hpp and pruning.hpp use
-  schedule(dynamic, 64). If test_openmp/test_threads segfault inside
-  libgomp on the runner, it is gotcha 166: patch those loops to
-  schedule(static) with Upstream-Status: Inappropriate.
-
-  Next: the orchestrator dispatches the build of 2.0.9 on the branch.
+  Next: the orchestrator dispatches the build of the new head. If a
+  manylinux job still segfaults in libgomp, try OMP_NUM_THREADS=1 on the
+  runner to confirm the runtime, and look for another parallel region.
