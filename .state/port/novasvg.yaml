@@ -1,4 +1,5 @@
 status: queued
+worker: 53161784347
 notes: |
   Genuine gap: novasvg 0.12.2 (latest on PyPI, MIT, https://github.com/mohammadraziei/novasvg)
   is a C++17 library with nanobind bindings, built by scikit-build-core/CMake. Upstream ships
