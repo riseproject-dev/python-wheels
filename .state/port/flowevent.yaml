@@ -1,5 +1,47 @@
-status: queued
-worker: 53111595484
+status: triaged
+version: 2.1.0
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - flowevent, for webai-provider
+  Genuine riscv64 gap. flowevent 2.1.0 (latest on PyPI, tag v2.1.0 of
+  https://github.com/TahsinCr/python-flowevent, MIT per LICENSE and the
+  pyproject `license` at the tag) ships compiled cp310-cp315 wheels, plus
+  cp314t/cp315t, for manylinux and musllinux on x86_64 and aarch64 only, with
+  macOS and Windows wheels and an sdist. It has no universal wheel. main has no
+  workflow or package file, no package/flowevent pull request exists, and
+  pypi.riseproject.dev/simple/flowevent/ answers 404. The repository is not
+  archived and was last pushed 2026-12-24. webai-provider is
+  blocked-on-dependency on this package. It needs cp311-cp314 riscv64 wheels
+  for manylinux and musllinux.
+
+  Build: setuptools>=77 via setup.py. It builds one C extension,
+  flowevent._core, from flowevent/_core.c (about 1.9k lines, CPython API
+  only). The extension is optional unless EVENTFLOW_REQUIRE_NATIVE=1, and
+  EVENTFLOW_PURE_PYTHON=1 drops it, so set EVENTFLOW_REQUIRE_NATIVE=1 in the
+  build so that a failed compile fails the job and does not give a pure
+  wheel. Atomics use the GCC __atomic builtins on non-MSVC, a u8 load/store
+  and an i64 fetch_add, which riscv64 GCC inlines. No x86/ARM-only path
+  exists outside the MSVC branch. A local x86_64 build of the PyPI sdist
+  with EVENTFLOW_REQUIRE_NATIVE=1 gave a cp314 linux wheel with a plain C
+  compiler.
+
+  Upstream recipe: .github/workflows/wheels.yml at v2.1.0 runs
+  pypa/cibuildwheel v4.3.5 with only CIBW_ARCHS per runner. The rest of the
+  config is in [tool.cibuildwheel] of pyproject.toml: skip pp*, i686 and
+  win32, build-verbosity 1 (drop it here), and test-command:
+    python -c "import sys, sysconfig; from flowevent._native import CORE; assert CORE is not None; assert not sysconfig.get_config_var('Py_GIL_DISABLED') or not sys._is_gil_enabled()"
+    python -m unittest discover -s "{project}/tests" -p test_native_core.py
+  The tests use the standard library only, so the test needs no dependency.
+  The sdist job is `python -m build --sdist`.
+
+  Dependencies: none at runtime on 3.11 or later (backports.strenum and
+  exceptiongroup apply only below 3.11). Build needs setuptools only. The
+  `dev` extra (hypothesis, pyperf, pyright, ruff) is not used by the wheel
+  test.
+
+  Targets from check_versions.py --python-targets: 3.11-3.15 and
+  3.14t/3.15t, on manylinux and musllinux, 14 matrix rows. The free-threaded
+  targets are genuine: upstream builds them and its test asserts the GIL
+  stays disabled.
+
+  Risks: the free-threaded test asserts the GIL stays off on cp314t/cp315t.
+  test_native_core.py uses a ThreadPoolExecutor and subprocesses, which can
+  be slow on the riscv64 runners.
