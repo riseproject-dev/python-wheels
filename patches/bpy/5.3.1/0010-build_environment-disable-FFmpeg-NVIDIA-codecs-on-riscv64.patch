@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 19 Dec 2026 06:00:00 +0000
+Subject: [PATCH] build_environment: disable FFmpeg NVIDIA codecs on riscv64
+
+Blender's Linux FFmpeg configure enables nvdec and nvenc, which require the
+ffnvcodec headers. The deps build does not provide them for riscv64 and the
+configure step aborts with "nvdec requested, but not all dependencies are
+satisfied: ffnvcodec". Switch both to --disable on riscv64.
+
+Upstream-Status: Inappropriate [riscv64 is not a Blender-supported platform for the deps build]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/build_files/build_environment/cmake/ffmpeg.cmake b/build_files/build_environment/cmake/ffmpeg.cmake
+index ebdafe8..4952f68 100644
+--- a/build_files/build_environment/cmake/ffmpeg.cmake
++++ b/build_files/build_environment/cmake/ffmpeg.cmake
+@@ -189,6 +189,12 @@ elseif(UNIX)
+     --enable-vulkan
+     --disable-amf
+   )
++  if(BLENDER_PLATFORM_RISCV64)
++    # NVIDIA hardware codecs need ffnvcodec, which the deps build does not
++    # provide here and which has no riscv64 hardware to drive.
++    string(REPLACE "--enable-nvdec" "--disable-nvdec" FFMPEG_EXTRA_FLAGS "${FFMPEG_EXTRA_FLAGS}")
++    string(REPLACE "--enable-nvenc" "--disable-nvenc" FFMPEG_EXTRA_FLAGS "${FFMPEG_EXTRA_FLAGS}")
++  endif()
+ endif()
+ 
+ ExternalProject_Add(external_ffmpeg

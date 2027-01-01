@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 16 Dec 2026 09:30:00 +0000
+Subject: [PATCH] build_environment: build libvpx with the generic target on riscv64
+
+vpx.cmake selects --target=x86_64-linux-gcc for every non-ARM Linux host, so on
+riscv64 libvpx configures for x86_64 and fails with "Unable to invoke compiler:
+gcc -fPIC -m64". libvpx has no riscv64 target; use the generic-gnu target Blender
+already uses for ARM Linux (no assembly, C only).
+
+Upstream-Status: Inappropriate [riscv64 is not a Blender-supported platform for the deps build]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/build_files/build_environment/cmake/vpx.cmake b/build_files/build_environment/cmake/vpx.cmake
+index 5f23888..b5d880b 100644
+--- a/build_files/build_environment/cmake/vpx.cmake
++++ b/build_files/build_environment/cmake/vpx.cmake
+@@ -59,7 +59,7 @@ else()
+       set(VPX_EXTRA_FLAGS --target=x86_64-darwin17-gcc)
+     endif()
+   else()
+-    if(NOT BLENDER_PLATFORM_ARM)
++    if(NOT BLENDER_PLATFORM_ARM AND NOT BLENDER_PLATFORM_RISCV64)
+       set(VPX_EXTRA_FLAGS --target=x86_64-linux-gcc)
+     else()
+       set(VPX_EXTRA_FLAGS --target=generic-gnu)
