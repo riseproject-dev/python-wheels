@@ -3,6 +3,15 @@ source-code: https://github.com/cmake-wheel/cmeel-gperf.git
 license: GPL-3.0-only
 versions:
 - version: '3.1'
+  tag: cmeel-gperf-v3.1-20270101094437
   files:
   - python: 3.11:manylinux
+    filename: cmeel_gperf-3.1-7-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0b8aad4dfae554e7308f53f1e1e66f4b32b0ae1d5ebe7875d4e48636d7c84ef5
+    platform: manylinux
+    requires-python: '>= 3.8'
   - python: 3.11:musllinux
+    filename: cmeel_gperf-3.1-7-py3-none-musllinux_1_2_riscv64.whl
+    sha256: 6b4b2da1461bd985b94b36e5c65f240af97be878273dd1d8dfb2de68f86963cf
+    platform: musllinux
+    requires-python: '>= 3.8'
