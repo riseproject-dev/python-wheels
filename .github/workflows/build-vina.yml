@@ -74,13 +74,18 @@ jobs:
         assert v.__class__.__name__ == "Vina"
         EOF
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      # Rocky 10's own boost-devel (behind crb) and swig packages replace
-      # upstream's from-source SWIG 4.0.2 + Boost 1.82.0 builds (both built purely
-      # for a build-time compiler/linker, so the substitution has no effect on
-      # what ships in the wheel).
-      cibw-before-all: "dnf -y install --enablerepo=crb boost-devel swig"
+      # Rocky 10's own boost-devel (behind crb) and swig packages, and Alpine's
+      # boost-dev and swig on musllinux, replace upstream's from-source SWIG
+      # 4.0.2 + Boost 1.82.0 builds (both built purely for a build-time
+      # compiler/linker, so the substitution has no effect on what ships in
+      # the wheel).
+      cibw-before-all: "${{ matrix.platform == 'musllinux' && 'apk add --no-cache boost-dev swig' || 'dnf -y install --enablerepo=crb boost-devel swig' }}"
+      # The reusable workflow prefixes a relative test-source with the checkout
+      # directory, and cibuildwheel keeps that path in the test cwd (gotchas 36
+      # and 104), so the script runs as vina/test_vina.py. Run as a script, its
+      # own directory holds no vina package, so the import is the wheel's.
       cibw-test-sources: "test_vina.py"
-      cibw-test-command: "python test_vina.py"
+      cibw-test-command: "python vina/test_vina.py"
 
   publish:
     name: Publish vina ${{ matrix.version }}
