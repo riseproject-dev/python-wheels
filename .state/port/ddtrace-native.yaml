@@ -1,2 +1,54 @@
-status: queued
-worker: 53104264519
+status: triaged
+version: 0.5.0
+notes: |
+  Genuine gap. ddtrace-native 0.5.0 (PyPI latest) ships cp39-cp315 wheels for
+  manylinux2014 x86_64/aarch64, musllinux_1_2 x86_64/aarch64, macOS and Windows,
+  plus an sdist. It has no riscv64 wheel and pypi.riseproject.dev has none. The
+  wheel is compiled: _ddtrace_native/_native (pyo3 crate, ~16 MB), _msgpack
+  (Cython), _threads (C++) and the CMake native profiler (libdd_wrapper, _ddup,
+  _stack, _memalloc, _gc_pause, _gc_monitor). There are no free-threaded wheels.
+  It is DataDog's split of dd-trace-py's src/native and ddtrace/internal/native,
+  and the README records the provenance. ddtrace 4.18.0 does not require it yet:
+  it depends on the pure ddtrace-internal.
+
+  Source: the PyPI Repository URL github.com/DataDog/datadog-apm-python returns
+  404 (private). The sdist is the only public source, so build from the PyPI
+  sdist (gotcha 156) and say so in the workflow header. It holds setup.py,
+  pyproject.toml, native/ (Cargo.toml + Cargo.lock), ext/ and
+  src/_ddtrace_native/profiling (with the bundled libdatadog v52.0.0 headers).
+  It has no tests/ directory. License: pyproject.toml has
+  `license = "BSD-3-Clause OR Apache-2.0"`. Neither the sdist nor the upstream
+  wheel ships a LICENSE file, so no license text comes with the wheel.
+  Sibling: ddtrace-native-serverless 0.5.0 is the same sdist built with
+  DD_SERVERLESS_BUILD=1 (gotchas 79/150). It is out of scope for this port.
+
+  Build: setuptools + setuptools-rust (Rust >= 1.91.1 needed; install with rustup,
+  as build-ddtrace.yml does), Cython >=3,<4, `cmake>=3.24.2,<3.28` used through the
+  cmake PyPI package (cmake.CMAKE_BIN_DIR), and patchelf>=0.17 on Linux.
+  Dependencies on riscv64: RISE has cmake-3.27.7-py2.py3-none-linux_riscv64,
+  which satisfies the pin, so gotcha 76's --no-build-isolation workaround may
+  not be needed. Check it in the build log. RISE has patchelf 0.17.2.x
+  riscv64 and cython 3.2.9 cp311-abi3 for manylinux and musllinux.
+  setuptools-rust is pure. There are no runtime Requires-Dist.
+  Follow build-ddtrace.yml and its patches/ddtrace/4.18.0 for the same code:
+  - native/Cargo.toml has libdd-otel-thread-ctx (and the otel-thread-ctx
+    feature of libdd-library-config) under cfg(target_os = "linux"), and its
+    build.rs panics outside x86_64/aarch64 (gotcha 78). It needs the same
+    narrowing as ddtrace patch 0001, including the Rust cfg gates in
+    otel_thread_ctx.rs/lib.rs and a Python-side fallback where one is used.
+  - setup.py adds the `crashtracker` feature whenever NATIVE_PROFILING (Linux/
+    Darwin, 64-bit, Python < 3.16). libdd-crashtracker/libdd-libunwind-sys
+    only support x86_64/aarch64, so gate it by machine as ddtrace patch 0002
+    does. profiling, stats, ffe and rc-agentless do not need a gate.
+  - The Cargo deps are libdatadog git rev v52.0.0. Run
+    `cargo metadata --filter-platform riscv64gc-unknown-linux-gnu` (gotcha 78)
+    to look for any other two-arm target_arch crates. libdd-ipc uses the
+    one_way_shm_futex feature.
+  Tests: there are no public upstream tests. Smoke-test the installed wheel:
+  import _ddtrace_native._native, _msgpack (packb round trip), _threads and
+  the profiling extensions, and assert the .so files are in the wheel.
+  Crashtracker and otel-thread-ctx will be absent on riscv64.
+  Risks: building the libdatadog crate tree with LTO is slow on riscv64.
+  setup.py lets CARGO_PROFILE_RELEASE_* be overridden. The musllinux Rust
+  target may need the same -crt-static rustflag that .cargo/config.toml sets
+  for x86_64/aarch64 musl.
