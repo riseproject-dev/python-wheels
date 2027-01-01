@@ -70,10 +70,10 @@ index 60ed217..7e1c60b 100644
  recursive-include tests *.py
  recursive-include doc/format *.md
 diff --git a/pyproject.toml b/pyproject.toml
-index d168146..3d005d4 100644
+index 223be29..c2afa1f 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
-@@ -22,7 +22,7 @@ dependencies = ["pyvista>=0.45.0", "tqdm>=4.0.0"]
+@@ -23,7 +23,7 @@ dependencies = ["pyvista>=0.45.0"]
  description = "VTK zstandard compression library."
  dynamic = ["version"]
  license = "MIT"
@@ -81,4 +81,4 @@ index d168146..3d005d4 100644
 +license-files = ["LICENSE", "LICENSE.zstd"]
  name = "pyvista-zstd"
  readme = "README.rst"
- requires-python = ">=3.10"
+ requires-python = ">=3.11"
