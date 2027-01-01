@@ -31,6 +31,7 @@ permissions:
 
 env:
   MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/musllinux_1_2_riscv64
   RUST_TOOLCHAIN: "nightly-2026-08-01"
 
 jobs:
@@ -74,6 +75,18 @@ jobs:
           else
             ORJSON_FEATURES="no_panic,optimize"
           fi
+          if [[ "${{ matrix.platform }}" == musllinux ]]; then
+            IMAGE="${{ env.MUSLLINUX_RISCV64_IMAGE }}"
+            ORJSON_COMPATIBILITY="musllinux_1_2"
+            TARGET="riscv64gc-unknown-linux-musl"
+            if grep -q '^unwind = ' Cargo.toml; then
+              ORJSON_FEATURES="${ORJSON_FEATURES},unwind"
+            fi
+          else
+            IMAGE="${{ env.MANYLINUX_RISCV64_IMAGE }}"
+            ORJSON_COMPATIBILITY="manylinux_2_39"
+            TARGET="riscv64gc-unknown-linux-gnu"
+          fi
           podman run -t \
             --log-driver=none \
             --network=host \
@@ -81,15 +94,15 @@ jobs:
             --workdir /workspace \
             -e CFLAGS="-O2 -fstrict-aliasing" \
             -e LDFLAGS="-Wl,--as-needed" \
-            -e PYTHON="${{ matrix.python }}" \
+            -e PYTHON="python${{ matrix.python-version }}" \
             -e RUST_TOOLCHAIN="${{ env.RUST_TOOLCHAIN }}" \
-            -e ORJSON_COMPATIBILITY="manylinux_2_39" \
-            -e ORJSON_TAG="manylinux_2_39_riscv64" \
+            -e ORJSON_COMPATIBILITY="${ORJSON_COMPATIBILITY}" \
+            -e ORJSON_TAG="${ORJSON_COMPATIBILITY}_riscv64" \
             -e ORJSON_FEATURES="${ORJSON_FEATURES}" \
             -e RUSTFLAGS="-Z unstable-options -C panic=immediate-abort -Z mir-opt-level=4 -D warnings" \
-            -e TARGET="riscv64gc-unknown-linux-gnu" \
+            -e TARGET="${TARGET}" \
             --pull=newer \
-            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            "${IMAGE}" \
             bash -c "ci/manylinux.sh"
 
       - name: Store wheels
