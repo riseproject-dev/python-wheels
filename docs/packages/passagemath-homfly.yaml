@@ -136,3 +136,9 @@ versions:
     filename: passagemath_homfly-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: 81db9ead2b40ef3b22f38de8ae52c681a04e1d4a4b2b455c672c1152394309b4
     requires-python: <3.15,>=3.11
+- version: 10.8.18
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
