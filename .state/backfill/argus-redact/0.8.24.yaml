@@ -1,26 +1,30 @@
 status: backfilling
-run: 53144031348
-worker: 53147681140
+run: null
 notes: |
-  Run 53118406528 (attempt 1): all four jobs (cp312/cp313, manylinux and
-  musllinux) built and repaired their wheel, then failed the test step with
-  "ERROR: file or directory not found: tests". _build-cibuildwheel.yml stages
-  test-sources under test_cwd/argus-redact/, while the command ran pytest on
-  "tests" from test_cwd. Same cause as the convertertools, pyavd-utils, picows
-  and hydride fixes.
-  Fix commit (argus-redact: fix build, the first for this problem): the test
-  command starts with "cd argus-redact &&"; the source-lint tests that 0.8.24
-  renamed to test_*_should_* are deselected next to the old ids (0.8.16 to
-  0.8.23 keep the old names); CHANGELOG.md is staged
-  (tests/docs/test_streaming_jwt_ceiling_docs.py); httpx>=0.27,<1.0 (upstream
-  dev extra) is added to the test requirements (test_llm_providers.py).
-  Local check in porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
-  under QEMU, with a cp312 wheel cross-built by maturin --zig and the staging
-  of cibuildwheel reproduced: the old command exits 4 as in CI; the new one
-  gives 4065 passed, 4 failed in 830 s. The 4 failures are wall-clock
-  ceilings under emulation (redact_long_text_under_50ms, restore_under_1ms,
-  process_100_medium_docs_under_2s, handle_500kb_under_30s), which passed on
-  the riscv64 runners in the 0.8.16 build (job 119801395837).
-  Next: the orchestrator rebuilds 0.8.24. If one of those four timing tests
-  fails on the riscv64 runners, deselect it with the other x86-tuned
-  ceilings.
+  Run 53144031348 (attempt 1) tested the first fix (8d24b2171, test step
+  runs from test_cwd/argus-redact, new test ids deselected, CHANGELOG.md
+  staged, httpx added). That problem is fixed: both manylinux jobs passed.
+  Both musllinux jobs (164568116662 cp312, 164568116689 cp313) failed one
+  test, a new problem:
+  test_gil_release.py::test_restore_should_release_the_lock_so_threads_actually_parallelise
+  (speedup 0.75x, needs > 1.2; 4068 passed). restore releases the GIL
+  (py.detach), but each call extracts and frees a 4000-entry key map, and
+  musl's malloc serialises allocating threads. Confirmed natively on
+  x86_64: musllinux_1_2_x86_64 gives 0.43x for restore (replace 0.68x),
+  manylinux_2_28_x86_64 passes all three. Under QEMU on riscv64 musl the
+  test passes, because emulation hides the contention.
+  Fix commit (argus-redact: fix build, the first for this problem): the
+  restore GIL test is deselected on musllinux only, under both its 0.8.24
+  name and its name before 0.8.23.
+  Local check: cp312 musllinux riscv64 wheel cross-built with maturin
+  --zig, rendered musllinux test command run in
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb
+  under QEMU: 4064 passed, 176 deselected, 4 failed in 680 s. The 4 are
+  the wall-clock limits that fail only under emulation and passed in
+  CI. (The porting image,
+  ubuntu-24.04-riscv@sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5,
+  is glibc and cannot show a musl-only failure.)
+  Next: the orchestrator rebuilds 0.8.24. If the musllinux jobs then fail
+  test_replace_should_release_the_lock_so_threads_actually_parallelise
+  (it passed on the riscv64 runners, but fails on native x86_64 musl), it
+  has the same cause and gets the same musllinux-only deselect.
