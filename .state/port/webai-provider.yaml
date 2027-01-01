@@ -1,5 +1,5 @@
-status: queued
-worker: 53140749750
+status: triaged
+version: 3.3.4
 notes: |
   Genuine riscv64 gap. webai-provider 3.3.4 (latest on PyPI, tag v3.3.4 of
   https://github.com/TahsinCr/webai-provider, GPL-3.0-only per LICENSE and
@@ -11,16 +11,14 @@ notes: |
   main, no package/webai-provider pull request, nothing on pypi.riseproject.dev.
   No x86/ARM-only code found in src/.
 
-  Blocker: the one runtime dependency, flowevent>=2.0.0,<3 (same author, MIT,
-  latest 2.1.0), is imported by `import webaiprovider` and has compiled
-  cp310-cp315 wheels (also cp314t/cp315t) for x86_64/aarch64 only. It has no
-  riscv64 wheel on PyPI or RISE, and main has no package file for it. Its
-  setup.py builds one optional C extension (flowevent/_core.c, with a pure
-  Python fallback via EVENTFLOW_PURE_PYTHON), so its port should be small.
-  The webai-provider port needs riscv64 flowevent wheels for
-  cp311-cp314 on both manylinux and musllinux. Requeue once they exist.
+  Dependency: the one runtime dependency, flowevent>=2.0.0,<3 (same
+  author, MIT, latest 2.1.0), is imported by `import webaiprovider`. main
+  builds it (build-flowevent.yml) and has published 2.1.0 riscv64 wheels for
+  cp311-cp314 (plus cp314t/cp315) on manylinux and musllinux, on
+  pypi.riseproject.dev. Every target of this port is covered. Install it
+  from the RISE index in the test step.
 
-  Handoff for the port worker, once unblocked:
+  Handoff for the port worker:
   - Targets from check_versions.py --python-targets: 3.11-3.14 on manylinux and
     musllinux, with no free-threaded target.
   - Upstream recipe: .github/workflows/wheels.yml at v3.3.4 runs cibuildwheel
@@ -50,5 +48,3 @@ notes: |
     package drives ChatGPT, Gemini, Claude and Grok web sessions and
     generates ChatGPT sentinel tokens, which is a terms-of-service concern
     for the maintainer and not a technical one.
-
-  Unblocked by the orchestrator: flowevent now available.
