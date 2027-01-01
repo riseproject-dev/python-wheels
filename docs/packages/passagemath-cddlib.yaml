@@ -88,3 +88,9 @@ versions:
     filename: passagemath_cddlib-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: 413d689957d3ec96c5daf38c5dfdb0b7a5bf7240d83f498ed5c47263ef25f3b9
     requires-python: <3.15,>=3.11
+- version: 10.8.18
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
