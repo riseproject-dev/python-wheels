@@ -1,0 +1,36 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] build: target the CPython 3.11 stable ABI
+
+Raise the stable ABI of the host kernels from 3.10 to 3.11, both the
+Py_LIMITED_API value that CMake compiles the kernels against and the
+cp311-abi3 tag that scikit-build-core gives the wheel. RISE distributes
+CPython 3.11 and newer only.
+
+Upstream-Status: Inappropriate [RISE distribution floor is CPython 3.11; upstream supports 3.10]
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index b2f2418..9681c9e 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -6,7 +6,7 @@ project(blochsim LANGUAGES CXX)
+ # no PyTorch API and link no PyTorch library, which is why one wheel per
+ # platform serves every supported interpreter and why that wheel is a couple of
+ # megabytes rather than the size of libtorch.
+-set(BLOCHSIM_ABI3_VERSION 3.10)
++set(BLOCHSIM_ABI3_VERSION 3.11)
+ 
+ find_package(Python 3.10 REQUIRED
+     COMPONENTS Interpreter Development.Module Development.SABIModule
+diff --git a/pyproject.toml b/pyproject.toml
+index ee0d236..9ab52d1 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -131,7 +131,7 @@ cmake.version = ">=3.26"
+ wheel.packages = ["src/blochsim"]
+ # One wheel per platform rather than one per interpreter: the kernels are built
+ # against the CPython stable ABI from 3.10 on, so the tag is cp310-abi3.
+-wheel.py-api = "cp310"
++wheel.py-api = "cp311"
+ # What ships is the compiled kernel, not the source it was compiled from.
+ wheel.exclude = ["*.cpp", "*.hpp", "*.cu", "*.cu.in"]
+ metadata.version.provider = "scikit_build_core.metadata.setuptools_scm"
