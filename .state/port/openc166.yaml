@@ -1,2 +1,37 @@
-status: queued
-worker: 53120205467
+status: triaged
+version: 0.7.122
+notes: |
+  Gap: openc166 0.7.122 (latest on PyPI) ships py3-none platform wheels for
+  manylinux x86_64/aarch64/armv7l, musllinux x86_64/aarch64/armv7l, macOS and
+  Windows, and no riscv64 wheel. The wheel holds a native C++20 shared library
+  (libopenc166) loaded through ctypes, not the Python C API, so one wheel per
+  platform serves every Python 3 (wheel.py-api = "py3"). Nothing on
+  pypi.riseproject.dev yet. No build workflow on main, no PR.
+
+  Source: https://github.com/Dante383/openc166, tag v0.7.122, MIT (LICENSE at
+  the tag, Copyright 2026 Piotr Zdolski). Active, not archived. Requires-Python
+  >=3.9; no runtime dependencies.
+
+  Build: scikit-build-core (>=0.11) + CMake >=3.20, C++20, configured in
+  pyproject.toml. The tag's CMakeLists.txt says VERSION 0.7.1: upstream's
+  .github/workflows/wheels.yml computes x.y.(z + commits since the version
+  change) and rewrites CMakeLists.txt with perl before building. The port must
+  do the same, setting the version from matrix.version (0.7.122), and assert
+  the wheel name. The build runs a host tool (tools/isagen) it compiles
+  itself; native build, no cross-compiling concern. No arch-specific code
+  found (no intrinsics). Only third_party is doctest (tests, OFF in wheels).
+
+  Upstream wheels: pypa/cibuildwheel@v4.3.5 on each OS, [tool.cibuildwheel]
+  build = ["cp39-*", "cp314-*"] (build once, test on oldest and newest);
+  for RISE build cp311 per platform (matrix gives 3.11:manylinux and
+  3.11:musllinux) and expect a py3-none-<platform>_riscv64 wheel.
+  Test: test-sources CMakeLists.txt, examples, python/tests;
+  test-command "python -m unittest discover -s python/tests -v" with
+  OPENC166_TEST_COMMAND=1. Stdlib unittest only.
+
+  Dependency audit: scikit-build-core is pure Python (packaging, pathspec);
+  cmake 4.5.2 and ninja 1.13.2 ship manylinux and musllinux riscv64 wheels on
+  PyPI. No blockers.
+
+  Risk: the armv7l override installs g++-10 for an old GCC lacking <span>;
+  the riscv64 manylinux image's GCC should support C++20, check if it fails.
