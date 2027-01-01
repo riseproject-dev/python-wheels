@@ -1,2 +1,53 @@
-status: queued
-worker: 53110161464
+status: triaged
+version: 0.5.1
+notes: |
+  Genuine gap: 0.5.1 on PyPI ships cp311-abi3 wheels for manylinux_2_28 and
+  musllinux_1_2 on x86_64/aarch64, plus macOS/Windows, and no riscv64 wheel.
+  Nothing on pypi.riseproject.dev, no build-benchbox-datagen.yml on main, no
+  package/benchbox-datagen pull request.
+
+  Build: Rust/PyO3 extension built by maturin (>=1.16,<2).
+  pyproject: manifest-path crates/benchbox-datagen-py/Cargo.toml, module
+  benchbox_datagen._native, python-source python. Workspace pyo3 0.30 with
+  feature abi3-py311, so one cp311-abi3 wheel per platform (targets
+  3.11-abi3:manylinux and 3.11-abi3:musllinux). Cargo.lock is committed and
+  upstream builds with `--release --locked`. Native C code in the tree:
+  zstd-sys via cc (through the parquet crate); also arrow/parquet crates,
+  pyo3-arrow 0.21. No ring/aws-lc/openssl/bindgen/cmake.
+  No runtime Python dependencies (requires_dist empty), requires-python >=3.11.
+
+  Upstream recipe: .github/workflows/wheels.yml at tag v0.5.1 (tags are
+  v<version>). PyO3/maturin-action with target <arch>-unknown-linux-gnu,
+  manylinux 2_28 (musl: musllinux_1_2), args `--release --locked --out dist`,
+  python 3.11. It also sparse-checks-out BenchBox-dev/benchbox at the commit in
+  env BENCHBOX_REF (2b12790f2c0411c6bab8a099ff6eedcd6cb05ab7): paths
+  tests/fixtures/tpc_query_corpus, benchbox/_binaries/tpc-h/templates,
+  benchbox/_binaries/tpc-ds/templates, benchbox/_binaries/tpc-ds/linux-x86_64,
+  and exports BENCHBOX_CHECKOUT. The linux-x86_64 dir is only read for the
+  data file tpcds.idx (tests/test_dsqgen.py), not executed.
+
+  Tests upstream runs on the wheel:
+  - glibc: venv, `pip install pyarrow pytest dist/*.whl`, `pytest tests`,
+    `python tools/verify_tpcdi_wheel.py`,
+    `python tools/verify_wheel_no_pyarrow.py --dist-only --dist dist/*.whl
+    --notice THIRD_PARTY_LICENSES`. tests/test_dsqgen.py, test_qgen.py and
+    test_query_corpus_digests.py fail in CI when BENCHBOX_CHECKOUT is unset,
+    so keep the benchbox sparse checkout.
+  - musl (no pyarrow): in python:3.11-alpine, `pip install --no-deps` the
+    wheel, then verify_tpcdi_wheel.py and verify_wheel_no_pyarrow.py
+    --dist ... --data-dir tests/data --notice THIRD_PARTY_LICENSES
+    --benchbox-checkout <checkout>.
+  Test deps: pytest (pure), pyarrow: no riscv64 wheel on PyPI (27.0.0), but
+  pypi.riseproject.dev has pyarrow 26.0.1 riscv64 wheels for manylinux and
+  musllinux, so pass PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+  and PIP_PREFER_BINARY=true to the test install (pyarrow>=19 is satisfied).
+
+  License: MIT (LICENSE at v0.5.1, "Copyright (c) 2026 Joe Harris / BenchBox
+  Project"); pyproject license = "MIT" with license-files LICENSE and
+  THIRD_PARTY_LICENSES (the Rust crate notices, checked by
+  verify_wheel_no_pyarrow.py --notice).
+
+  Risks: arrow/parquet is a large Rust compile on riscv64 runners (slow);
+  the TPC-DI verifier may be slow on riscv64 (upstream gives released checks
+  90 minutes; the default run without --full is the small one). Upstream is
+  very active (pushed 2027-01-01), releases are frequent.
