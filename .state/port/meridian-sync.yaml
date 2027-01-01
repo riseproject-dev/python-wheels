@@ -1,36 +1,35 @@
 status: porting
 version: 0.46.9
-run: 53184325725
-worker: 53186638660
+run: null
 notes: |
-  Port of 0.46.9, still the latest on PyPI on 2027-01-01 (py3-none wheels for
-  manylinux x86_64/aarch64 and macOS, no riscv64). The package file on main declares
-  many older versions too; the setup matrix is one 3.12:manylinux row per version.
-  No branch or pull request existed before this iteration.
+  Port of 0.46.9, still the latest on PyPI on 2027-01-01. Draft PR #6725 on
+  package/meridian-sync; no maintainer feedback. The package file on main declares
+  202 versions, one 3.12:manylinux row each.
 
-  Workflow: build-meridian-sync.yml, one commit on package/meridian-sync. It builds
-  crates/meridian-sync of tag v<version> with _build-maturin.yml (`--release`,
-  manylinux 2_39), mirroring upstream's release.yml sync-wheels job. The
-  before-script copies the repository-root Apache-2.0 LICENSE into the crate, since
-  maturin only globs licence files next to pyproject.toml (gotcha 146). The test job
-  per matrix row installs the wheel, checks that `meridian-sync version` and
-  `meridian-mcp version` print the version, asserts LICENSE is in dist-info, and runs
-  `cargo test --locked` in crates/meridian-sync (upstream meridian-ci.yml sync-crate).
-  Checked that crates/meridian-sync/pyproject.toml and LICENSE exist at v0.23.11,
-  v0.30.0 and v0.40.0, so older declared versions build the same way.
+  Build run 53184325725 (attempt 1) on b09b2e80e: the wheel built and the smoke tests
+  passed. `cargo test --locked` failed in tests/daemon_exit.rs, `the_exit_rules`:
+  "daemon did not exit" after ~5 minutes of the job. Cause: an upstream test race
+  that does not depend on the architecture. Case 2 removes the copied binary as soon
+  as daemon.lock holds a pid. The daemon reads current_exe() only later, in
+  Daemon::new. If the removal wins, the daemon records no executable, the rule for a
+  missing binary never fires, and the daemon never exits.
 
-  Local validation in the porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
-  under QEMU (binfmt flags POCF): maturin 1.17.3 `build --release --manylinux 2_39`
-  took about 9 minutes and gave meridian_sync-0.46.9-py3-none-manylinux_2_39_riscv64.whl
-  with both executables and dist-info/licenses/LICENSE. The tests took about 7
-  minutes: both version checks, the LICENSE assertion and `cargo test --locked`
-  (52 passed, 0 failed). The image's pip 24.0 cannot install that wheel or the
-  maturin riscv64 wheel; pip upgraded in the venv can. CI uses uv. Not run locally:
-  the maturin-action manylinux_2_39 container and the publish dry run, left to CI.
+  Local reproduction in
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  under QEMU (binfmt flags POCF). The unpatched test passed 4/4 on an idle container
+  and failed 3/3 with 8 busy loops, the same panic as CI. Timestamps placed the hang
+  in case 2.
 
-  Licence: Apache-2.0 per the root LICENSE (relicensed from MIT on 2026-04-08);
-  the crate's Cargo.toml, pyproject.toml and PyPI metadata still say MIT.
+  Fix (commit on the branch): patches/meridian-sync/<version>/0001-wait-for-the-daemon-before-removing-its-executable.patch.
+  It waits for the daemon's first autosync/state.json, which is written after
+  current_exe() is read, before the test removes the copy. Upstream-Status: To
+  upstream. The patch is added for the 201 declared versions that have the same
+  daemon_exit.rs. v0.23.11 has no such test, so the apply step skips a version
+  with no patch directory. Those 201 versions get `patched: true`. The test job
+  now checks out this repository's patches and applies them, and the
+  pull_request paths include patches/meridian-sync/**.
+  The patched test passed 5/5 under the same load. The full `cargo test --locked`
+  passed in the container: 52 passed, 0 failed, about 3 minutes with a warm build.
 
-  Next: the orchestrator dispatches the build of 0.46.9 on the branch once the checks
-  are green. On a red build, read the failing job and reproduce it locally.
+  Next: the orchestrator dispatches the build of 0.46.9 on the new head commit. If
+  it is red, read the failing job and reproduce it locally.
