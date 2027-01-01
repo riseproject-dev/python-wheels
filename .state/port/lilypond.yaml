@@ -1,2 +1,34 @@
-status: queued
-worker: 53104232434
+status: parked
+notes: |
+  Parked at triage 2027-01-01: the wrapper project is archived and abandoned, and
+  what it ships is LilyPond's official prebuilt x86_64 binaries repackaged. Nothing
+  in it builds from source. No package file was written.
+
+  Current state: latest PyPI release is 2.25.12, uploaded 2024-02-02. Its only files
+  are py3-none-manylinux2014_x86_64, py3-none-macosx_10_15_x86_64 and
+  py3-none-win_amd64 wheels, about 41-44 MB each. There is no sdist and no
+  riscv64 wheel. pypi.riseproject.dev/simple/lilypond/ answers 404. main has
+  neither docs/packages/lilypond.yaml nor build-lilypond.yml.
+
+  Shape (gotchas 35, 157): the repository on PyPI is
+  https://gitlab.com/jeanas/lilypond-wheels. Its build_wheels.py downloads
+  lilypond-<ver>-{linux-x86_64,darwin-x86_64,mingw-x86_64} archives from the
+  gitlab.com/lilypond/lilypond release assets and zips each into a
+  py3-none-<plat> wheel. It compiles nothing. The script's own license is not
+  LilyPond's GPL-3.0-or-later. The README says "ARCHIVED (January 2025): This
+  project is unmaintained", and the GitLab project has been archived since
+  2025-01-15. LilyPond's own releases (2.25.12, 2.26.0, up to 2.27.6 of
+  2026-12-10) ship linux-x86_64, darwin-x86_64/arm64 and mingw-x86_64 binaries
+  only, with no riscv64 binary, so there is nothing for the recipe to repackage.
+  A riscv64 wheel would require building the whole LilyPond binary stack
+  (Guile, Pango, fontconfig, Ghostscript and the rest) from source with
+  LilyPond's release/binaries tooling. That would be a new distribution that
+  neither the wrapper nor upstream produces, for a version 2.25.12 that is
+  three years behind the current release line.
+
+  riscv64 users can already get LilyPond from their distribution: Ubuntu 24.04
+  ports ship lilypond 2.24.3 for riscv64.
+
+  Re-triage if a maintained wheel project takes over the lilypond name on PyPI
+  and releases current versions, or if LilyPond publishes a linux-riscv64
+  release binary.
