@@ -1,2 +1,36 @@
-status: queued
-worker: 53119486638
+status: blocked
+notes: |
+  Legal blocker: pbatis 1.4.3 (latest on PyPI, first release 2026-10-12) is a
+  renamed copy of SQLAlchemy 2.1 with the SQLAlchemy copyright notices removed.
+  - Evidence from the 1.4.3 sdist: lib/pbatis mirrors sqlalchemy's layout
+    (engine/, sql/, orm/, dialects/), with the same 8 Cython modules
+    (_processors_cy, _result_cy, _row_cy, _util_cy, _cache_key_cy,
+    _collections_cy, _immutabledict_cy) and a setup.py that copies SQLAlchemy's
+    REQUIRE_/DISABLE_ extension switches (REQUIRE_PBATIS_CEXT).
+    doc/build/changelog runs from changelog_01 to changelog_21 and
+    migration_04 to migration_21, which is SQLAlchemy's history. Comments in
+    lib/pbatis/util/fastjson.py still say "SQLAlchemy".
+  - LICENSE reads "Copyright (c) 2026 PyBatis maintainer and contributors".
+    The ~270 source headers read "Copyright (C) 2005-2026 the PyBatis authors
+    and contributors". SQLAlchemy's notice ("Copyright 2005-2026 SQLAlchemy
+    authors and contributors") appears nowhere. AUTHORS lists SQLAlchemy's
+    contributors as "foundational contributors" without naming the project.
+    The MIT license requires that the original copyright notice be kept in all
+    copies. So the upstream distribution does not satisfy the license of the
+    code it is derived from, and a RISE wheel would redistribute it that way.
+  - No gap worth filling even without the legal issue: riscv64 users already
+    have the same code as sqlalchemy, which main builds and publishes
+    (docs/packages/sqlalchemy.yaml, cp311-cp314 manylinux and musllinux).
+  - Technical facts, for a later port: setuptools + Cython>=3.3, 8 optional
+    Cython extensions and a pure-Python fallback (gotcha 20: set
+    REQUIRE_PBATIS_CEXT=1 and check for the .so files). Upstream publishes
+    cp311-cp315 manylinux_2_28 and musllinux_1_2 for x86_64 and aarch64, no
+    free-threaded wheels and no py3-none-any wheel. The only runtime dependency
+    is typing-extensions (pure Python). Nothing for riscv64 on PyPI or on
+    pypi.riseproject.dev, and no package/pbatis pull request. The source is at
+    https://gitee.com/pbatis/pbatis. build-sqlalchemy.yml would be the
+    template.
+  What would change this: upstream puts SQLAlchemy's copyright notice back in
+  LICENSE (and in the file headers), or a maintainer decides that RISE ships
+  it anyway. Then set `queued` to triage it again. `parked` is the alternative
+  if the package is not wanted because sqlalchemy already covers it.
