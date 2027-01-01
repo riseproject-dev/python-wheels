@@ -12,5 +12,9 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 0.3.0
+  tag: sgl-deepseek-recipe-v0.3.0-20270101164748
   files:
   - python: 3.11-abi3:manylinux
+    filename: sgl_deepseek_recipe-0.3.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: acf88c91959fb9047c1155ac299141346574e921fbc8fac8c618d116f0b643df
+    requires-python: '>=3.11'
