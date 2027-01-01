@@ -1,2 +1,61 @@
-status: queued
-worker: 53139484216
+status: triaged
+version: 0.5.0
+notes: |
+  Gap: glm-py 0.5.0 (latest on PyPI, tag v0.5.0) ships cp39-cp312 and pp39/pp310
+  wheels for manylinux2014 x86_64/aarch64 and macOS only, no musllinux, no riscv64.
+  Nothing on pypi.riseproject.dev, no package/glm-py PR, no build workflow on main.
+  The wheel is platform-specific because it bundles the General Lake Model
+  executable `glmpy/bin/glm` (C + Fortran, GLM 3.3.3) plus auditwheel-grafted libs
+  (libnetcdf, libhdf5, libgd, libgfortran, libpng, libjpeg, ...). The sdist has no
+  binary: `glmpy/bin/` is empty and the only extension is the dummy
+  `glmpylib.glmpy` module (glmpy/glmpy.c) that exists only to make the wheel platform-tagged.
+  A riscv64 sdist install gets no `glm`, so simulations cannot run. Genuine gap.
+
+  Upstream recipe (.github/workflows/build-and-deploy.yml at v0.5.0):
+  - In a manylinux2014 container: `git clone --recursive
+    https://github.com/AquaticEcoDynamics/glm-aed.git` (unpinned main), install
+    epel-release, netcdf-devel, gd-devel, gcc-gfortran (x86 also hdf5-devel,
+    libaec-devel, libXpm), `cd glm-aed/glm-source && mkdir binaries &&
+    ./build_glm.sh`, then copy `binaries/glm_latest/glm` to `glmpy/bin/glm`.
+    build_glm.sh builds libutil, libplot (WITH_PLOTS/XPLOTS=true, needs libgd),
+    libaed-water/benthic/demo/api and GLM with gfortran/gcc via plain Makefiles
+    (-O3, no -march/SIMD/arch-specific flags found). It ends with a packaging
+    step that calls `lsb_release`; `--dont-package` skips it (then take
+    `GLM/glm` directly). libaed-dev (aed-plus) is absent from the public clone.
+  - Then cibuildwheel 2.16.2 with CIBW_BUILD cp39..cp312, skip musllinux
+    (pyproject [tool.cibuildwheel]); auditwheel repair grafts the libs of `glm`.
+  - Pin glm-aed for reproducibility: the 0.5.0 wheels were built 2025-09-10 and
+    report GLM 3.3.3; glm-aed tags are only v3.3.0/v3.3.0a5, so pin a commit
+    (main at or before 2025-09-10, or current main) and record it; the
+    submodules (GLM, libutil, libplot, libaed-water, libaed-benthic, libaed-api,
+    libaed-demo) follow the superproject gitlinks.
+  - System deps on the manylinux_riscv64 image (EPEL/CRB): netcdf-devel,
+    hdf5-devel, gd-devel, gcc-gfortran, libpng/libjpeg/libXpm. Confirm they exist
+    for riscv64 in EPEL 10; otherwise build netcdf-c/gd from source
+    (glm-source/ancillary/build.sh --need-netcdf_c --need-gd with --auto-prereq).
+  - Versioneer with tag_prefix "v": build from the v0.5.0 tag checkout.
+
+  Targets: 3.11:manylinux, 3.12:manylinux (check_versions.py). Upstream ships no
+  musllinux and no cp313+.
+
+  Runtime deps (all available on riscv64 for cp311/cp312 manylinux):
+  numpy>=1.26 (RISE), pandas>=2 (RISE), netcdf4>=1.7.1.post2 (RISE cp311-abi3),
+  matplotlib>=3.9 (RISE), cftime (RISE), f90nml and python-multipart (py3-none-any).
+  Build deps: setuptools>=61, versioneer[toml], cibuildwheel[toml] (pure).
+
+  Tests: upstream's release tests install the wheel and run
+  tests/gh_actions_single_sim.py and tests/gh_actions_multi_sim.py (they run the
+  bundled glm on example sims); test-glmpy.yml runs `pytest` from the checkout.
+  Run the two sim scripts plus pytest against the installed wheel (beware
+  pythonpath=["."] in [tool.pytest.ini_options] shadowing the wheel).
+
+  License: glm-py LICENSE is the plain GPL-3.0 text with no "or later" notice
+  (GPL-3.0-only). The bundled GLM/AED/libutil/libplot sources are
+  GPL-3.0-or-later per file headers. The wheel also grafts LGPL/BSD system
+  libs; a gpl_sources job is needed for the GPL binary and the corresponding
+  glm-aed sources.
+
+  Risks: unpinned glm-aed upstream; Fortran/NetCDF stack availability on the
+  riscv64 image; large example data (~29 MB) in the wheel; gd/X plotting deps
+  could be disabled with --no-gui only if upstream's behaviour allows it (keep
+  upstream's default).
