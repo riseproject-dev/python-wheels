@@ -1,2 +1,48 @@
-status: queued
-worker: 53122374323
+status: triaged
+version: 0.40.0
+notes: |
+  Gap: manyan 0.40.0 (latest on PyPI, 2027-01-01) is a TLA+ model checker written in C. It
+  publishes only py3-none-<platform> wheels (manylinux_2_17 and musllinux_1_2 for x86_64 and
+  aarch64, plus macOS and Windows) and no sdist, so riscv64 has no install at all. Each Linux
+  wheel holds the compiled CLI as manyan-<ver>.data/scripts/manyan (11 MB, static), and
+  manyan/libmanyan.so (loaded with ctypes by manyan.check), libmanyan.a, manyan.h and
+  manyan-std.h. Root-Is-Purelib: false, Generator "manyan wheel.py". It is the same shape as
+  gotchas 81 and 145: native content that no Python ABI pins, so one wheel per platform serves
+  every interpreter. The matrix is 3.11:manylinux and 3.11:musllinux.
+  Source: https://github.com/soasme/manyan, tag v0.40.0. License: MIT (LICENSE at the tag,
+  License-Expression: MIT). The wheel also carries THIRD-PARTY-NOTICES for the statically
+  linked zlib, OpenSSL (Apache-2.0), curl, libarchive and c-ares. All are permissive, with no GPL.
+  Upstream is very active (last push 2027-01-01).
+  Build recipe: .github/workflows/release.yml, job for linux (x86_64 on ubuntu-24.04, arm64 on
+  ubuntu-24.04-arm):
+    make CLI_DEPS=1 LDFLAGS="-static -Wl,-Map=manyan.map"
+    sh scripts/notices.sh manyan.map .obj/deps/*/THIRD-PARTY-NOTICES > THIRD-PARTY-NOTICES
+  CLI_DEPS=1 runs deps/build.sh, which downloads pinned, sha256-checked source tarballs of
+  zlib, OpenSSL, curl, libarchive and c-ares from their GitHub releases and builds them
+  statically. On Linux OpenSSL's ./Configure guesses the target (no ssl_target is set), which
+  gives linux64-riscv64 on riscv64. The static CLI is built once on the host. Then, for each
+  libc, it runs a docker loop in quay.io/pypa/manylinux2014_<arch> or musllinux_1_2_<arch>.
+  Use the riscv64 PyPA images, which are manylinux_2_39, not 2014. The loop builds
+  libmanyan.so and libmanyan.a with plain gcc -std=gnu11 from manyan.c, manyan-std.c,
+  manyan-comp.c and manyan-cli.c, then runs
+    python3.12 python/wheel.py $TAG wheels manyan libmanyan.so libmanyan.a manyan.h manyan-std.h THIRD-PARTY-NOTICES
+  with $TAG = <libc>_<arch>. wheel.py takes the platform tag by hand, so pass
+  manylinux_2_39_riscv64 or musllinux_1_2_riscv64. Upstream tests the wheel in the same
+  container:
+    pip install the wheel; manyan -version;
+    cd examples && python -c "import manyan, re; r = manyan.run(['DieHard']); assert r.status == 12 and len(r.result.states) == 7, r.output; t = lambda x: (x.status, x.result, re.sub('_TTrace_[0-9]+', '', x.output)); assert t(manyan.check('DieHard')) == t(r)"
+  Its CLI tests run on the host: tests/spec_runner.py ./manyan --strict --verbose (also with
+  "-workers 4"), recover_runner.py, worker_death.py, limits.py, tlasm.py, backends.py,
+  release_sweep.py --check, tests/join_lookup.sh, and a -jit check in ubuntu:26.04 with gcc.
+  Portability: the C sources have no arch-specific code. There are no __x86_64__/__aarch64__
+  guards, no inline asm and no intrinsics. The -jit backend generates C and compiles it with
+  the system cc at run time, so it is not a machine-code emitter. Nothing in the repository
+  mentions riscv, and it is not needed.
+  Dependencies: no Requires-Dist at all. The Python package (python/manyan/*.py, wheel.py)
+  imports only the stdlib. Build needs gcc, make, perl, curl and python3 (3.12 in the PyPA
+  image). Nothing to audit on either index.
+  Risks: the build runs ./configure for OpenSSL and curl under riscv64, which is slow but
+  ordinary. The static link against glibc, and the NSS issue that c-ares avoids, should be
+  checked on riscv64 with tests/join_lookup.sh. Under emulation, tests/limits.py and
+  worker_death.py may be timing-sensitive on slow runners. The Lean, wasm, npm, Rust crate
+  and manyan-sem jobs of release.yml are outside the Python wheel and can be dropped.
