@@ -1,2 +1,29 @@
-status: queued
-worker: 53125168093
+status: blocked-on-dependency
+blocked_on:
+- nglpy
+notes: |
+  Genuine riscv64 gap. topopy 3.0.9 (latest on PyPI, requires-python >=3.11)
+  is a compiled C++ extension (nanobind, scikit-build-core + CMake,
+  setuptools_scm). Upstream ships cp311-cp315 manylinux_2_28 and
+  musllinux_1_2 wheels for x86_64 and aarch64, and none for riscv64.
+  pypi.riseproject.dev has no topopy. main has no build-topopy.yml or
+  package file, and no package/topopy pull request exists.
+
+  Blocker: the mandatory runtime dependency nglpy (>=1.1.0,<3.0) has no
+  riscv64 wheel on PyPI (2.0.9 ships cp311-cp315 x86_64/aarch64 only) or on
+  pypi.riseproject.dev, and main does not build it. It is also a compiled
+  extension by the same author (maljovec), so it needs its own port first.
+  When nglpy gets riscv64 wheels, triage topopy again.
+
+  Other runtime deps: networkx is py3-none-any. numpy and scipy have
+  manylinux and musllinux riscv64 wheels on RISE. scikit-learn has only
+  manylinux riscv64 wheels on RISE (cp311-cp315t) and no musllinux ones.
+  topopy upstream ships musllinux, so a topopy musllinux job would also need
+  scikit-learn musllinux targets added to docs/packages/scikit-learn.yaml
+  by a maintainer. That applies to nglpy (which needs scikit-learn) too.
+
+  Handoff for the later port: source https://github.com/maljovec/topopy,
+  tag v3.0.9. License BSD-3-Clause (LICENSE in the sdist, GitHub metadata
+  agrees). Wheels are built with cibuildwheel (build-frontend build[uv],
+  build cp311-cp315, set in [tool.cibuildwheel] in pyproject.toml). Tests
+  use pytest, configured in pyproject.toml and tox.ini.
