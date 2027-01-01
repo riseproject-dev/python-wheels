@@ -1,2 +1,42 @@
-status: queued
-worker: 53137518867
+status: parked
+notes: |
+  There is a real gap, but no port is possible. The core of the package is a
+  GraalVM Native Image, and no GraalVM Native Image distribution ships for
+  riscv64. This is the same wall as saxonche (gotcha 450, see
+  .state/port/saxonche.yaml).
+
+  Current state (2027-01-01): the latest version on PyPI is 1.18.0
+  (requires_python >=3.10). It ships only wheels, cp310-cp314, for manylinux_2_28
+  x86_64/aarch64, macOS arm64 and win_amd64, and no sdist. pypi.riseproject.dev
+  has no pypowsybl (404). main has no workflow and no package file, and there is
+  no package/pypowsybl pull request. Source is github.com/powsybl/pypowsybl at
+  tag v1.18.0 (beb47405491e83520904d080b5bff539c517c15b), licensed MPL-2.0
+  (LICENSE).
+
+  Evidence:
+  - The cp312 manylinux aarch64 wheel unpacks to 166 MB. 115 MB of it is
+    pypowsybl/libpypowsybl-java.so, and strings reports
+    "com.oracle.svm.core.VM=Oracle GraalVM 25.0.4+7.1" and com/oracle/svm/core/...
+    classes. It is the whole PowSyBl Java stack AOT-compiled with native-image.
+    The C++ binding (_pypowsybl, libpowsybl-cpp) is only glue over it.
+  - At the tag, cpp/CMakeLists.txt builds mvn and native-image targets, and
+    cpp/pypowsybl-cpp and cpp/powsybl-cpp add_dependencies(... native-image).
+    java/pypowsybl/pom.xml pins graalvm.version 25.0.4. Without that library the
+    package cannot exist. Setting PYPOWSYBL_NATIVE_BUILD_DIR only supplies a
+    prebuilt native-image output.
+  - The toolchain has no riscv64 build. download.oracle.com/graalvm/25/latest/
+    graalvm-jdk-25_linux-aarch64_bin.tar.gz returns 200, and linux-riscv64
+    returns 404. GraalVM CE jdk-25.0.2 returns 200 for linux-aarch64 and 404 for
+    linux-riscv64. None of the last 5 graalvm-ce-builds releases
+    (graal-25.2.4 .. graal-25.6.5.1) has a riscv64 asset. Native Image reaches
+    riscv64 only through the unshipped LLVM backend, built from source
+    (gotcha 450).
+  - There is a second wall behind the first. The pom copies the OR-Tools Java
+    native jars for win32-x86-64, darwin-aarch64, linux-aarch64 and
+    linux-x86-64 only, and the wheel bundles libortools.so.9 and
+    libjniortools.so. Google publishes no ortools-linux-riscv64 jar.
+
+  What would change this: GraalVM (Oracle, CE or Mandrel) ships a riscv64
+  native-image release, and OR-Tools ships a linux-riscv64 native jar, or
+  upstream makes OR-Tools optional. Then triage the package again by setting
+  status: queued.
