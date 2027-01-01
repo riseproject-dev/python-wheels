@@ -1,2 +1,41 @@
-status: queued
-worker: 53104282322
+status: triaged
+version: 1.7.0
+notes: |
+  Genuine gap: relate-db 1.7.0 (PyPI latest) ships cp39-abi3 wheels for
+  manylinux x86_64/aarch64, macOS and Windows only; no riscv64 wheel on PyPI
+  or pypi.riseproject.dev. Target: 3.11-abi3:manylinux (upstream abi3-py39
+  clamped to the floor; one matrix row).
+
+  Source: https://github.com/relatedb/relate, tag v1.7.0, Apache-2.0 (root
+  LICENSE and workspace Cargo.toml license = "Apache-2.0"). Active repo.
+
+  Build: maturin (>=1.0,<2.0), Rust/PyO3 0.30.1 with features abi3-py39.
+  The Python project lives in surfaces/relate-python (pyproject.toml,
+  manifest-path surfaces/relate-python/Cargo.toml, python-source python,
+  module relate._native). Upstream recipe: .github/workflows/release.yml job
+  `python`, PyO3/maturin-action with working-directory surfaces/relate-python,
+  args `--release --out dist`, manylinux: auto, Python 3.12 host. Toolchain
+  pinned by rust-toolchain.toml (channel 1.99.1). The abi3 floor must be
+  genuinely 3.11: set PYO3 abi3 to py311 (e.g. a patch switching the pyo3
+  feature abi3-py39 -> abi3-py311 in surfaces/relate-python/Cargo.toml, or
+  equivalent maturin/pyo3 config) and assert the cp311-abi3 wheel tag.
+
+  Dependency audit (cargo tree -p relate-python -e normal,build --target
+  riscv64gc-unknown-linux-gnu): ~588 crates in the lock; the only native
+  C build is zstd-sys 2.1.3 (cc, bundled zstd 1.5.7), which builds on
+  riscv64. ring, custom-labels/bindgen and mimalloc are in the lock but not
+  in the relate-python tree. arrow crates 60.x are pure Rust. No runtime
+  Python dependencies; optional extras pyarrow>=14 and pandas>=2.0 have
+  riscv64 cp311-cp314 manylinux and musllinux wheels on RISE.
+
+  Tests: upstream ci.yml installs `pytest maturin`, builds the package and
+  runs pytest on surfaces/relate-python/python/tests (full suite on Ubuntu;
+  smoke test test_native.py::test_execute_returns_query_result). The tests
+  are in the git repo, not in the sdist: test from a checkout of the tag.
+  If tests import pyarrow/pandas, use PIP_EXTRA_INDEX_URL=
+  https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
+
+  Risks: large Rust workspace, so compile time on riscv64 may be long;
+  rust 1.99.1 must be available for riscv64gc-unknown-linux-gnu in the
+  manylinux container; sdist carries a dot-directory include
+  (python/relate/.agents) only relevant to sdist builds.
