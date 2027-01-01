@@ -1,4 +1,5 @@
 status: queued
+worker: 53140749750
 notes: |
   Genuine riscv64 gap. webai-provider 3.3.4 (latest on PyPI, tag v3.3.4 of
   https://github.com/TahsinCr/webai-provider, GPL-3.0-only per LICENSE and
