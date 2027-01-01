@@ -3,10 +3,29 @@ source-code: https://github.com/cta-observatory/pyeventio
 license: MIT
 versions:
 - version: 2.2.0
+  tag: eventio-v2.2.0-20270101203114
   files:
   - python: 3.12:manylinux
+    filename: eventio-2.2.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ea5d6f696cb2aa89ebfa89ccf5212c23fb550a4af7d7fb0ab5462d264e700f7c
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
+    filename: eventio-2.2.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8add4908364cb8a78d0a3073f8d8ab10cf5c6e6265ab0504f43dcecea06fb4aa
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
+    filename: eventio-2.2.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 259136619bd230fdfc8fc551fca6274c52bfc52bb9d17caf6381a60e5c80f2f8
+    requires-python: '>=3.12'
   - python: 3.14t:manylinux
+    filename: eventio-2.2.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ce269c0fb03723eeac6ffd713670cdeaacdf25aeb76124bd3d7fd322d2577d31
+    requires-python: '>=3.12'
   - python: 3.15:manylinux
+    filename: eventio-2.2.0-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a332b794eb0faeec489f9b7b6f74a7eae512bc05cc048b1202bca90abddf0c4b
+    requires-python: '>=3.12'
   - python: 3.15t:manylinux
+    filename: eventio-2.2.0-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2fc1d45b9292dd7cc6f1ecfb931ba2cefac2a629448d3d18718614314c1db1d1
+    requires-python: '>=3.12'
