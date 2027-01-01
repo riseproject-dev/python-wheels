@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 10.0.0
 notes: |
   Gap: PyPI 10.0.0 (uploaded 2027-01-01) ships cp310-cp315 wheels for
