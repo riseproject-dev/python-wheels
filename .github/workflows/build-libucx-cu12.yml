@@ -33,9 +33,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  # rapidsai/ucx-wheels pushes no tags; this is "Release 1.21.0 (#45)", the
-  # libucx/GIT_COMMIT recorded in the 1.21.0 PyPI wheels. Update alongside LIBUCX_CU12_VERSION.
-  LIBUCX_CU12_REF: eb5c51bc99469b337766454e3df7bc1506f9fa23
   MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
@@ -58,6 +55,8 @@ jobs:
 
     env:
       LIBUCX_CU12_VERSION: ${{ matrix.version }}
+      # rapidsai/ucx-wheels pushes no tags: each commit is the libucx/GIT_COMMIT of that version's PyPI wheels.
+      LIBUCX_CU12_REF: "${{ fromJSON('{\"1.21.0\": \"eb5c51bc99469b337766454e3df7bc1506f9fa23\", \"1.21.1\": \"e2d21454b86cd365dbb6b7514c8ea420b0f79d77\", \"1.22.0\": \"8a65956348e627ebadd3169bcf25f0df58253922\"}')[matrix.version] }}"
 
     steps:
       - name: Checkout rapidsai/ucx-wheels ${{ env.LIBUCX_CU12_VERSION }}
@@ -75,6 +74,7 @@ jobs:
 
       - name: Patch ucx-wheels source
         run: |
+          test "$(cat python/libucx/*VERSION.txt)" = "${LIBUCX_CU12_VERSION}"
           git apply python-wheels/patches/libucx-cu12/${{ env.LIBUCX_CU12_VERSION }}/*.patch
 
       # The wheel ships UCX's libraries but upstream only includes the packaging repo's LICENSE.
