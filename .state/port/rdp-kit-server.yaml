@@ -1,2 +1,33 @@
-status: queued
-worker: 53164038902
+status: blocked
+notes: |
+  Checked 2027-01-01 against rdp-kit-server 20270101.7 (PyPI latest; upstream
+  releases several times a day). main has no package file and no
+  build-rdp-kit-server.yml, there is no package/rdp-kit-server pull request, and
+  pypi.riseproject.dev/simple/rdp-kit-server/ is 404.
+
+  Release files: four py3-none-<platform> wheels (manylinux_2_34_x86_64,
+  manylinux_2_34_aarch64, win_amd64, win_arm64), no sdist, no py3-none-any.
+  The Python code is pure (Apache-2.0, github.com/congzhangzh/rdp-kit-server).
+  The platform tag is load-bearing (gotcha 35): scripts/bundle_server.py builds one
+  pure wheel, then for each row of its PLATFORMS table unpacks a prebuilt
+  FreeRDP shadow-server "host" archive from the releases of another project,
+  github.com/congzhangzh/rdp-release-kit, into rdp_kit_server/server/ and rewrites
+  the WHEEL tag. Each archive is pinned by SHA-256 in server.lock. The x86_64
+  wheel carries ~64 MB of x86-64 ELF (freerdp-shadow-cli, freerdp-shadow-sesman,
+  freerdp-session-hub, freerdp-web-gateway, winpr-hash), which statically bundle
+  FreeRDP, OpenSSL, ngtcp2, ffmpeg, aom, dav1d, avm, kvazaar, opus, libei, libpng,
+  jansson and libfuse. That payload is the whole function of the package.
+
+  Why blocked: rdp-release-kit release 20270101.7 publishes
+  freerdp-host-*-linux-{x86_64,aarch64}.tar.xz and Windows zips only. Its kit.yml
+  builds Linux x86_64 and aarch64 only, and its tree has no riscv64 mention.
+  Building the FreeRDP plus codecs tree here would give a different server from
+  the one upstream pins by hash, for every one of its daily releases. That is a
+  divergent binary, not a port (gotcha 524). No PyPI distribution is missing, so
+  the status is not blocked-on-dependency.
+
+  Condition to re-queue: rdp-release-kit publishes a
+  freerdp-host-<release>-linux-riscv64.tar.xz archive. The port is then a
+  PLATFORMS row in bundle_server.py (manylinux_2_34_riscv64 or the kit's glibc
+  floor) and a server.lock entry (the iterfzf shape, gotcha 529), or upstream
+  publishes the riscv64 wheel itself. A maintainer then sets status: queued.
