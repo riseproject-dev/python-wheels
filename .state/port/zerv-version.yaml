@@ -1,5 +1,6 @@
 status: porting
 version: 1.0.10
+worker: 53176514816
 notes: |
   Gap: zerv-version 1.0.10 (PyPI latest, requires-python >=3.11) ships
   py3-none wheels for manylinux2014 x86_64/aarch64, musllinux_1_2
