@@ -1,5 +1,6 @@
 status: porting
 version: 0.5.0
+worker: 53181040797
 notes: |
   Genuine gap. ddtrace-native 0.5.0 (PyPI latest) ships cp39-cp315 wheels for
   manylinux2014 x86_64/aarch64, musllinux_1_2 x86_64/aarch64, macOS and Windows,
