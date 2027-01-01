@@ -1,2 +1,43 @@
-status: queued
-worker: 53104246379
+status: triaged
+version: 2.0.4
+notes: |
+  Gap: parsing 2.0.4 (latest on PyPI, tag v2.0.4 of
+  https://github.com/MagicStack/parsing, 2023-11) ships mypyc-compiled
+  wheels (7d9aa9f3dd924899ed09__mypyc.*.so plus parsing/automaton and
+  parsing/grammar .so) for manylinux/musllinux x86_64 only, cp37-cp311, no
+  py3-none-any wheel. riscv64 gets the pure-Python sdist build. This is the
+  gotcha 19 opt-in mypyc shape. Targets from check_versions: 3.11:manylinux and
+  3.11:musllinux (upstream built no cp312+). Not in RISE, no earlier PR.
+  Repo not archived, last push 2024-09.
+
+  License: MIT (LICENSE at v2.0.4, Copyright (c) 2007 Jason Evans). No vendored
+  code.
+
+  Build: setuptools setup.py. PARSING_USE_MYPYC=1 adds mypy>=1.4.1 via
+  setup_requires and mypycifies parsing/automaton.py and parsing/grammar.py.
+  Upstream recipe, .github/workflows/release.yml at v2.0.4: cibuildwheel
+  2.13.1, CIBW_ENVIRONMENT "PARSING_USE_MYPYC=1", CIBW_TEST_EXTRAS test,
+  CIBW_TEST_COMMAND "python {project}/parsing/tests/__init__.py". That command
+  only defines suite() and runs no test. test.yml runs
+  "python -m unittest -v parsing.tests.suite", which is the real test.
+
+  Risks, reproduced locally on x86_64 from the PyPI sdist with uv build:
+  - setup.py imports pkg_resources in build_ext.finalize_options. Current
+    setuptools (84.x) fails with ModuleNotFoundError. A build constraint
+    setuptools<81 fixes it.
+  - The [tool.mypy] python_version = "3.7" in pyproject.toml is read by
+    mypycify. mypy 2.5.0 fails with "Python 3.7 is not supported (must be 3.10
+    or higher)". mypy==1.7.0 (current when 2.0.4 was built) works. With
+    setuptools<81 and mypy==1.7.0 as build constraints (e.g.
+    PIP_BUILD_CONSTRAINT), the cp311 wheel builds with all three .so files.
+  - Tests of the installed wheel, run from an empty dir, with flake8 and
+    mypy==1.7.0: 8 tests, test_basic passes, test_codestyle fails. test_flake8
+    fails on E203 with current flake8, and test_mypy errors because it looks
+    for pyproject.toml next to site-packages. These are lint checks of the
+    source, not of the wheel. Deselect test_codestyle, or run test_basic only.
+  - Prove the wheel is compiled (gotcha 20/28): assert
+    parsing.automaton.__file__ ends with .so.
+
+  Dependencies: runtime mypy-extensions>=1.0.0 (py3-none-any). Build mypy,
+  setuptools, wheel. Test flake8, mypy. All are py3-none-any. Nothing to
+  port.
