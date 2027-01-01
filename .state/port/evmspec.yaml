@@ -1,5 +1,50 @@
-status: queued
-worker: 53131700344
+status: blocked-on-dependency
+blocked_on:
+- cchecksum==0.3.9
+- ez-a-sync==0.33.10
+- faster-hexbytes==1.3.5
+- async-lru-threadsafe==2.0.5
+- typed-envs
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - evmspec==0.5.2, for ypricemagic
+  Genuine gap. evmspec 0.5.2 (latest on PyPI, requires-python >=3.10,<3.14)
+  ships mypyc-compiled cp310-cp313 wheels for manylinux x86_64/i686,
+  musllinux x86_64/i686, macOS arm64 and Windows, plus an sdist. No riscv64
+  wheel on PyPI, nothing on pypi.riseproject.dev, no package file or build
+  workflow on main, no package/evmspec branch or PR. ypricemagic waits for
+  evmspec==0.5.2. Expected targets: 3.11, 3.12, 3.13 x manylinux + musllinux.
+
+  Source: https://github.com/BobTheBuidler/evmspec, tag v0.5.2. LICENSE at the
+  tag is MIT; setup.py license="MIT".
+  Build: setuptools + mypyc (setup.py mypycify(["evmspec/_new.py"],
+  group_name="evmspec"); metadata read from [tool.poetry] in pyproject).
+  Upstream release.yaml runs plain cibuildwheel (skip *-win32), no CIBW test
+  command. pytest.yaml installs with poetry, pip installs . --no-deps, checks
+  that evmspec._new is an extension module, then runs pytest tests/ (offline:
+  test_structs.py, test_block_schema.py with tests/data).
+
+  Why blocked: pyproject build-system requires pins, for mypyc type checking,
+  mypy[mypyc]==2.1.0, cchecksum==0.3.9, dictstruct==0.0.9, eth-typing==5.2.1,
+  ez-a-sync==0.33.10, faster-hexbytes==1.3.5, eth-hash, types-cachetools.
+  Compiled pins with no riscv64 wheel on PyPI or RISE:
+  - cchecksum==0.3.9: not on main. Upstream ships riscv64 wheels from at
+    least 0.5.2 (0.6.0 latest), so a cchecksum triage will likely find no
+    gap for its latest release and 0.3.9 may never become available. If
+    so, a maintainer must decide: have 0.3.9 built here, or let the evmspec
+    port patch the build pin to a cchecksum release with riscv64 wheels
+    (diverges from upstream's pin).
+  - ez-a-sync==0.33.10: not on main (queued for triage at 0.34.2 for
+    ypricemagic). Its exact pin async-lru-threadsafe==2.0.5 and its
+    typed-envs>=0.0.5 (latest 0.2.4) are compiled with no riscv64 wheel.
+  - faster-hexbytes==1.3.5: main builds faster-hexbytes but declares 1.3.8
+    and 1.3.10 only; 1.3.5 needs declaring.
+  Available already: mypy 2.1.0 (py3-none-any) with librt and ast-serialize
+  (PyPI riscv64, ast-serialize cp39-abi3), dictstruct, eth-typing, eth-hash,
+  hexbytes, types-cachetools (pure).
+  Runtime deps are all available: cchecksum>=0.0.3 (PyPI riscv64 0.6.0),
+  msgspec (PyPI riscv64), faster-eth-utils (RISE 5.3.28), faster-hexbytes
+  (RISE 1.3.8/1.3.10), safe-pysha3 (RISE 1.0.5 all targets; 1.0.7 lacks
+  3.11 and musllinux), cachetools/eth-hash/eth-typing/typing_extensions pure.
+  Use PIP_EXTRA_INDEX_URL + PIP_PREFER_BINARY for build and test.
+
+  Triage again once the entries above are available; then write the package
+  file with check_versions.py --python-targets.
