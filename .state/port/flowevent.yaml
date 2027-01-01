@@ -1,48 +1,36 @@
 status: porting
 version: 2.1.0
-worker: 53130978200
+run: null
 notes: |
-  Genuine riscv64 gap. flowevent 2.1.0 (latest on PyPI, tag v2.1.0 of
-  https://github.com/TahsinCr/python-flowevent, MIT per LICENSE and the
-  pyproject `license` at the tag) ships compiled cp310-cp315 wheels, plus
-  cp314t/cp315t, for manylinux and musllinux on x86_64 and aarch64 only, with
-  macOS and Windows wheels and an sdist. It has no universal wheel. main has no
-  workflow or package file, no package/flowevent pull request exists, and
-  pypi.riseproject.dev/simple/flowevent/ answers 404. The repository is not
-  archived and was last pushed 2026-12-24. webai-provider is
-  blocked-on-dependency on this package. It needs cp311-cp314 riscv64 wheels
-  for manylinux and musllinux.
+  Port of flowevent 2.1.0 (latest on PyPI, tag v2.1.0 of
+  https://github.com/TahsinCr/python-flowevent, MIT). The triage holds:
+  upstream ships cp310-cp315 and cp314t/cp315t wheels for x86_64 and aarch64
+  only, no riscv64 and no universal wheel, pypi.riseproject.dev has none, and
+  no package/flowevent branch or pull request existed before this run.
+  webai-provider waits on this package.
 
-  Build: setuptools>=77 via setup.py. It builds one C extension,
-  flowevent._core, from flowevent/_core.c (about 1.9k lines, CPython API
-  only). The extension is optional unless EVENTFLOW_REQUIRE_NATIVE=1, and
-  EVENTFLOW_PURE_PYTHON=1 drops it, so set EVENTFLOW_REQUIRE_NATIVE=1 in the
-  build so that a failed compile fails the job and does not give a pure
-  wheel. Atomics use the GCC __atomic builtins on non-MSVC, a u8 load/store
-  and an i64 fetch_add, which riscv64 GCC inlines. No x86/ARM-only path
-  exists outside the MSVC branch. A local x86_64 build of the PyPI sdist
-  with EVENTFLOW_REQUIRE_NATIVE=1 gave a cp314 linux wheel with a plain C
-  compiler.
+  Commit on package/flowevent: .github/workflows/build-flowevent.yml only.
+  It checks out v<version>, builds through _build-cibuildwheel.yml from the
+  14-row setup matrix (3.11-3.15, 3.14t, 3.15t, manylinux and musllinux),
+  sets EVENTFLOW_REQUIRE_NATIVE=1 so a failed compile fails the job, and
+  keeps upstream's [tool.cibuildwheel] test-command: a pre-build sed turns
+  its {project} into {package}, because the checkout sits in a subdirectory.
+  That keeps each version's own test command (1.4.x imports `eventflow` and
+  runs the whole suite; 2.x runs test_native_core.py). No dependency at
+  runtime, build or test beyond setuptools and the standard library.
 
-  Upstream recipe: .github/workflows/wheels.yml at v2.1.0 runs
-  pypa/cibuildwheel v4.3.5 with only CIBW_ARCHS per runner. The rest of the
-  config is in [tool.cibuildwheel] of pyproject.toml: skip pp*, i686 and
-  win32, build-verbosity 1 (drop it here), and test-command:
-    python -c "import sys, sysconfig; from flowevent._native import CORE; assert CORE is not None; assert not sysconfig.get_config_var('Py_GIL_DISABLED') or not sys._is_gil_enabled()"
-    python -m unittest discover -s "{project}/tests" -p test_native_core.py
-  The tests use the standard library only, so the test needs no dependency.
-  The sdist job is `python -m build --sdist`.
+  Local: porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  (linux/riscv64 manifest sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571)
+  under QEMU (binfmt flags POCF). Built the cp312 wheel from the v2.1.0
+  checkout with EVENTFLOW_REQUIRE_NATIVE=1 (it ships
+  _core.cpython-312-riscv64-linux-gnu.so and the LICENSE), then ran upstream's
+  test command on it: the CORE import check and test_native_core.py, 12
+  passed, 1 skipped (needs concurrent.interpreters). About 3 minutes.
+  cibuildwheel 4.2.0 --print-build-identifiers selects cp311-manylinux,
+  cp314t-manylinux and cp315t-musllinux riscv64 from the patched pyproject.
+  Left to CI: auditwheel repair, musllinux, and the free-threaded rows,
+  whose test asserts the GIL stays disabled.
 
-  Dependencies: none at runtime on 3.11 or later (backports.strenum and
-  exceptiongroup apply only below 3.11). Build needs setuptools only. The
-  `dev` extra (hypothesis, pyperf, pyright, ruff) is not used by the wheel
-  test.
-
-  Targets from check_versions.py --python-targets: 3.11-3.15 and
-  3.14t/3.15t, on manylinux and musllinux, 14 matrix rows. The free-threaded
-  targets are genuine: upstream builds them and its test asserts the GIL
-  stays disabled.
-
-  Risks: the free-threaded test asserts the GIL stays off on cp314t/cp315t.
-  test_native_core.py uses a ThreadPoolExecutor and subprocesses, which can
-  be slow on the riscv64 runners.
+  Next: the orchestrator dispatches the build of 2.1.0 on the branch. On a
+  red free-threaded or musllinux row, reproduce that row in the porting image.
