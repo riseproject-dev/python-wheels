@@ -807,8 +807,13 @@ versions:
   - python: 3.12:manylinux
 - version: 0.46.9
   patched: true
+  tag: meridian-sync-v0.46.9-20270101203704
   files:
   - python: 3.12:manylinux
+    filename: meridian_sync-0.46.9-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 55ae440e996deb5f4e7f43cbdaf830c7da67d6e42f7fbe880ea948265f0594ee
+    platform: manylinux
+    requires-python: '>=3.12'
 - version: 0.46.10
   files:
   - python: 3.12:manylinux
