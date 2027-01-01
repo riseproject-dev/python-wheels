@@ -51,7 +51,7 @@ jobs:
       package: "coal"
       version: "${{ matrix.version }}"
       repository: "cmake-wheel/coal"
-      ref: "v${{ matrix.version }}.c0"
+      ref: "${{ case(matrix.version == '3.0.2', 'v3.0.2.c1', format('v{0}.c0', matrix.version)) }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 480
       checkout-submodules: "true"
