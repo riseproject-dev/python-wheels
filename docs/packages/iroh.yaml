@@ -2,6 +2,9 @@ package-name: iroh
 source-code: https://github.com/n0-computer/iroh-ffi
 license: MIT OR Apache-2.0
 versions:
+- version: 1.2.0
+  files:
+  - python: 3.11:manylinux
 - version: 2.0.0
   files:
   - python: 3.11:manylinux
