@@ -1,38 +1,38 @@
 status: porting
 version: 2.0.5
-run: 53150938150
-worker: 53154492885
+run: null
 notes: |
   Wanted by ypricemagic, which is blocked on async-lru-threadsafe==2.0.5.
+  2.0.5 is still the latest PyPI release.
 
-  Port: package/async-lru-threadsafe adds build-async-lru-threadsafe.yml
-  (one commit, workflow only, no patches). It builds v2.0.5 of
-  https://github.com/BobTheBuidler/faster-async-lru with the shared
-  _build-cibuildwheel.yml from the setup matrix (cp311-cp314, cp314t,
-  manylinux and musllinux). 2.0.5 is still the latest PyPI release. No pull
-  request was open and no branch existed before this run. Next: the
-  orchestrator dispatches the build of 2.0.5 on the pull request.
+  PR #6713 (package/async-lru-threadsafe). Build run 53150938150 on
+  bc9a3e0: cp311-cp313 manylinux and musllinux green. cp314 and cp314t,
+  both platforms, failed deterministically: 37 failed, 10 passed. The
+  failures are "DeprecationWarning: 'asyncio.iscoroutinefunction' is
+  deprecated". setup.cfg filterwarnings = error turns the warning into an
+  error. This is an upstream bug on 3.14, not a riscv64 one.
 
-  Tests: upstream's `make test` (pytest -s ./tests/) with the pins of
-  requirements-test.txt plus coverage==7.12.0 and pytest-cov==7.0.0 from
-  requirements.txt, which setup.cfg addopts (--cov) needs. coverage has
-  riscv64 wheels for every target on PyPI. tests/ and setup.cfg are staged
-  through test-sources, so the installed wheel is tested.
+  Repair: a new commit backports upstream commit 3bb031c (PR #116, after
+  v2.0.5) as patches/async-lru-threadsafe/2.0.5/0001-avoid-asyncio-iscoroutinefunction-deprecation.patch
+  (Upstream-Status: Backport). It patches only async_lru/__init__.py,
+  because mypycify regenerates build/__native.c when it builds. The
+  workflow passes patches: true, the pull_request paths include
+  patches/async-lru-threadsafe/**, and the 2.0.5 entry has patched: true.
+  The PR description now has a Patches line.
 
-  Upstream quirk: the wheel holds async_lru.cpython-3XX-*.so next to the
-  async_lru/ package, so `import async_lru` always loads __init__.py. Loaded
-  explicitly, the .so raises "AttributeError: attribute '__dict__' of 'type'
-  objects is not writable" at the dataclass _CacheItem. That happens with
-  upstream's own x86_64 cp314 wheel too, so it is not a riscv64 issue. The
-  test command checks only that the .so is installed and does not load it.
+  Upstream quirk (unchanged): the compiled async_lru .so sits next to the
+  async_lru/ package, which shadows it on import. The test command checks
+  that the .so is installed.
 
   Local: porting image
   ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  (linux/riscv64, qemu-riscv64 binfmt flags POCF) ran cibuildwheel 4.2.0 with
-  the workflow's settings for cp312-manylinux_riscv64 in
-  quay.io/pypa/manylinux_2_39_riscv64. mypy 1.19.0 installed from PyPI, the
-  build took about 5 minutes, and auditwheel gave
-  cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64. The .so is a
-  RISC-V ELF, LICENSE is in dist-info, and 47 tests passed. The whole run
-  took about 9 minutes. The other 9 rows are left to CI. cp314t is the
-  least tried.
+  (qemu-riscv64 binfmt flags POCF) ran cibuildwheel 4.2.0 with the
+  workflow's settings in quay.io/pypa/manylinux_2_39_riscv64.
+  - cp314-manylinux, unpatched: 37 failed, 10 passed, the same as CI
+    (about 15 min).
+  - cp314-manylinux, patched: 47 passed (about 15 min). The wheel is
+    cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64, the .so is a
+    RISC-V ELF and LICENSE is in dist-info.
+  - cp314t-manylinux, patched: 47 passed (about 16 min).
+  The musllinux rows are left to CI.
+  Next: the orchestrator dispatches the build of 2.0.5 on the new head.
