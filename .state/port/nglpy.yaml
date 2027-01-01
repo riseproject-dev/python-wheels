@@ -1,5 +1,6 @@
 status: porting
 version: 2.0.9
+worker: 53155463017
 notes: |
   Genuine riscv64 gap. nglpy 2.0.9 (latest on PyPI, uploaded 2026-12-15,
   requires-python >=3.11) is a compiled C++ extension (_ngl, nanobind).
