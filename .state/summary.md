@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1738 of 2198 packages ported
-- 1531 of 12332 declared versions published
-- 10783 versions of 1629 packages pending, which would queue 46633 riscv64 jobs
+- 1531 of 12333 declared versions published
+- 10784 versions of 1629 packages pending, which would queue 46634 riscv64 jobs
 
 State files:
 
@@ -129,4 +129,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [sqlbabel](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sqlbabel.yaml) |  |  |  |  |  | pushed: sqlbabel: declare v0.176.0 |
