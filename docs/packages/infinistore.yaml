@@ -1,0 +1,8 @@
+package-name: infinistore
+source-code: https://github.com/bd-iaas-us/infiniStore
+license: Apache-2.0
+versions:
+- version: 0.2.35
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
