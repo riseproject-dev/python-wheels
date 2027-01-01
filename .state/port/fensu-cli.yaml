@@ -1,5 +1,6 @@
 status: porting
 version: 0.33.4
+worker: 53154824946
 notes: |
   Genuine riscv64 gap. fensu-cli 0.33.4 (latest on PyPI, requires-python
   >=3.12) ships py3-none wheels for manylinux2014 x86_64/aarch64, macOS and
