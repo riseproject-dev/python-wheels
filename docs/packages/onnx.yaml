@@ -21,9 +21,16 @@ comment: 'We skip the maxpool_2d_uint8_cpu test as it fails consistently in our 
   '
 versions:
 - version: 1.17.0
+  tag: onnx-v1.17.0-20270101172458
   files:
   - python: 3.11:manylinux
+    filename: onnx-1.17.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 1d68165f605d5ab7d8d9c2fc902158cfcbdeb5d7b0ef1a5664a7d3e6aebf0c93
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
+    filename: onnx-1.17.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 776d9d33134404abaeb8bd3c06b7ae470145073904b70bd9adb9a0fe9b6e399f
+    requires-python: '>=3.8'
 - version: 1.19.1
   tag: onnx-v1.19.1-20260902125649
   patched: true
