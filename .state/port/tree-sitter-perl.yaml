@@ -1,2 +1,61 @@
-status: queued
-worker: 53130053010
+status: triaged
+version: 2.1.4
+notes: |
+  Gap: PyPI 2.1.4 (latest, uploaded 2026-12-18) ships cp39-abi3 wheels for
+  manylinux x86_64/aarch64, musllinux x86_64/aarch64, macOS arm64 and
+  win_amd64, plus an sdist. It has no riscv64 wheel, and every earlier release
+  has the same set. pypi.riseproject.dev/simple/tree-sitter-perl/ returns 404.
+  origin/main has no build-tree-sitter-perl.yml, and there is no
+  package/tree-sitter-perl pull request. Upstream tree-sitter-perl/tree-sitter-perl
+  is active (last push 2026-12-30) and is not archived.
+  License: MIT (LICENSE at v2.1.4, Copyright 2025 Avishai "Veesh" Goldman).
+
+  Source ref: tag v2.1.4 (with the v prefix), commit
+  3a6b22bc7882eac642be12e6ec92a2e7e79f50df. pyproject.toml at the tag has
+  version = "2.1.4".
+  Risk (gotcha 242): the tag does NOT commit src/parser.c. src/ has only
+  grammar.json, scanner.c, tree_sitter/ and the tsp_*.h / bsearch.h headers.
+  Upstream's publish.yml (pypi-wheels job) runs
+  `tree-sitter generate src/grammar.json` with the CLI pinned to v0.26.9
+  (tree-sitter/setup-action/cli@v2, tree-sitter-ref: v0.26.9) before
+  pypa/cibuildwheel@v4.3 with CIBW_ARCHS native. The CLI has no riscv64 binary,
+  so generate on an ubuntu-latest job and hand the checkout to the riscv64 job,
+  as build-tree-sitter-swift.yml does. Keep the v0.26.9 pin: upstream pins it
+  on purpose, because v0.27.0 changed error recovery. Generating from
+  src/grammar.json needs no npm install. The generated parser.c is about 12 MB,
+  with LANGUAGE_VERSION 15, as in the PyPI sdist.
+  Do not build from the PyPI sdist: it is broken. It holds only src/parser.c
+  and src/scanner.c, with no tree_sitter/*.h and no tsp_*.h headers that
+  scanner.c includes, and no bindings/python/tests. The upstream `release`
+  branch (a gh-pages deploy of copy-to-release, last deployed 2026-12-20) has
+  a generated parser.c, but it follows master and not the tag, so do not use it.
+
+  Build system: the standard tree-sitter grammar shape (gotcha 114). setup.py
+  compiles binding.c, src/parser.c and src/scanner.c with -std=c11 and
+  include_dirs src. The BdistWheel.get_tag() override forces cp39-abi3 for a
+  non-free-threaded cp build, and Py_LIMITED_API is hard-coded to 0x03080000.
+  pyproject has [tool.cibuildwheel] build = "cp310-*" and build-frontend
+  "build", and requires-python >=3.8. The targets are 3.11-abi3 manylinux and
+  musllinux. The port must make the build genuinely target the 3.11 limited API
+  and emit cp311-abi3, as the sibling grammar ports do for their 3.11-abi3
+  slots. Do not rename a cp39-abi3 wheel. Build no free-threaded wheel.
+  Build dependencies: setuptools>=42 and wheel (py3-none-any).
+
+  Dependencies: none at runtime. The optional extra core = tree-sitter~=0.24 is
+  used only by the test. tree-sitter 0.27.0 has manylinux riscv64 wheels on
+  PyPI for cp311-cp315 and no musllinux riscv64 wheel. RISE does not build it
+  (.state/port/tree-sitter.yaml is no-gap), so the musllinux test job builds
+  tree-sitter from its sdist (plain C, no system libraries). An ABI 15 parser
+  needs tree-sitter >= 0.25, which the ~=0.24 extra resolves to.
+
+  Test: upstream runs no Python test on its wheels. Its ci.yml runs only
+  `tree-sitter test` and the C scanner tests, and publish.yml sets no
+  CIBW_TEST_COMMAND. Risk: bindings/python/tests/test_binding.py at v2.1.4
+  does `import tree_sitter, tree_sitter_perl` and then calls bare
+  `Parser(Language(...))`. The NameError is caught by `except Exception` and
+  reported as self.fail, so the sibling recipe (CIBW_TEST_EXTRAS core,
+  CIBW_TEST_SOURCES bindings/python/tests,
+  `python -m unittest discover -v -s bindings/python/tests`) fails as it is.
+  Carry a patch that qualifies the names (tree_sitter.Parser,
+  tree_sitter.Language), with the right Upstream-Status, or say in the pull
+  request why the test was changed.
