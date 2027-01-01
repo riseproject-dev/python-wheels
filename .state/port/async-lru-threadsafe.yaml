@@ -1,7 +1,0 @@
-status: queued
-notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - async-lru-threadsafe==2.0.5, for dank-mids
-  - async-lru-threadsafe==2.0.5, for evmspec
-  - async-lru-threadsafe==2.0.5, for ez-a-sync
-  - async-lru-threadsafe==2.0.5, for ypricemagic
