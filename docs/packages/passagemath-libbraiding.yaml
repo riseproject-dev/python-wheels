@@ -11,25 +11,31 @@ versions:
   - python: 3.14t:manylinux
   - python: 3.14t:musllinux
 - version: 10.8.13
-  tag: passagemath-libbraiding-v10.8.13-20261116150153
+  tag: passagemath-libbraiding-v10.8.13-20270101083308
   files:
   - python: 3.11:manylinux
+    filename: passagemath_libbraiding-10.8.13-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 5dbb53baa56a0ac199ad0b5a3e3c148f8b43b42071ec57846f17d9632d3a2754
+    requires-python: <3.15,>=3.11
   - python: 3.11:musllinux
+    filename: passagemath_libbraiding-10.8.13-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: c8cd4000ff431389c02d717306e88ddf2793f9a00a3fb7df9c47190204501f0a
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:manylinux
     filename: passagemath_libbraiding-10.8.13-cp312-abi3-manylinux_2_39_riscv64.whl
-    sha256: cd2174e926fb4ab9515396203dbfb4b685862c8a349d86f3ad74b0d9814d3d9f
+    sha256: 73878fdf7b2973d9ccf7da679a9713124b421910a824e32952e59380534f1b6c
     requires-python: <3.15,>=3.11
   - python: 3.12-abi3:musllinux
     filename: passagemath_libbraiding-10.8.13-cp312-abi3-musllinux_1_2_riscv64.whl
-    sha256: 576e3d7cfe61577035eb1bf05cbb350c4339f2ef5ea9f6159eda3be9b15371ad
+    sha256: 4e0b74f293cdb6ec2e0442d0b9ebdcf58dcde9a39f139744d2393fa7824e90e6
     requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
     filename: passagemath_libbraiding-10.8.13-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: 9ea22385f4d1bd4c5e9e5fdda353ae2a780742af8949d12501700d87727aeae5
+    sha256: 3de1e7241d48c4cd6e0ac23e3771fb3ffdc102615cb0825b95b267f48435f969
     requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
     filename: passagemath_libbraiding-10.8.13-cp314-cp314t-musllinux_1_2_riscv64.whl
-    sha256: f717bfefb16fee89280b6e7ab5f822c6f681cec56d2cbd5e264148c5a320a253
+    sha256: de6a432fffb686c2057908d6926cac06e49d109b5188c4d4923834f249068db7
     requires-python: <3.15,>=3.11
   gpl-sources:
     filename: gpl-sources.tar
