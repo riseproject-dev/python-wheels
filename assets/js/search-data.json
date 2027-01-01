@@ -18376,7 +18376,7 @@
   },"2625": {
     "doc": "pyjls",
     "title": "pyjls",
-    "content": "Source code: https://github.com/jetperch/jls/ . Select version: 0.19.2 (latest) 0.19.1 0.19.0 0.18.0 pip install pyjls --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: pyjls-v0.19.2-20261031095610 . pip install pyjls==0.19.1 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: pyjls-v0.19.1-20261022003048 . pip install pyjls==0.19.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: pyjls-v0.19.0-20261016141038 . pip install pyjls==0.18.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: pyjls-v0.18.0-20260914094102 . ",
+    "content": "Source code: https://github.com/jetperch/jls/ . Select version: 0.19.4 (latest) 0.19.2 0.19.1 0.19.0 0.18.0 pip install pyjls --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: pyjls-v0.19.4-20270101195715 . pip install pyjls==0.19.2 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: pyjls-v0.19.2-20261031095610 . pip install pyjls==0.19.1 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: pyjls-v0.19.1-20261022003048 . pip install pyjls==0.19.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: pyjls-v0.19.0-20261016141038 . pip install pyjls==0.18.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: pyjls-v0.18.0-20260914094102 . ",
     "url": "/project/pyjls/#pyjls",
     
     "relUrl": "/project/pyjls/#pyjls"
