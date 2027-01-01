@@ -1,0 +1,8 @@
+package-name: fastwsp
+source-code: https://github.com/FastWSP/fastwsp
+license: Apache-2.0
+versions:
+- version: 0.9.24
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
