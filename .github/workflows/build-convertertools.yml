@@ -57,10 +57,11 @@ jobs:
       cibw-environment-linux: REQUIRE_CYTHON=1
       cibw-test-requires: pytest
       # build_ext.py suppresses every compile error, so REQUIRE_CYTHON alone cannot catch a pure-Python wheel.
+      # _build-cibuildwheel.yml prefixes test-sources with the checkout dir, so tests land in convertertools/tests.
       cibw-test-sources: tests
       cibw-test-command: >-
         python -c "import convertertools.impl as m; assert m.__file__.endswith('.so'), m.__file__" &&
-        python -m pytest tests --ignore=tests/benchmarks
+        python -m pytest convertertools/tests --ignore=convertertools/tests/benchmarks
       timeout-minutes: 30
 
   publish:
