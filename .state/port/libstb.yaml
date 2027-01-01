@@ -1,5 +1,6 @@
 status: porting
 version: 0.12.3
+worker: 53136906060
 notes: |
   Waited for by novasvg (blocked-on-dependency on libstb==0.12.3): novasvg links against
   and loads the shared library of the libstb wheel at build and run time, so the port should
