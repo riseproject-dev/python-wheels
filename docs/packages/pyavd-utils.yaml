@@ -31,6 +31,13 @@ versions:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
 - version: 0.0.15
+  tag: pyavd-utils-v0.0.15-20270101232953
   files:
   - python: 3.11-abi3:manylinux
+    filename: pyavd_utils-0.0.15-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3884a4d41b1d295b8788217c512a7d0d080d781630bf251a4418aef8fa89896c
+    requires-python: '>=3.11'
   - python: 3.11-abi3:musllinux
+    filename: pyavd_utils-0.0.15-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: be449ac947ed65f5c3b028c96b50f7d497291db8533d95f3f4be6c8b3d0afe8e
+    requires-python: '>=3.11'
