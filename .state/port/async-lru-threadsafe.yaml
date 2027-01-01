@@ -1,6 +1,7 @@
 status: porting
 version: 2.0.5
 run: 53150938150
+worker: 53154492885
 notes: |
   Wanted by ypricemagic, which is blocked on async-lru-threadsafe==2.0.5.
 
