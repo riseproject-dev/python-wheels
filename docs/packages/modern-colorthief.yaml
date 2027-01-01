@@ -3,15 +3,52 @@ source-code: https://github.com/baseplate-admin/modern_colorthief
 license: MIT
 versions:
 - version: 0.3.0
+  tag: modern-colorthief-v0.3.0-20270101235427
   files:
   - python: 3.11:manylinux
+    filename: modern_colorthief-0.3.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: f064d1d277bf1ddf87acf4b4f0ae6fbcf3af1330b9bb3ec6fb9e4d0ef73bc07a
+    requires-python: '>3.10'
   - python: 3.11:musllinux
+    filename: modern_colorthief-0.3.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: b7a84864f9d8b0ffa392a327d7ecf79752742b983fdafabe358e99659f41b228
+    requires-python: '>3.10'
   - python: 3.12:manylinux
+    filename: modern_colorthief-0.3.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: a2a5d4ee095e8ad47b45190a9e4a09b3ca3673e589e2c58c07cc79d7bcc5a95c
+    requires-python: '>3.10'
   - python: 3.12:musllinux
+    filename: modern_colorthief-0.3.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 2a7b23d89793d35aa510b11db833047967584c0f3c55e96d360e6d3a69e842f0
+    requires-python: '>3.10'
   - python: 3.13:manylinux
+    filename: modern_colorthief-0.3.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 814476612b627671c5abd543f19b55cce78f5dbf0f40667b3a2bef04b22a6601
+    requires-python: '>3.10'
   - python: 3.13:musllinux
+    filename: modern_colorthief-0.3.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: ecea3e2cf584738f24334a26629d6e16aed5c75afb0d7e47e1b6dd0c3e3a81d0
+    requires-python: '>3.10'
   - python: 3.14:manylinux
+    filename: modern_colorthief-0.3.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 98f65fe8f3c606890007b5367df986a77332da14d3ce5ab567abbd890c2962bf
+    requires-python: '>3.10'
   - python: 3.14:musllinux
+    filename: modern_colorthief-0.3.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 86be2c1e0e30e0a03f6983ccfb4c1efdc3c9327cdfefcfee50f005097bb57102
+    requires-python: '>3.10'
   - python: 3.14t:manylinux
+    filename: modern_colorthief-0.3.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: c2ac570dd0f382610e1736eee7438bbe30d8114a9dd890af1c6905df7df18aa9
+    requires-python: '>3.10'
   - python: 3.14t:musllinux
+    filename: modern_colorthief-0.3.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 01ee206ed397c514ef6b701353579799d48a55ea438b64916f5651079b8512cb
+    requires-python: '>3.10'
   - python: 3.15:manylinux
+    filename: modern_colorthief-0.3.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 4b075fae533454a140885483fc75a14a35590e06610cca7d26132fd756061c5e
+    requires-python: '>3.10'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
