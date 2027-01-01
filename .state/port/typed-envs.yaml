@@ -1,5 +1,6 @@
 status: porting
 version: 0.2.4
+worker: 53160636458
 notes: |
   Genuine gap. typed-envs 0.2.4 (latest on PyPI, requires-python >=3.9,<4) ships
   only mypyc-compiled wheels: cp39-cp314 and cp314t for manylinux x86_64,
