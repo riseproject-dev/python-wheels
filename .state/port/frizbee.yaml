@@ -1,2 +1,36 @@
-status: queued
-worker: 53104184032
+status: triaged
+version: 0.13.0
+notes: |
+  Genuine gap: frizbee 0.13.0 (latest on PyPI, the only release there) ships
+  cp310-abi3 wheels for manylinux/musllinux x86_64+aarch64, macOS and Windows,
+  plus an sdist; nothing for riscv64. pypi.riseproject.dev/simple/frizbee/ is
+  404, no package/frizbee PR, no build workflow on main.
+
+  Project: Rust fuzzy matcher (SIMD Smith-Waterman) with PyO3 bindings.
+  Source https://github.com/saghen/frizbee, tag v0.13.0. License MIT (LICENSE
+  at the tag and bindings/frizbee-py/LICENSE; workspace license = "MIT").
+  Build system: maturin (>=1.7,<2.0), root pyproject.toml with
+  manifest-path = bindings/frizbee-py/Cargo.toml, module-name frizbee. Edition
+  2024, rust-version 1.89.0.
+
+  Arch: SIMD backends are cfg-gated (x86_64 SSE/AVX/AVX-512 + cpuid.rs,
+  aarch64 NEON, wasm simd128); every other arch uses the scalar backend.
+  `cargo check --target riscv64gc-unknown-linux-gnu -p frizbee --lib` on the
+  0.13.0 sdist succeeds (warnings only). No vendored blobs, no C code.
+
+  Dependencies: no Python runtime deps (requires_dist empty). Rust deps:
+  pyo3 0.29.2 (Cargo.lock), serde optional/off. Build dep: maturin only
+  (riscv64 wheels of maturin are on PyPI). Tests: stdlib unittest only.
+
+  Upstream recipe: .github/workflows/release.yaml job py-wheels uses
+  PyO3/maturin-action@v1 with working-directory bindings/frizbee-py,
+  args `--release --out dist`, manylinux auto / musllinux_1_2. Upstream
+  wheel test: `python -m unittest discover tests -v` from bindings/frizbee-py
+  (justfile test-py; py-sdist job installs the sdist and runs the same).
+
+  Risk / ABI3 floor: bindings/frizbee-py/Cargo.toml enables pyo3 feature
+  abi3-py310, so a stock build emits cp310-abi3. The package file targets
+  3.11-abi3 (manylinux + musllinux): the port must make it genuinely compile
+  against the 3.11 limited API (patch the feature to abi3-py311; adding
+  abi3-py311 alongside does not raise the floor, the lowest enabled wins) and
+  assert the emitted tag is cp311-abi3. Never rename the wheel.
