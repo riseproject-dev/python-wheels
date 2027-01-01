@@ -27,24 +27,45 @@ versions:
   - python: 3.15:musllinux
 - version: 26.9.0
   patched: true
-  tag: gevent-v26.9.0-20260923200046
+  tag: gevent-v26.9.0-20270101171833
   files:
   - python: 3.11:manylinux
+    filename: gevent-26.9.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e1ac9111b0cafb0623e8f31176bad92d5b924f6b0bddc9aa189c23f23e6f6d30
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: gevent-26.9.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: ae4e9fe91172572b044fc27f341e551ebe5a2c3092a9710188f73b5e53bd2dda
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: gevent-26.9.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: ca8151f832463935961b7681ce7828d28c6bf3daf47ed8084630fadaa2d7649b
+    sha256: 06e13d5bdd4015b4963e3809c5bdf37cd1303e147be7be9448c2585410c3b2e2
     requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: gevent-26.9.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 5aff6133efa9e02eca28518b401b3a6126e785fbd0f57489308deba6b00ab479
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: gevent-26.9.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: b97471a42392fd5085ffce1341c76c22b53e485be0c613e69562270be3a84ff4
+    sha256: 5e8f17189c91b4c1c82d9025879f272a26920ab6fc8d2cc8524fd84508f2c58b
     requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: gevent-26.9.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: cd81a84c83a17f4d1d2d238f90c024e8fa0565a6db4267d6d4f5383849679b56
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
     filename: gevent-26.9.0-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: a9d2c384a39ad3b1e2466ba662338b031e65cc78b1d1f7dd3853eebb96372189
+    sha256: c2864591b560965ddd243c72232745bd5d65c925929ef0170ae0893f2bb0f90a
     requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: gevent-26.9.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 1b26ad2376ca4e921485b4cb99f43f6d603ebc8396212da23a5eda85716a05a4
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: gevent-26.9.0-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 790111e789f33845f26ef5d0f73b9efea15c77700fc0f43ebdc1ecbb725d95bd
+    requires-python: '>=3.10'
   - python: 3.15:musllinux
+    filename: gevent-26.9.0-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 0433deac50e590e060a3b9d55c2ff464e45f3154879e499c42927177651fa15a
+    requires-python: '>=3.10'
