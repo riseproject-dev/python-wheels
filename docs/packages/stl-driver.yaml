@@ -1541,3 +1541,15 @@ versions:
 - version: 37.36.1
   files:
   - python: 3.11-abi3:manylinux
+- version: 37.36.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 37.37.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 37.37.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 37.38.0
+  files:
+  - python: 3.11-abi3:manylinux
