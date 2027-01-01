@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1726 of 2288 packages ported
-- 1628 of 13341 declared versions published
-- 11695 versions of 1614 packages pending, which would queue 47700 riscv64 jobs
+- 1628 of 13349 declared versions published
+- 11703 versions of 1614 packages pending, which would queue 47717 riscv64 jobs
 
 State files:
 
@@ -75,7 +75,7 @@ State files:
 | [newmean-pii:1.7.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/newmean-pii.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53193838926) |  |  |
 | [omega-cognitive-kernel:10.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/omega-cognitive-kernel.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53197873631) |  | [#6726](https://github.com/riseproject-dev/python-wheels/pull/6726) |  |
 | [pyvalhalla:3.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyvalhalla.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53184321905) |  | [#6724](https://github.com/riseproject-dev/python-wheels/pull/6724) |  |
-| [webai-provider:3.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/webai-provider.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53204677224) |  | [#6730](https://github.com/riseproject-dev/python-wheels/pull/6730) | build dispatched |
+| [webai-provider:3.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/webai-provider.yaml) | porting | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53204677224) |  | [#6730](https://github.com/riseproject-dev/python-wheels/pull/6730) |  |
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462604577) |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | blocked-on-dependency |  |  |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
@@ -182,9 +182,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [bed-reader](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/bed-reader.yaml) |  |  |  |  |  | pushed: bed-reader: declare v1.3.1 |
-| [ciris-verify](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ciris-verify.yaml) |  |  |  |  |  | pushed: ciris-verify: declare v27.5.0 |
-| [pyqrack](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqrack.yaml) |  |  |  |  |  | pushed: pyqrack: declare v2.37.1 |
-| [pyqrack-cpu](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqrack-cpu.yaml) |  |  |  |  |  | pushed: pyqrack-cpu: declare v2.37.1 |
-| [shap](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/shap.yaml) |  |  |  |  |  | pushed: shap: declare v0.55.0 |
-| [stl-driver](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/stl-driver.yaml) |  |  |  |  |  | pushed: stl-driver: declare v37.58.0, v37.58.1, v37.58.2 |
