@@ -1,2 +1,46 @@
-status: queued
-worker: 53104225559
+status: triaged
+version: 0.177.0
+notes: |
+  Gap: sqlbabel-cli 0.177.0 (PyPI latest, uploaded 2027-01-01) ships py3-none wheels for
+  manylinux_2_28 x86_64/aarch64, macOS and Windows plus an sdist; no riscv64 wheel on PyPI,
+  and pypi.riseproject.dev/simple/sqlbabel-cli/ is 404. The wheel is maturin `bindings = "bin"`
+  (gotcha 145, the magika shape): WHEEL says `Generator: maturin (1.16.0)`,
+  `Root-Is-Purelib: false`, and it holds one ~190 MB compiled `.data/scripts/sqlbabel`
+  executable. It has no Requires-Dist; Requires-Python >=3.12.
+  Why it matters: main already builds and publishes `sqlbabel` (build-sqlbabel.yml), whose
+  wheel hard-pins `sqlbabel-cli==<same version>`. That workflow builds sqlbabel-cli only as a
+  test input (job `build_cli_wheel`) and does not publish it, so the RISE sqlbabel wheels
+  (0.165.0, 0.171.0) cannot be installed on riscv64 until sqlbabel-cli is published too.
+  .state/port/sqlbuild.yaml also waits on it.
+
+  Source: https://github.com/sqlstack-io/sqlbabel, tag v0.177.0
+  (22cf878021998412c18a3fe3e1c5fbf14033d085), active, not archived. The wheel is built from
+  crates/sqlbabel (crates/sqlbabel/pyproject.toml: bindings = "bin",
+  features = ["bundled", "extensions"]); the sdist root pyproject is the same with
+  manifest-path = "crates/sqlbabel/Cargo.toml". Rust edition 2024, rust-version 1.95.
+  License: Apache-2.0 AND MIT, as pyproject `license` at the tag; LICENSE is Apache-2.0 and
+  THIRD_PARTY_NOTICES carries MIT (polyglot/sqlglot). Both files go into the wheel's
+  dist-info/licenses.
+
+  Upstream recipe: .github/workflows/build-distributions.yml at the tag, matrix over
+  linux-x86_64/aarch64 (+ macOS/Windows), PyO3/maturin-action with manylinux "2_28",
+  maturin 1.16.0, `working-directory: crates/sqlbabel`, then a smoke test of the installed
+  sqlbabel + sqlbabel-cli wheels (sqlbabel --version, check/convert/run on the README query).
+  The existing build-sqlbabel.yml already mirrors this: its `build_cli_wheel` job calls
+  _build-maturin.yml with maturin-working-directory crates/sqlbabel and
+  `--release --compression-level 9 --locked`, and it has been green on riscv64 (0.165.0 and
+  0.171.0 published with that job in the run). Start build-sqlbabel-cli.yml from that job
+  and from the smoke test of its test_wheel job (sqlbabel-cli alone: ELF machine 243 check,
+  `sqlbabel --version`, check/convert/run). One py3-none build serves every interpreter.
+
+  Dependencies: build needs only maturin (riscv64 wheels on PyPI) and a Rust toolchain.
+  DuckDB is compiled in from libduckdb-sys 1.20001.0 (`bundled`), with its parquet and json
+  extensions compiled statically (`extensions`); nothing is downloaded at build time. ring
+  0.17.14 supports riscv64. The only target_arch gates in the sources are for wasm32.
+  No runtime Python dependencies.
+
+  Risks: the DuckDB C++ compile is long on riscv64 (build-sqlbabel.yml gives 360 minutes).
+  The package file target is `3.12:manylinux` as check_versions.py derived it; the wheel is
+  py3-none, so confirm the tag the build emits (py3-none-manylinux_2_39_riscv64) matches
+  what the publish job expects, as magika does. Upstream releases several times a week; the
+  version must stay in lockstep with the sqlbabel version it serves.
