@@ -1,2 +1,35 @@
-status: queued
-worker: 53120770194
+status: triaged
+version: 0.14.13
+notes: |
+  Gap: polyglot-sql 0.14.13 (PyPI latest, 2026) ships manylinux2014 x86_64/aarch64,
+  macOS and Windows wheels for cp39-cp315, cp314t, cp315t and pp311, plus an sdist.
+  No riscv64 wheel on PyPI, nothing on pypi.riseproject.dev (404), no musllinux
+  upstream, so the targets are manylinux 3.11-3.15 plus 3.14t/3.15t. No earlier PR on
+  package/polyglot-sql.
+
+  Source: https://github.com/tobilg/polyglot, tag v0.14.13 (commit 919d70e2). Active
+  (pushed 2026-12-31). Not to be confused with docs/packages/polyglot-sql-chio.yaml,
+  which is the chio-labs fork (different distribution, tags python-v*); its
+  build-polyglot-sql-chio.yml is a useful reference for the monorepo layout.
+  License: MIT (root LICENSE); licenses/SQLGLOT_LICENSE.md is MIT too. pyproject uses
+  license = {text = "MIT"} in crates/polyglot-sql-python/, so, as in the chio port,
+  maturin likely puts no LICENSE in the wheel: copy the root LICENSE (and the sqlglot
+  one) next to pyproject.toml before the build.
+
+  Build: Rust/maturin (maturin>=1.7,<2), pyo3 0.28.2 (abi-per-interpreter, no abi3
+  feature; pyo3 0.28 defaults to gil_used=false, matching upstream's t wheels), pythonize,
+  serde. pyproject dir crates/polyglot-sql-python, module polyglot_sql._polyglot_sql.
+  rust-toolchain.toml pins channel 1.99.1. Upstream recipe: .github/workflows/ci.yml job
+  python-wheels-linux: PyO3/maturin-action, manylinux 2014, args
+  `--config .cargo/native-release.toml --profile python_release --out dist
+  --find-interpreter --manifest-path crates/polyglot-sql-python/Cargo.toml`.
+  .cargo/native-release.toml sets build.jobs=1 and lto off/codegen-units=128 because
+  the core crate exhausts memory; expect a long compile per interpreter on riscv64
+  (chio fork needed a 360 min timeout for three interpreters).
+  Arch audit: no target_arch code except wasm32 in guard.rs; psm/stacker (0.1.31) in the
+  lock support riscv64. No runtime Requires-Dist.
+
+  Tests: upstream smoke-tests the x86_64 wheel with
+  `python -c "import polyglot_sql; assert polyglot_sql.transpile('SELECT 1', read='postgres', write='postgres') == ['SELECT 1']"`;
+  its dev suite is `pytest` in crates/polyglot-sql-python/tests (dev group: pytest).
+  test_duckdb_*_execution.py importorskip duckdb/datafusion, so only pytest is needed.
