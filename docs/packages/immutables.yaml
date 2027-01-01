@@ -3,23 +3,29 @@ source-code: https://github.com/MagicStack/immutables
 license: Apache License, Version 2.0
 versions:
 - version: '0.21'
-  tag: immutables-v0.21-20260906142117
+  tag: immutables-v0.21-20270101122314
   files:
   - python: 3.11:manylinux
+    filename: immutables-0.21-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1ff4868ac11055b5ca522e0beb95b90d07135b6ad2f05b264b8dc45a381129a3
+    requires-python: '>=3.8.0'
   - python: 3.11:musllinux
+    filename: immutables-0.21-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 2aa6da40121aa8ca70fee05d087d6a780455f64f9f1b96da686f94d6acf01c2b
+    requires-python: '>=3.8.0'
   - python: 3.12:manylinux
     filename: immutables-0.21-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 52bb4159b57c54feadf75c1aba0bf118afa5a8ff019f20c836816e834d27ce88
+    sha256: ba64e55363aec5a035c08a111c83fb5bdc5a97947cf5ff317a535116359ede9f
     requires-python: '>=3.8.0'
   - python: 3.12:musllinux
     filename: immutables-0.21-cp312-cp312-musllinux_1_2_riscv64.whl
-    sha256: 939715d8782dbc45d3764c4485a36903fd5e001e928b4a0de2c1cf7c410f0ebf
+    sha256: b091eb4f436e3ec5392c88db5cbe25cad801ee213fc2ece1c585242b6813dfd5
     requires-python: '>=3.8.0'
   - python: 3.13:manylinux
     filename: immutables-0.21-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 8ff7034e299a1b64ec3157f2316d224fc71ec4409d800b1c505472e2a6d5e558
+    sha256: 3ed29be1c1ebdc154d83b870cdcb94346bd80287592cc8dfeabc7dd461ed0712
     requires-python: '>=3.8.0'
   - python: 3.13:musllinux
     filename: immutables-0.21-cp313-cp313-musllinux_1_2_riscv64.whl
-    sha256: e41b2e443ad11016060120cc034cc93a5d902605a815276448b8bad37ea76e96
+    sha256: ecccd2cfb618eae436c0cc72b96a6b73aa3f357847ba4820b9e5a7a76936e87c
     requires-python: '>=3.8.0'
