@@ -3,5 +3,9 @@ source-code: https://github.com/SciTools/cf-units
 license: BSD-3-Clause
 versions:
 - version: 3.3.1
+  tag: cf-units-v3.3.1-20270101073536
   files:
   - python: 3.11-abi3:manylinux
+    filename: cf_units-3.3.1-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 59a2d41a8ff2fa95d0f5e6e0cc88a99389c57f93ceb8776346f968b03ca6de7f
+    requires-python: '>=3.11'
