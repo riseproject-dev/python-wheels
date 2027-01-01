@@ -1,6 +1,6 @@
 status: porting
 version: 0.4.3
-run: null
+run: 53157533276
 notes: |
   Port of 0.4.3 (still the latest on PyPI on 2027-01-01; no riscv64 wheel on
   PyPI, 404 on pypi.riseproject.dev). No earlier package/zyphra-textnorm
