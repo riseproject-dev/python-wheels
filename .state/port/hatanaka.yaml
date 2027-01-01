@@ -1,2 +1,51 @@
-status: queued
-worker: 53125579848
+status: blocked-on-dependency
+blocked_on:
+- ncompress==1.0.2
+notes: |
+  Genuine gap, blocked only on a runtime/test dependency.
+
+  Current state (2027-01-01): latest on PyPI is hatanaka 2.8.1 (only release
+  line 2.5.0-2.8.1, last upload 2023-04). No riscv64 wheel on PyPI, and
+  pypi.riseproject.dev/simple/hatanaka/ is 404. main has no build-hatanaka.yml
+  and no docs/packages/hatanaka.yaml, and no package/hatanaka PR exists.
+  Upstream github.com/valgur/hatanaka is not archived (last push 2026-11).
+
+  Gap: 2.8.1 ships py3-none-{manylinux_2_5,manylinux_2_17,musllinux_1_1} wheels
+  for x86_64/i686/aarch64/ppc64le/s390x. The platform tag is honest (gotcha
+  145 shape, not gotcha 27): each wheel holds two native executables,
+  hatanaka/bin/rnx2crx and crx2rnx, which are compiled from
+  rnxcmp/source/{rnx2crx,crx2rnx}.c in the sdist by a custom build_clib in
+  setup.py. The Python code runs them with subprocess. There is no extension
+  module, no vendored blob, and no arch-specific code.
+  check_versions.py --python-targets gives 3.11:manylinux and 3.11:musllinux,
+  which is one cp311 row per platform (upstream cibuildwheel build = "cp311*").
+
+  Blocker: install_requires = importlib_resources (py3-none-any, fine) and
+  ncompress (compiled). ncompress 1.0.2 is ported on main
+  (build-ncompress.yml), but only its 3.12-abi3 manylinux/musllinux slots are
+  published. Its 3.11:manylinux and 3.11:musllinux slots are pending, so
+  hatanaka's cp311 test jobs have no ncompress wheel to install. Triage this
+  package again once ncompress 1.0.2 cp311 riscv64 wheels are published.
+
+  Handoff for the port (re-verify at re-triage):
+  - Build: setuptools, with build requires setuptools, wheel, auditwheel
+    (pyproject.toml). setup.py does `from distutils import ccompiler` (this
+    relies on setuptools' distutils shim) and overrides bdist_wheel.get_tag to
+    py3-none-<auditwheel POLICY_PRIORITY_HIGHEST policy>. If the import of
+    auditwheel.policy.get_policy_name/POLICY_PRIORITY_HIGHEST fails (newer
+    auditwheel changed the policy API), it silently falls back to a default
+    tag. Pin auditwheel or check the emitted tag: it must be
+    py3-none-manylinux_*_riscv64 / musllinux_*_riscv64. Upstream disables
+    auditwheel repair (repair-wheel-command = "") because it mistakes the
+    executables for extensions.
+  - Upstream recipe: .github/workflows/publish.yml runs cibuildwheel under QEMU
+    per arch with CIBW_ARCHS, using the [tool.cibuildwheel] config in
+    pyproject.toml. Tag v2.8.1 matches version 2.8.1.
+  - Test: test-requires pytest, test-command
+    `pytest --pyargs hatanaka --color=yes -v` (the tests ship in the wheel
+    with their data).
+  - License: the Python code is MIT (Martin Valgur). RNXCMP (C sources) is
+    (c) 2007 Geospatial Information Authority of Japan, under the GSI Website
+    Terms of Use except provision 1)-a, with attribution required. There is
+    no SPDX id for it: use `MIT AND LicenseRef-RNXCMP`. The combined LICENSE
+    file ships in dist-info.
