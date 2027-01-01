@@ -9,20 +9,23 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 3.0.0
-  tag: navconfig-v3.0.0-20261110124911
+  tag: navconfig-v3.0.0-20270101205216
   files:
   - python: 3.11:manylinux
+    filename: navconfig-3.0.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3383b406344d791beb45bbaf00b6d6430c74af36c2bf1d03fcb869aed20ca509
+    requires-python: '>=3.10.1'
   - python: 3.12:manylinux
     filename: navconfig-3.0.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: a186832e174d25adc9c509d6fecfc043f76bc8add66083ea425eaae13bc89a39
+    sha256: 0e4dbc5e638b443058e92fcd3cc8d1c8ee67a7580debf919c60735380bfe1abe
     requires-python: '>=3.10.1'
   - python: 3.13:manylinux
     filename: navconfig-3.0.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 02cb5dddeba833bc85d9504f099d895e1431bf8c3e63aae156b4307dcc9c3ea6
+    sha256: 44863ebdb585b0ea4b6037e0ad35b53b834b8d129612b7f43ce87891fb1c40fc
     requires-python: '>=3.10.1'
   - python: 3.14:manylinux
     filename: navconfig-3.0.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: d3d270c312fce5285978f62b117825c0984f901768bb5b8f55d3fccfa03e40d4
+    sha256: 1af28f1e68d56548c214511d7d44836238b3a3fef90388fb54dddbf405f51f1b
     requires-python: '>=3.10.1'
 - version: 3.1.0
   files:
