@@ -1,5 +1,6 @@
 status: porting
 version: 0.34.2
+worker: 53179889307
 notes: |
   Genuine gap. ez-a-sync 0.34.2 (latest on PyPI, requires-python >=3.10,<3.15)
   ships Cython-compiled wheels: cp310-cp313 manylinux and musllinux for
