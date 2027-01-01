@@ -59,12 +59,16 @@ jobs:
       timeout-minutes: 120
       checkout-fetch-depth: 0
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy,zstandard"
+      # CIBW_ENVIRONMENT_LINUX replaces the shared CIBW_ENVIRONMENT, so the RISE index is repeated here.
+      # numpy<2.5 (the build pin) has no cp315/cp315t wheel anywhere and zstandard none for the
+      # free-threaded and cp315 jobs: prefer wheels, and build only those from sdist, as upstream does.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1"
       # The Cython extensions don't declare free-threading support, and pyproject.toml's filterwarnings=error turns 3.14t's GIL re-enable warning into collection errors (gotcha 127).
       cibw-test-environment: "PYTHON_GIL=1"
       cibw-test-extras: "test"
       cibw-test-sources: "tests pyproject.toml"
-      cibw-test-command: "pytest tests"
+      # The test sources are copied under eventio/, next to the pyproject.toml that holds the pytest settings.
+      cibw-test-command: "cd eventio && pytest tests"
 
   verify_wheels:
     name: Test eventio ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
