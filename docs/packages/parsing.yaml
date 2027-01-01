@@ -3,6 +3,13 @@ source-code: https://github.com/MagicStack/parsing
 license: MIT
 versions:
 - version: 2.0.4
+  tag: parsing-v2.0.4-20270101185257
   files:
   - python: 3.11:manylinux
+    filename: parsing-2.0.4-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b6fdb98c27e41d548a1a1d12f82b52ae472b23c471ce4c51750931985bbfc0db
+    requires-python: '>=3.7.0'
   - python: 3.11:musllinux
+    filename: parsing-2.0.4-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: f8fe07ec930ab753dfb2d2c7ce18832ca9c09606d15c65d1a1c607838dbe381b
+    requires-python: '>=3.7.0'
