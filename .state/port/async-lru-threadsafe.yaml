@@ -1,5 +1,44 @@
-status: queued
-worker: 53130981889
+status: triaged
+version: 2.0.5
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - async-lru-threadsafe==2.0.5, for ypricemagic
+  Wanted by ypricemagic, which is blocked on async-lru-threadsafe==2.0.5.
+
+  Gap: PyPI 2.0.5 (latest, uploaded 2025-12-08) ships mypyc-compiled wheels
+  (async_lru.cpython-3XX-<arch>.so plus async_lru/__init__.py) for
+  manylinux/musllinux x86_64 and i686, macOS arm64 and Windows, cp310-cp314
+  and cp314t. There is no riscv64 wheel on PyPI and none on
+  pypi.riseproject.dev. It is not on main: no package file, no workflow and
+  no pull request on package/async-lru-threadsafe.
+
+  Source: https://github.com/BobTheBuidler/faster-async-lru (the fork of
+  aio-libs/async-lru; PyPI metadata still points at aio-libs). Tag v2.0.5
+  (3914e8d0ad) matches the PyPI sdist exactly: async_lru/__init__.py is
+  identical and __version__ = "2.0.5". The later tags v2.0.5.1-v2.0.5.3
+  belong to the renamed faster-async-lru distribution
+  (faster_async_lru.__version__) and are not this package. License: MIT
+  (LICENSE at the tag, "Copyright (c) 2018 aio-libs team").
+
+  Build: setuptools. setup.py always runs
+  mypycify(["async_lru/__init__.py", "--strict", "--pretty",
+  "--disable-error-code=unused-ignore"]) (no opt-in env var), and
+  pyproject.toml requires setuptools, wheel, mypy[mypyc]==1.19.0.
+  Upstream release recipe: .github/workflows/release.yaml, plain
+  cibuildwheel with CIBW_SKIP=pp*, CIBW_BUILD "*manylinux*" or
+  "*musllinux*" per job, no [tool.cibuildwheel] table, and no test
+  command in cibuildwheel. The sdist is built with `python setup.py sdist`.
+  The port checks that the wheel contains the .so (gotchas 19/28).
+
+  Dependencies: no runtime dependency on 3.11+ (typing_extensions only for
+  <3.11). Build: mypy 1.19.0 is py3-none-any. Its librt dependency has
+  riscv64 manylinux_2_34 and musllinux wheels on PyPI for cp311-cp314t
+  (librt 0.17.0). pathspec and mypy_extensions are pure Python.
+  Tests (.github/workflows/ci-cd.yml, `make test` = `pytest -s ./tests/`):
+  requirements-test.txt pins pytest==9.0.1, pytest-asyncio==1.3.0 and
+  pytest-timeout==2.4.0, all pure Python. tests/ ships in the sdist. Run it
+  against the installed wheel, not the checkout: the checkout's
+  async_lru/__init__.py would shadow the compiled module.
+
+  Risks: cp314t targets come from upstream's cp314t wheels. Mypyc free-threaded
+  builds compile with mypy 1.19.0 upstream, but nobody has tried them on riscv64.
+  The import name async_lru clashes with the async-lru distribution. That is
+  upstream's design and does not change the port.
