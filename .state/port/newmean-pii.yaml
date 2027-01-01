@@ -1,2 +1,28 @@
-status: queued
-worker: 53104271411
+status: triaged
+version: 1.7.4
+notes: |
+  Genuine gap: PyPI 1.7.4 ships one cp39-abi3 wheel per platform (manylinux x86_64/aarch64,
+  macOS arm64/x86_64, win_amd64) plus an sdist; no riscv64 wheel, nothing on pypi.riseproject.dev,
+  no build-newmean-pii.yml on main, no package/newmean-pii pull request.
+  Source: https://github.com/newmean-ai/pii (monorepo, active, not archived); Python package in
+  python/, tag python-v1.7.4. License Apache-2.0 (LICENSE at the tag, python/pyproject.toml
+  license = "Apache-2.0", license-files LICENSE NOTICE; native-core/LICENSE is Apache-2.0 too).
+  Build: setuptools>=77 (setup.py), one C extension newmean_pii._core compiled from
+  src/newmean_pii/_core.c, _search.c and the native core (native/core in git, copied into
+  native-core/ of the sdist by the custom sdist command). No runtime dependencies (extras
+  langchain/litellm/presidio only). Limited API: setup.py hard-codes Py_LIMITED_API 0x03090000 and
+  bdist_wheel py_limited_api=cp39; the floor target is 3.11-abi3, so the port must make it compile
+  for the 3.11 limited API (patch Py_LIMITED_API to 0x030B0000 and py_limited_api to cp311, or
+  equivalent) and assert the cp311-abi3 tag; never rename a cp39 wheel.
+  Arch: simd.h uses generic GCC vector extensions; engine.c has aarch64 (NEON/FMA) and x86_64
+  (AVX2/SSE) paths and otherwise falls back to the portable "vector" kernel, so riscv64 needs no
+  source change expected. Flags -ffp-contract=off keep logits bit-identical.
+  Upstream recipe: .github/workflows/python-wheels.yml: `pipx run build --sdist python`, then
+  pypa/cibuildwheel@v3.2.0 on the sdist with [tool.cibuildwheel] of python/pyproject.toml
+  (build cp39-* and cp314-*, skip musllinux, manylinux_2_28 image, test-requires pytest,
+  test-command `pytest -q -ra tests`, CIBW_TEST_ENVIRONMENT NEWMEAN_PII_NETWORK_TESTS=1
+  PII_SKIP_TIMING=1). The network test downloads newmean-pii-nano from huggingface.co.
+  Risks: test_kernel_isa.py pins kernel names (neon|avx2|sse|vector|scalar) and logits digests;
+  check that the "vector" kernel on riscv64 is covered or skipped outside x86_64/arm64 without
+  NEWMEAN_PII_KERNEL_TESTS. Timing tests are skipped in the wheel test by PII_SKIP_TIMING=1 as
+  upstream does. Network access to huggingface.co is needed for the network test.
