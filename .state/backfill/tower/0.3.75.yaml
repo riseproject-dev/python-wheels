@@ -1,25 +1,23 @@
 status: backfilling
-run: 52996943619
-worker: 53191821328
+run: null
 notes: |
-  Run 52996943619 (attempt 1) tested fix cfd54159d ("tower: fix build": the
-  musllinux legs build riscv64gc-unknown-linux-musl in musllinux_1_2 with
-  stable Rust). Five of six build jobs were green, including
-  cp313-musllinux (164093440832) and cp314-musllinux (164093440849), so the
-  musl fix works: they compiled, linked, passed "Check wheel" and the
-  musllinux test.
+  Run 52996943619 attempt 2 reran every build job. Five of the six passed:
+  cp312, cp313 and cp314 manylinux, and cp313 and cp314 musllinux. So the
+  musl fix from cfd54159d works. Only cp312-musllinux (job 164201629686,
+  runner riscv-runner-ci-9c4lr0aax) failed: timeout-minutes 1440 stopped it
+  ("exceeded the maximum execution time of 24h0m0s"). Its "Build wheels"
+  step logged nothing after "Compiling tower-cmd v0.3.75" at
+  2026-12-31T22:43Z. On the cp313 and cp314 musllinux jobs, that crate took
+  about 7 min, and their whole build took about 202 min. So the job looks
+  like a stalled build, not a slow one. In attempt 1 the same leg died
+  after 68 min with a crash of the runner agent (glibc pthread_mutex
+  assertion).
 
-  Only cp312-musllinux (job 164093440963, runner riscv-runner-ci-ms9nxvpuf)
-  failed. It died 68 min into "Build wheels". The step never got a
-  conclusion, no later step ran, and GitHub keeps no log for the job (the
-  logs endpoint returns BlobNotFound). Its one annotation is a crash of the
-  runner agent, not of the build: "Fatal glibc error:
-  pthread_mutex_lock.c:130 (___pthread_mutex_lock): assertion failed:
-  mutex->__data.__owner == 0". This is a runner flake, so rerun: true asks
-  the orchestrator to rerun the failed job. Publish was skipped because of
-  that job.
+  Fix in this commit ("tower: fix build"): per the timeout ladder,
+  timeout-minutes of build_wheels goes from 1440 to 2880. I only checked
+  that the YAML parses. No local build.
 
-  Next: if the rerun of cp312-musllinux fails again, read its log. Its
-  sibling musllinux legs show the workflow is sound, so suspect the cp312
-  interpreter or the dependencies in the musllinux test. If the rerun is
-  green, publish validates the complete wheel set.
+  Next: if cp312-musllinux stalls again at the same point, or times out at
+  2880, it is needs-maintainer. The same stall on cp312 alone, on three
+  different runners, would point to a real hang in rustc/musl for that
+  leg. It would not be a lack of time.
