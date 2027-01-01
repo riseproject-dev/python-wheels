@@ -183,24 +183,45 @@ versions:
   - python: 3.15:manylinux
   - python: 3.15:musllinux
 - version: 3.13.0
-  tag: orjson-v3.13.0-20261012231332
+  tag: orjson-v3.13.0-20270101145620
   files:
   - python: 3.11:manylinux
+    filename: orjson-3.13.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 1274802afda583d0adba048868eb43327e295cf72618c2cd4dd9ee2ce0796de5
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: orjson-3.13.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: fda50f9075ac4792d7e73b9d95d7062602ad995928f550f1dad1017076cfe239
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: orjson-3.13.0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 6bfbdfb22ca7d360c581b5a03250a34ac82167d14bb1cc980748dba5cd15ec09
+    sha256: f744b65000488b1a30ec2b2c39a8efbb35f0c79a9087512160c75b7b3e8c7f3f
     requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: orjson-3.13.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: f4a9557bd10372739610441404d10d5589d42cbdb10c1d5007e8b448e882eae5
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: orjson-3.13.0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: c8157c223fec71e92c0bbf252d41fc2fb2d27c772e49810f5ebafd53032ca9c8
+    sha256: 1f4c957ca95c7c6c7cc64cd71ac4525efa2c467f306ad73f096680e03e22061f
     requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: orjson-3.13.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 0f20fa17d4334d91b8a2c9cb4999ed3f6212cb4567c284c72ce78bfe7596014e
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
     filename: orjson-3.13.0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 3eff93464748ffb7a5dc6373b3a18c02c087929d6bb26c8ce3d81871a789706d
+    sha256: e7429555eeeecba33e639148af03482398f7b8910c79b7a4e5afb9cd218b3978
     requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: orjson-3.13.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 1a854e743cef86cb85b231b86e7be3241d039a5618f26e3a3ddf1e64e0cb1456
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: orjson-3.13.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: cc3b69144642de0795e48022eeb90765448cf761a5b7cd6ddc706da4fa4a0e6a
+    requires-python: '>=3.10'
   - python: 3.15:musllinux
+    filename: orjson-3.13.0-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: f6c6924a73eb2ffde89bbfe0c6dfc92d512edbed2bdc9f08dbe99baae8284da0
+    requires-python: '>=3.10'
