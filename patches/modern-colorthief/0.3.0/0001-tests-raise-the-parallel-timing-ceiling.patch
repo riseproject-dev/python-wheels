@@ -1,0 +1,27 @@
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Subject: [PATCH] tests: raise the wall-clock ceiling of the parallel timing test
+
+test_parallel_processing_faster_than_sequential_estimate asserts that one
+get_color() call on tests/test.jpg finishes in under 5 seconds. The
+manylinux_riscv64 wheel takes about 1.5 seconds on the riscv64 runners. The
+musllinux_riscv64 wheel, built and tested in quay.io/pypa/musllinux_1_2_riscv64,
+runs the whole suite about four times slower (274 s against 65 s), and this
+call took 5.3 to 6.8 seconds on every musllinux job of run 53189199792. The
+other 83 tests pass. The ceiling measures the host, not rayon: raise it to 20
+seconds, well above every sample.
+
+Upstream-Status: Inappropriate [the 5 s ceiling is a host speed assumption that the shared riscv64 runners do not meet with the musl build]
+---
+--- a/tests/test_multithread.py
++++ b/tests/test_multithread.py
+@@ -38,8 +38,8 @@ def test_parallel_processing_faster_than_sequential_estimate():
+     parallel_time = time.perf_counter() - start
+ 
+     # Parallel processing must complete in reasonable time.
+-    # In dev mode this is slower, but should still finish under 5s.
+-    assert parallel_time < 5.0, (
++    # In dev mode this is slower, but should still finish under 20s.
++    assert parallel_time < 20.0, (
+         f"Processing took {parallel_time:.1f}s — "
+         "parallel rayon threads may not be working"
+     )
