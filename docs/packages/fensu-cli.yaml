@@ -108,5 +108,10 @@ versions:
   files:
   - python: 3.12:manylinux
 - version: 0.33.4
+  tag: fensu-cli-v0.33.4-20270101184702
   files:
   - python: 3.12:manylinux
+    filename: fensu_cli-0.33.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: d9584c8123d3d359e28fe7a03814eec07e1c026d75e2c8d71e9c5b2c95a2fbdb
+    platform: manylinux
+    requires-python: '>=3.12'
