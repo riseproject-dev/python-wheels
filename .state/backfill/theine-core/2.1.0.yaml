@@ -1,26 +1,32 @@
 status: backfilling
-run: 53084753918
-worker: 53095153614
+run: null
 notes: |
-  Run 53055242258 (attempt 1) failed in three build_wheels jobs:
-  - cp312-manylinux (job 164286981351): "Cannot connect to the Docker
-    daemon" at the image pull, a runner-side failure.
-  - cp313-musllinux (164286981269) and cp314-musllinux (164286981304):
-    silent inside rustc (pyo3-macros / theine_core) until
-    timeout-minutes: 60. The other musl legs took about 8 min, with
-    theine_core compiling in 15 s. This is the intermittent musl-hosted
-    rustc wedge of gotcha 636, not a slow build, so the limit stays at 60.
-  Deterministic defect, fixed in the local "theine-core: fix build"
-  commit (the first fix for this version): build_wheels hard-coded
-  cp312..cp314t x manylinux/musllinux, so the declared 3.11:manylinux and
-  3.11:musllinux slots never had a job. It now uses
-  include: fromJSON(needs.setup.outputs.matrix).
-  Local check under QEMU: cp311 manylinux_2_39
-  (quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420)
-  and cp311 musllinux_1_2
-  (quay.io/pypa/musllinux_1_2_riscv64@sha256:051365c6288890d13da3c4eb3b77a3bbe3e84f39de406b19e80cb075e1af7ca2)
-  wheels built with maturin 1.17.1 and rust 1.101.0 in about 17 min
-  each, and the workflow's smoke test passed on both.
-  Next: if a musl leg hangs inside rustc again on the new build, rerun it
-  once (gotcha 636). A second hang of the same leg is a musl-host rustc
-  problem to investigate (gotcha 639) before musllinux is questioned.
+  Run 53084753918 (attempt 1; the first test of 660172ded, which added the
+  3.11 legs) failed only in musllinux legs. cp311 (job 164382540380),
+  cp312 (164382540447) and cp313 (164382540399) went silent inside
+  rustc until timeout-minutes: 60, after rand, theine_core and
+  pyo3-macros. All five manylinux legs, cp314/cp314t musllinux and the
+  crate test passed; a healthy leg takes about 8 min. Run 53055242258
+  had cp313 and cp314 musllinux hang the same way. That is 5 of 9 musl
+  legs, at a different crate each time, with cp313 hanging twice: the
+  rustup musl-hosted rustc hang of gotchas 636/639, not a slow build and
+  not a flake to rerun.
+  Fix (local "theine-core: fix build" commit, the first fix for this
+  problem): the musllinux leg builds with Alpine's rustc, as
+  build-openrsxl.yml does (5 of 5 musl legs green there). before-script
+  runs `apk add --no-cache cargo`, links /usr as the `alpine` toolchain
+  and sets RUSTUP_TOOLCHAIN=alpine. The musl leg passes no target,
+  because Alpine's host triple is riscv64-alpine-linux-musl. manylinux is
+  unchanged.
+  Local check under QEMU in
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:051365c6288890d13da3c4eb3b77a3bbe3e84f39de406b19e80cb075e1af7ca2
+  (Alpine 3.22.8, rustc 1.87.0, latest maturin binary): the cp311 and
+  cp314t musllinux_1_2 wheels built in 7.5 and about 9 min, and the
+  workflow's smoke test passed on both.
+  Pre-existing, not changed here: the musl wheels vendor libgcc_s (the
+  rustup build did too), and the workflow has no gpl_sources job. A
+  maintainer should decide whether to add one. _collect-gpl-sources.yml
+  collects gcc from the manylinux image, not from Alpine.
+  Next: if a musl leg fails again, read whether it is a real rustc error
+  (for example an MSRV above Alpine's 1.87) or another hang before you
+  change anything.
