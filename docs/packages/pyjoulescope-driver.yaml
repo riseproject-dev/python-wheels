@@ -82,8 +82,24 @@ versions:
   - python: 3.14:manylinux
   - python: 3.15:manylinux
 - version: 2.5.9
+  tag: pyjoulescope-driver-v2.5.9-20270101195144
   files:
   - python: 3.12:manylinux
+    filename: pyjoulescope_driver-2.5.9-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 12e133019d86552f1d2c116e96551d314421b9566d851ea0bfc0dd8d79777eb3
+    requires-python: ~=3.12
   - python: 3.13:manylinux
+    filename: pyjoulescope_driver-2.5.9-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b022689a407d8fb563eed5efbfa56793194568c22f9eb5d31c3d5b95c17b5a7d
+    requires-python: ~=3.12
   - python: 3.14:manylinux
+    filename: pyjoulescope_driver-2.5.9-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 53c5a81c6346c2f3d21fb6c6ffb4a00b588945e7b66023f2643f7986a1ca2cfa
+    requires-python: ~=3.12
   - python: 3.15:manylinux
+    filename: pyjoulescope_driver-2.5.9-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9b08327a1cb945a0be6acf6caa26e60391854bc7136d9fd5f5839ab4fa6ad95b
+    requires-python: ~=3.12
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc and the copyleft libraries bundled in the wheel
