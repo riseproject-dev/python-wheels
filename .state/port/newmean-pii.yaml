@@ -1,29 +1,27 @@
 status: porting
 version: 1.7.4
-worker: 53193838926
+run: null
 notes: |
-  Genuine gap: PyPI 1.7.4 ships one cp39-abi3 wheel per platform (manylinux x86_64/aarch64,
-  macOS arm64/x86_64, win_amd64) plus an sdist; no riscv64 wheel, nothing on pypi.riseproject.dev,
-  no build-newmean-pii.yml on main, no package/newmean-pii pull request.
-  Source: https://github.com/newmean-ai/pii (monorepo, active, not archived); Python package in
-  python/, tag python-v1.7.4. License Apache-2.0 (LICENSE at the tag, python/pyproject.toml
-  license = "Apache-2.0", license-files LICENSE NOTICE; native-core/LICENSE is Apache-2.0 too).
-  Build: setuptools>=77 (setup.py), one C extension newmean_pii._core compiled from
-  src/newmean_pii/_core.c, _search.c and the native core (native/core in git, copied into
-  native-core/ of the sdist by the custom sdist command). No runtime dependencies (extras
-  langchain/litellm/presidio only). Limited API: setup.py hard-codes Py_LIMITED_API 0x03090000 and
-  bdist_wheel py_limited_api=cp39; the floor target is 3.11-abi3, so the port must make it compile
-  for the 3.11 limited API (patch Py_LIMITED_API to 0x030B0000 and py_limited_api to cp311, or
-  equivalent) and assert the cp311-abi3 tag; never rename a cp39 wheel.
-  Arch: simd.h uses generic GCC vector extensions; engine.c has aarch64 (NEON/FMA) and x86_64
-  (AVX2/SSE) paths and otherwise falls back to the portable "vector" kernel, so riscv64 needs no
-  source change expected. Flags -ffp-contract=off keep logits bit-identical.
-  Upstream recipe: .github/workflows/python-wheels.yml: `pipx run build --sdist python`, then
-  pypa/cibuildwheel@v3.2.0 on the sdist with [tool.cibuildwheel] of python/pyproject.toml
-  (build cp39-* and cp314-*, skip musllinux, manylinux_2_28 image, test-requires pytest,
-  test-command `pytest -q -ra tests`, CIBW_TEST_ENVIRONMENT NEWMEAN_PII_NETWORK_TESTS=1
-  PII_SKIP_TIMING=1). The network test downloads newmean-pii-nano from huggingface.co.
-  Risks: test_kernel_isa.py pins kernel names (neon|avx2|sse|vector|scalar) and logits digests;
-  check that the "vector" kernel on riscv64 is covered or skipped outside x86_64/arm64 without
-  NEWMEAN_PII_KERNEL_TESTS. Timing tests are skipped in the wheel test by PII_SKIP_TIMING=1 as
-  upstream does. Network access to huggingface.co is needed for the network test.
+  Port of 1.7.4 committed on package/newmean-pii (build-newmean-pii.yml plus
+  patches/newmean-pii/1.7.4/0001-python-build-against-the-CPython-3.11-limited-API.patch).
+  Gap confirmed 2027-01-01: PyPI latest is still 1.7.4 with cp39-abi3 wheels for x86_64/aarch64/
+  macOS/Windows only; nothing on pypi.riseproject.dev; no earlier branch or pull request.
+  Workflow mirrors upstream python-wheels.yml: an x86-64 job builds the sdist from tag
+  python-v<version> (python/ subdirectory, which copies native/core into it) with the patch
+  applied, then _build-cibuildwheel.yml builds the matrix row (cp311-manylinux_riscv64) from that
+  sdist and runs upstream's `pytest -q -ra tests` with NEWMEAN_PII_NETWORK_TESTS=1
+  PII_SKIP_TIMING=1. verify_wheels asserts the cp311-abi3 tag, newmean_pii/_core.abi3.so and
+  licences {LICENSE, NOTICE}. The patch moves Py_LIMITED_API to 0x030B0000 and py_limited_api to
+  cp311. No runtime dependencies; the only test dependency is pytest (py3-none-any).
+  Local rehearsal under QEMU in quay.io/pypa/manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866
+  (the image cibuildwheel 4.2.0 pins; the porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  has no CPython 3.11): cp311 pip wheel from the locally built patched sdist in 4 min,
+  auditwheel repair gave cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64, abi3audit
+  --strict clean with baseline 3.11; upstream tests on the wheel: 308 passed, 287 skipped (same
+  counts as the PyPI x86-64 wheel), 96 min under emulation, almost all of it in
+  test_kernel_isa.py::test_logits_match_the_pins[nano-q4], which passed (vector kernel on
+  riscv64 gives the pinned plain digest; nano downloaded from Hugging Face).
+  Older declared versions (1.0.0 to 1.7.3) are backfill work after the merge; they need the same
+  limited-API patch copied to their patches/ directory.
+  Next: the orchestrator dispatches the build of 1.7.4 on the branch; repair if it is red.
