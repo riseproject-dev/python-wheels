@@ -1,2 +1,19 @@
-status: queued
-worker: 53130262142
+status: blocked
+notes: |
+  No target at or above the CPython 3.11 floor, so no port is possible as the
+  package stands. No package file was written.
+  - Latest PyPI release is 1.2.5, uploaded 2022-08-31. Its files are the
+    sdist and cp37, cp38 and cp39 wheels for manylinux x86_64, macOS x86_64
+    and win_amd64. No wheel is built for cp310 or later on any architecture.
+  - `check_versions.py --python-targets qubovert` derives no target for
+    1.2.5, and `pending_versions.py --python-matrix` rejects the empty files
+    list.
+  - Upstream is github.com/jtiosue/qubovert, Apache-2.0, not archived. The last
+    commit is v1.2.5 (#42) on 2022-08-31, and no release has come since.
+    main has no build-qubovert.yml, there is no package/qubovert pull request,
+    and pypi.riseproject.dev has no qubovert project.
+  - What would change this: an upstream release whose Linux wheels include
+    CPython 3.11 or later. A tick would then see a version with targets. A
+    maintainer could also decide to declare cp311+ targets by hand, building
+    the C simulation extension from the sdist, which goes beyond what upstream
+    ships.
