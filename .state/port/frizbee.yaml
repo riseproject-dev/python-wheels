@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.13.0
 notes: |
   Genuine gap: frizbee 0.13.0 (latest on PyPI, the only release there) ships
