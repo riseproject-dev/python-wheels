@@ -1,2 +1,30 @@
-status: queued
-worker: 53119133937
+status: blocked
+notes: |
+  Blocked: no source code is published. Triaged 2027-01-01.
+  - Live PyPI JSON: 0.359.1796215479 is the latest and only release
+    (uploaded 2026-12-02). License-Expression Apache-2.0, Requires-Python
+    >=3.12, no Requires-Dist and no project URLs. The only files are
+    cp312-abi3 wheels for manylinux2014 x86_64/aarch64, musllinux_1_2
+    x86_64/aarch64, win_amd64 and macOS. There is no sdist, so riscv64 has a
+    real gap: there is no riscv64 wheel and nothing to build from.
+  - The x86_64 wheel holds blokhus_core/blokhus_core.abi3.so (15 MB, maturin
+    1.16.0, PyO3/Rust: tokio, h2, rustls and so on), plus __init__.py/.pyi and
+    an Apache-2.0 LICENSE. Strings in the binary name first-party paths
+    python/core/src/lib.rs and blokhus-engine/, which come from a monorepo
+    that is not public.
+  - The README in the wheel says: "There is no source distribution: other
+    platforms can't install it." The consumer SDK mistralai-blokhus 0.446.0
+    (py3-none-any wheel and an sdist) pins
+    mistralai-blokhus-core==0.359.1796215479. Its sdist has only Python code
+    (blokhus, blokhus_common), no Rust sources, and its pyproject has no
+    repository URL.
+  - The github.com/mistralai org has no blokhus repository
+    (github.com/mistralai/blokhus returns 404). A GitHub repository search for
+    "blokhus" and "blokhus-engine" finds only unrelated projects.
+  - main has no build workflow, no package file and no package/ branch or PR
+    for this package. pypi.riseproject.dev/simple/mistralai-blokhus-core/
+    returns 404.
+  - Queue it again when upstream publishes the Rust source at a tag that
+    matches a release, as a public repository or an sdist, or ships a Linux
+    riscv64 wheel (that would make it no-gap). A port would be a maturin
+    cp312-abi3 build (Requires-Python >=3.12) for manylinux and musllinux.
