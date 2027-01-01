@@ -1,3 +1,15 @@
-status: backfilling
+status: blocked-on-dependency
 run: 53194484897
-worker: 53196899678
+blocked_on:
+- phonopy==4.11.0
+notes: |
+  Run 53194484897 (attempt 1): all five build jobs (cp311, cp312, cp313,
+  cp314, cp314t manylinux) built the phono3py 4.11.0 wheel, then failed in
+  the cibuildwheel test install: phono3py 4.11.0 requires
+  phonopy>=4.11.0,<4.12.0, and neither PyPI nor pypi.riseproject.dev has a
+  riscv64 wheel of phonopy 4.11.0 (PIP_ONLY_BINARY includes phonopy, and
+  PyPI ships no riscv64 or py3-none-any file for it). Not a workflow defect.
+  docs/packages/phonopy.yaml on main declares 4.11.0 with all five targets
+  and it is still pending (no tag). Once phonopy 4.11.0 is published for
+  cp311-cp314t manylinux, return this version to backfilling with run: null
+  for a new build; no change to the phono3py workflow is expected.
