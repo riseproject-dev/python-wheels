@@ -1,2 +1,39 @@
-status: queued
-worker: 53115579138
+status: triaged
+version: 5.28.31
+notes: |
+  Genuine gap. PyPI mtl5 5.28.31 (latest) ships cp310-cp312 wheels for
+  manylinux x86_64/aarch64, macOS arm64 and Windows, plus an sdist; no
+  riscv64 wheel on PyPI or pypi.riseproject.dev. No workflow on main and no
+  package/mtl5 branch or pull request.
+
+  Source: https://github.com/stillwater-sc/mtl5-python, tag v5.28.31 (commit
+  855b46a5b135); its pyproject.toml is identical to the sdist's. License MIT
+  (LICENSE at the tag). Fetched deps are MIT too: MTL5 core
+  (stillwater-sc/mtl5 v5.28.0) and Universal (stillwater-sc/universal
+  v5.18.0); Highway 1.4.0 (google/highway) is Apache-2.0 OR BSD-3-Clause.
+
+  Build system: scikit-build-core + nanobind (>=2,<4) C++20 extension
+  (mtl5._core). Build requires scikit-build-core>=0.10,<2, nanobind, numpy>=1.24,
+  packaging>=22. CMake FetchContent clones MTL5, Universal and (inside MTL5)
+  Highway at build time over git, so the build needs network and git in the
+  container. Highway uses static dispatch; on rv64gc without -march it falls
+  back to its portable EMU128/scalar target. MTL5 headers guard x86/aarch64
+  intrinsics with generic fallbacks (gemv.hpp, thread_pool.hpp); nothing
+  mandatory is x86/ARM-only. BLAS/LAPACK/native-arch are off by default.
+
+  Upstream recipe: .github/workflows/wheels.yml, cibuildwheel==4.2.0,
+  CIBW_ARCHS=auto64, CIBW_BUILD="cp310-* cp311-* cp312-*", CIBW_SKIP=*-musllinux*,
+  CIBW_TEST_REQUIRES="pytest numpy scipy",
+  CIBW_TEST_COMMAND="pytest {project}/tests -v". No cp313+ or musllinux, so
+  the targets are 3.11:manylinux and 3.12:manylinux.
+
+  Dependencies: runtime numpy>=1.24 only; tests need numpy, scipy, pytest.
+  RISE has riscv64 numpy and scipy cp311/cp312 manylinux wheels; use
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
+  PIP_PREFER_BINARY=true for build and test environments.
+
+  Risks: tests include timing-sensitive `perf` marker guards
+  (tests/test_benchmark_regression.py); upstream says to deselect them with
+  -m "not perf" on slow hosts, which likely applies on riscv64 runners. Upstream
+  reports ~1008 tests per interpreter; heavy C++20 templates (14 nanobind TUs)
+  make the compile long and memory hungry on riscv64.
