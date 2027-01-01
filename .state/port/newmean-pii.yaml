@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 1.7.4
 notes: |
   Genuine gap: PyPI 1.7.4 ships one cp39-abi3 wheel per platform (manylinux x86_64/aarch64,
