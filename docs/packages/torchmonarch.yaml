@@ -14,9 +14,25 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 0.8.1
+  tag: torchmonarch-v0.8.1-20270101084436
   files:
   - python: 3.11:manylinux
+    filename: torchmonarch-0.8.1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 9c640b2d9def1f24331d29e65566b79b3b66a87efcb1ecd198d4438f9cc606bb
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: torchmonarch-0.8.1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: f21f1c718c03529cde9340453c5dd49cc30a87c5c14fa27fe7d7818c91ba2b1c
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: torchmonarch-0.8.1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 9c2c9d1e073960b1da96ca834d81105929b7e0e78c8cbf9b28cea2c4c9b53b8c
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: torchmonarch-0.8.1-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 5b501c80eb67324033cd4d814af23b8a566706791d53c2a5f4ad44a7b5db156a
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: torchmonarch-0.8.1-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 0851060b3e0014a7c99ecc5fa585450e0666e820af87a27695ba1ff871f63d20
+    requires-python: '>=3.11'
