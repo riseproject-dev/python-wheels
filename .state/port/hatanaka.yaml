@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- ncompress==1.0.2
+status: queued
 notes: |
   Genuine gap, blocked only on a runtime/test dependency.
 
@@ -49,3 +47,5 @@ notes: |
     Terms of Use except provision 1)-a, with attribution required. There is
     no SPDX id for it: use `MIT AND LicenseRef-RNXCMP`. The combined LICENSE
     file ships in dist-info.
+
+  Unblocked by the orchestrator: ncompress==1.0.2 now available.
