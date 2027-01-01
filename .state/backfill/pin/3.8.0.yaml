@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- coal==3.0.2
-- eigenpy==3.12.0
+status: backfilling
 notes: |
   Declaration of pin 3.8.0, wanted by .state/port/placo.yaml (placo 0.9.26 to 0.10.2
   build-require pin[build]==3.8.0). docs/packages/pin.yaml on main declares only 4.1.0.
@@ -39,3 +36,5 @@ notes: |
   workflow's steps (ref v3.8.0.c0 exists; the repo has no submodules), and commit
   "pin: add version 3.8.0". On the last green run (52755330211), a pin 4.1.0 build row took
   about 3.5 to 4 hours on the riscv64 runners with CMEEL_JOBS=1.
+
+  Unblocked by the orchestrator: coal==3.0.2, eigenpy==3.12.0 now available.
