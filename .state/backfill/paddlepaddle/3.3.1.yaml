@@ -1,6 +1,5 @@
 status: backfilling
 run: 53127157437
-rerun: true
 notes: |
   Run 53127157437 failed twice (run_attempt 2) on the same upstream download
   outage, not on a build error. Attempt 1 (jobs from 10:44Z to 11:05Z) and
