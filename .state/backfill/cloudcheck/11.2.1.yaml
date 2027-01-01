@@ -1,24 +1,32 @@
 status: backfilling
-run: 52989341935
-worker: 53052017453
+run: null
 notes: |
-  Run 52989341935, attempt 2 (main cc586b3f, rerun of the failed jobs of
-  attempt 1). 9 of 10 build jobs are green, including cp311-musllinux and
-  cp314-manylinux. Both had failed in attempt 1 inside the reqwest compile:
-  a musl rustc hang and a glibc "corrupted double-linked list" abort. Both
-  passed this time, which supports the earlier verdict that those were
-  intermittent rustc or runner flakes (gotchas 636/639). cp315-musllinux also
-  hung in reqwest in attempt 1, but that is not why it failed this time.
-  The one red job is cp315-musllinux (job 164176319174). It failed about 5
-  minutes in, in the before-script-linux of "Build wheel", before any
-  compile started: `curl -fsSL https://www.gnu.org/licenses/gpl-3.0.txt`
-  died with "curl: (35) Recv failure: Connection reset by peer" (docker
-  exit code 35), right after `cargo fetch` finished. This is a network
-  download failure, not a build defect, so I judged it a runner flake. I
-  made no fix commit and ran no local check.
-  Next: if the rerun fails the gnu.org download again, harden that fetch
-  with `curl --retry 5 --retry-all-errors` in build-cloudcheck.yml (a
-  cloudcheck: fix build commit). If it hangs or crashes in the reqwest
-  compile again, follow the plan in gotcha 639: try CARGO_BUILD_JOBS or thin
-  LTO, and look for a musl rustc deadlock. Do not drop targets: that needs a
-  maintainer, so set needs-maintainer instead.
+  Run 52989341935, attempt 3 (main cc586b3f): 9 of 10 build jobs green.
+  cp315-musllinux (job 164200223599) was cancelled at its 180 min
+  timeout-minutes, silent in `Compiling reqwest v0.13.5` for 2 h 26 min.
+  reqwest takes about 90 s on the green musllinux legs, whose whole build
+  takes 34 to 37 min (OpenSSL's vendored build is 27 to 32 min of that).
+  Attempt 1 had the same hang on cp311-musllinux and cp315-musllinux, plus a
+  glibc "corrupted double-linked list" abort on cp314-manylinux, also in
+  reqwest; attempt 2 failed only on a gnu.org download reset. So: 3 musl
+  rustc wedges in about 15 musllinux builds, the intermittent musl-hosted
+  rustc wedge of gotchas 636/639. A higher timeout would not end a wedge.
+  Fix (cloudcheck: fix build, this run's commit; the earlier fix a0ee5748a
+  made musllinux legs build musllinux wheels at all): the musllinux leg runs
+  maturin-action's container steps by hand in musllinux_1_2_riscv64 and
+  bounds `maturin build` at 3000 s per attempt (GNU timeout -k 60), 3
+  attempts, keeping target/ so a retry resumes at the wedged crate. The
+  manylinux leg keeps maturin-action. The gnu.org LICENSE curl has
+  --retry 5 --retry-all-errors on both legs.
+  Local check under QEMU, image
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:051365c6288890d13da3c4eb3b77a3bbe3e84f39de406b19e80cb075e1af7ca2,
+  cp315-musllinux, the step script from the workflow: a first run with a
+  45 min bound timed out in OpenSSL under emulation and the retry resumed
+  as designed; a run with a longer bound on the same target/ built
+  cloudcheck-11.2.1-cp315-cp315-musllinux_1_2_riscv64.whl (rustc 1.100.0,
+  maturin 1.17.3) in 35 min; the wheel check and the musllinux test step
+  passed (16 passed).
+  Next: if a musllinux leg still fails after all 3 attempts wedged or
+  crashed, the musl rustc is not usable for this crate: build musllinux in
+  the manylinux image with the glibc rustc and zig, as build-autosar-data.yml
+  does (gotcha 639). Never drop musllinux targets without a maintainer.
