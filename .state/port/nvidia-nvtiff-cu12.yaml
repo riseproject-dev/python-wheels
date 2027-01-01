@@ -1,2 +1,20 @@
-status: queued
-worker: 53104314919
+status: blocked
+notes: |
+  Triaged 2027-01-01 against live PyPI 0.9.0.86 (License: NVIDIA Proprietary
+  Software, Requires-Python >=3, no runtime dependencies). main has no
+  build-nvidia-nvtiff-cu12.yml and no package file, no package/nvidia-nvtiff-cu12
+  branch or pull request exists in any state, and
+  pypi.riseproject.dev/simple/nvidia-nvtiff-cu12/ returns 404.
+  Genuine gap, but no valid port is possible. PyPI ships only py3-none wheels
+  (manylinux2014_x86_64, manylinux2014_aarch64, win_amd64), no sdist. The wheel
+  is a repackaged closed-source NVIDIA binary: nvidia/nvtiff/lib/libnvtiff.so.0
+  (a CUDA GPU TIFF codec) plus nvtiff.h headers, under the NVIDIA proprietary
+  license. There is no public source repository. The `-cu12` suffix is a CUDA
+  toolkit selector (gotcha 387). NVIDIA's redist manifest
+  (developer.download.nvidia.com/compute/nvtiff/redist/redistrib_0.9.0.json)
+  lists libnvtiff only for linux-x86_64, linux-sbsa, linux-aarch64 and
+  windows-x86_64: no riscv64 payload exists, and NVIDIA ships no CUDA toolkit or
+  driver for riscv64. Same shape as nvidia-npp-cu12 and nvidia-libnvcomp-cu12.
+  It is an optional extra of nvidia-nvimgcodec-cu12, itself blocked.
+  Reconsider only if NVIDIA publishes a linux-riscv64 libnvtiff redistributable
+  (and a riscv64 CUDA runtime). No package file was written.
