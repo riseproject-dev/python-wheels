@@ -1,5 +1,6 @@
 status: porting
 version: 0.6.1
+worker: 53105963782
 notes: |
   Genuine gap: model2vec-rs 0.6.1 (latest on PyPI) ships only cp310-abi3 wheels for
   manylinux_2_28/musllinux_1_2 x86_64+aarch64, macOS and Windows, plus an sdist. No
