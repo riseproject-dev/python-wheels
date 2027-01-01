@@ -1,5 +1,6 @@
 status: porting
 version: 0.46.9
+worker: 53178769071
 notes: |
   Gap: 0.46.9 (latest on PyPI, uploaded 2026-12-31) ships py3-none wheels for
   manylinux x86_64/aarch64 and macOS x86_64/arm64 plus an sdist. It has no riscv64
