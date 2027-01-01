@@ -1,27 +1,39 @@
-status: queued
-worker: 53161784347
+status: triaged
+version: 0.12.2
 notes: |
-  Genuine gap: novasvg 0.12.2 (latest on PyPI, MIT, https://github.com/mohammadraziei/novasvg)
-  is a C++17 library with nanobind bindings, built by scikit-build-core/CMake. Upstream ships
-  cp39-cp311 and cp312-abi3 wheels for manylinux_2_28 and musllinux_1_2 on x86_64/aarch64,
-  none for riscv64. Not ported on main; no package/novasvg pull request; not on
-  pypi.riseproject.dev.
+  Genuine gap: novasvg 0.12.2 (latest on PyPI) ships cp39-cp311 and cp312-abi3 wheels for
+  manylinux_2_28 and musllinux_1_2 on x86_64/aarch64, with none for riscv64. main does not
+  port it, no package/novasvg pull request exists in any state, and pypi.riseproject.dev
+  has no novasvg wheels. Targets from check_versions.py --python-targets: 3.11 and
+  3.12-abi3, each for manylinux and musllinux (4 matrix rows).
 
-  Blocker: the wheel requires `libstb~=0.12.3` at run time and at build time
-  ([tool.polybind.deps.libstb] in pyproject.toml, runtime = true, buildtime = true): novasvg
-  links against and loads libstb's shared library from the libstb wheel. libstb
-  (https://github.com/MohammadRaziei/libstb, MIT) is itself a compiled package whose latest
-  release, 0.12.3, ships cp39-cp311 and cp312-abi3 manylinux_2_28/musllinux_1_2 wheels for
-  x86_64/aarch64 only, with no riscv64 wheel on PyPI or pypi.riseproject.dev, and main has no
-  docs/packages/libstb.yaml. It needs its own port first, with the same targets
-  (3.11, 3.12-abi3, manylinux and musllinux).
+  Source: https://github.com/mohammadraziei/novasvg, tag v0.12.2 (480f24471f). License:
+  MIT (LICENSE.txt at the tag). The C++17 library and nanobind bindings are plain C++, with
+  no SIMD or arch intrinsics (only CLI11.hpp has OS/arch detection). The source has no
+  submodules.
 
-  Other build dependencies are pure Python: scikit-build-core, nanobind, polybind>=0.11.0
-  (py3-none-any; resolves libstb into the build environment and writes the runtime metadata).
-  Test extras: pytest-xdist, fonttools, pillow, numpy, pypdfium2, polybind; pypdfium2 should
-  be checked for riscv64 wheels when the port is triaged again.
+  Build: scikit-build-core + CMake, with build requires scikit-build-core>=1.0.0,
+  nanobind>=2.0.0 and polybind>=0.11.0 (all py3-none-any). polybind resolves libstb into
+  the build env (buildtime) and writes novasvg/polybind_runtime and the runtime dependency
+  libstb~=0.12.3 (polybind.lock pins libstb tag v0.12.3, provider uv). Upstream's
+  .github/workflows/wheels.yml runs cibuildwheel with CIBW_BUILD "cp39-* cp310-* cp311-*
+  cp312-*" and skips pp*. pyproject [tool.cibuildwheel] has test-command "pytest {project}",
+  test-extras ["test"], a cp312-* override with SKBUILD_WHEEL_PY_API=cp312 (abi3), and for
+  linux repair-wheel-command "auditwheel repair --exclude libstb.so -w {dest_dir} {wheel}".
+  Note that upstream main has since switched from polybind to "connective". Build from the
+  v0.12.2 tag.
 
-  Condition to change: once libstb 0.12.3 has riscv64 wheels for every target, triage again
-  and declare novasvg with check_versions.py --python-targets.
+  Dependencies: libstb 0.12.3 is ported on main and published on pypi.riseproject.dev for
+  cp311 and cp312-abi3, manylinux and musllinux riscv64. The build env and the tests need
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple plus PIP_PREFER_BINARY=true (and
+  the UV_* equivalents, since polybind resolves through uv) so that libstb resolves to the
+  RISE wheel. Make sure polybind takes the wheel and does not fall back to its git fetch.
+  Test extras: pytest-xdist and fonttools are py3-none-any. pypdfium2 5.16.1 has riscv64
+  manylinux and musllinux wheels on PyPI. numpy and pillow have cp311/cp312 riscv64
+  manylinux and musllinux wheels on pypi.riseproject.dev.
 
-  Unblocked by the orchestrator: libstb==0.12.3 now available.
+  Risks: (1) the RPATH of the extension must point at the libstb wheel's library and
+  auditwheel must exclude libstb.so, as upstream does. (2) Check the wheel tag of the cp312
+  row, which must be cp312-abi3. (3) The tests (tests/python) may configure novasvg from the
+  source tree through polybind, which needs libstb resolvable from the RISE index inside
+  the test env.
