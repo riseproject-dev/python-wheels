@@ -1,2 +1,27 @@
-status: queued
-worker: 53105970955
+status: parked
+notes: |
+  Genuine riscv64 gap, but upstream grants no licence, so RISE cannot rebuild
+  and redistribute it (gotcha 646, the oboros/kolo case).
+
+  Gap: sublime-search 0.5.9 (latest on PyPI, requires-python >=3.11) is a
+  PyO3 0.30 / maturin extension (Cargo deps: pyo3, regex only). Upstream
+  publishes cp311..cp315, cp314t/cp315t, cp311-abi3 and PyPy wheels for
+  manylinux x86_64/i686/aarch64/armv7l/ppc64le/s390x and musllinux
+  x86_64/i686/aarch64/armv7l, but nothing for riscv64. Nothing on
+  pypi.riseproject.dev (simple page 404). main has no package file and no
+  build workflow. Technically a trivial port: upstream's
+  .github/workflows/build.yml is maturin generate-ci with PyO3/maturin-action
+  --find-interpreter, plus an abi3 build (--features pyo3/abi3-py311) and
+  separate free-threaded builds; tests are `pytest tests` with
+  SKIP_RUST_BUILD=1.
+
+  Licence: at tag v0.5.9 of https://github.com/phil65/sublime-search (commit
+  b11894b8) there is no LICENSE/COPYING file (git ls-files), no `license` key
+  in Cargo.toml or pyproject.toml, no License/License-Expression/licence
+  classifier in the sdist PKG-INFO, and no licence section in README.md.
+  The GitHub API reports license: null for the repository. With no grant,
+  default copyright applies.
+
+  To unblock: once upstream adds a licence (LICENSE file or a license
+  expression in the manifests) in a release, set status to queued to have
+  it triaged again. The build itself needs nothing special.
