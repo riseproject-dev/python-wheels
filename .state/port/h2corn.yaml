@@ -1,2 +1,61 @@
-status: queued
-worker: 53136909720
+status: triaged
+version: 8.0.0
+notes: |
+  Gap: h2corn 8.0.0 (PyPI latest, uploaded 2026-12-27) ships compiled cp311..cp315,
+  cp314t, cp315t and cp315-abi3.abi3t wheels for manylinux_2_28 and musllinux_1_2
+  x86_64/aarch64, plus macOS and Windows. It has no riscv64 wheel on PyPI, and
+  pypi.riseproject.dev/simple/h2corn/ answers 404. No PR on package/h2corn.
+  Setup matrix: 16 rows (check_versions.py --python-targets).
+
+  Source: monorepo https://github.com/Zaczero/pkgs, subdirectory h2corn/, tag
+  h2corn/8.0.0 (commit e4671ac165e6). License: Apache-2.0 OR MIT
+  (h2corn/pyproject.toml and h2corn/Cargo.toml at the tag). The repo has no
+  LICENSE files: upstream's "Metadata" job in .github/workflows/_test.yaml
+  generates LICENSE-APACHE.md, LICENSE-MIT.md and LICENSE-THIRD-PARTY.md
+  (.github/scripts/gen_licenses.py, with cargo-about 0.9.2) before it builds.
+  The PyPI sdist carries them, so the port must reproduce that step or the wheel
+  has no licence text.
+
+  Build system: maturin ~=1.14, PyO3 from the vendored vendor/pyo3 (0.30.1,
+  feature "nightly"). manifest-path h2corn/Cargo.toml, module h2corn._lib,
+  python-source python/. It is a Cargo workspace rooted at the repo root
+  (members h2corn, h2corn/fast-abi, pyo3-extra). Root Cargo.toml uses
+  cargo-features = ["profile-rustflags"], so it needs a nightly rustc:
+  rust-toolchain.toml has channel "nightly". Upstream resolves it to a dated
+  nightly-YYYY-MM-DD in .github/scripts/plan.py (resolve_rust_channel). Pin the
+  nightly of the release date (about nightly-2026-12-27) and do not float it
+  (gotcha 59). The 2027-01-01 nightly manifest
+  lists rustc and cargo hosts for both riscv64gc-unknown-linux-gnu and
+  riscv64gc-unknown-linux-musl (gotcha 636), so musllinux can build.
+  .cargo/config.toml sets warnings = "deny" and target-cpu only for x86_64.
+  MATURIN_PEP517_ARGS upstream: --profile release-dist --locked (tags) plus
+  maturin features from the plan. Upstream does PGO only for the
+  cp315-manylinux_x86_64/aarch64 builds (tools/pgo.py): skip PGO on riscv64.
+  Cargo.lock has git sources (mimalloc rev b18ab4ee, parking_lot rev 94d1070a),
+  so the build needs network to GitHub. Upstream's recipe is in
+  .github/workflows/_distribution.yaml (cibuildwheel v4.3.5, build[uv] frontend,
+  CIBW_BEFORE_ALL_LINUX installs rustup and runs
+  .github/scripts/musl_rustc_jemalloc.sh, which only preloads jemalloc for
+  rustc on musl hosts and can be kept or dropped).
+
+  Native deps: aws-lc-rs 1.19.0 / aws-lc-sys 0.47.0 (rustls aws_lc_rs provider;
+  needs cmake and a C compiler in the image, with prebuilt riscv64 bindings, gotcha 124),
+  mimalloc 3.6.0 from git (C, local_dynamic_tls),
+  zlib-rs, atoi_simd 0.18.1 (SIMD crate: confirm its non-x86/ARM fallback builds), ring 0.17.14 in the lock
+  (supports riscv64). No target_arch or asm! code in h2corn/ or pyo3-extra/.
+
+  Runtime deps: none mandatory. The optional extra uvloop>=0.23.0 has riscv64
+  wheels on RISE (0.24.0, including cp315t).
+  Tests: the cibuildwheel test-command is `python {package}/examples/embedded.py`
+  (pyproject [tool.cibuildwheel]). That is the wheel test to mirror. The full suite
+  (tests/, pytest.toml, run by .github/scripts/test_python.py with the
+  "freethreaded" group: pytest, pytest-asyncio, pytest-timeout,
+  pytest-xdist[psutil], h2, hpack, trustme, uvicorn, hypercorn, gunicorn, fastapi,
+  starlette, websockets, uvloop) needs psutil, cryptography, pydantic-core,
+  websockets and uvloop, which all have riscv64 wheels on PyPI or RISE.
+  The "grpc-interop" group (grpcio, buf-bin and others) is optional.
+
+  Risks: the cp315-abi3.abi3t tag (a stable ABI covering the free-threaded build
+  too) needs the maturin and PyO3 combination upstream uses. Check the emitted tag
+  and let the setup matrix drive it. A floating nightly can break
+  warnings = "deny". aws-lc-sys and mimalloc C builds under QEMU/riscv are slow.
