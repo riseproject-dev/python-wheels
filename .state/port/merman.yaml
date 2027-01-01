@@ -1,55 +1,51 @@
 status: porting
 version: 0.14.0
-worker: 53106517946
+run: null
 notes: |
-  Gap: merman 0.14.0 (latest on PyPI, tag v0.14.0) ships only
-  py3-none-{manylinux_2_28_x86_64,manylinux_2_28_aarch64,macosx x86_64/arm64,win_amd64}
-  wheels and no sdist. No riscv64 wheel on PyPI or pypi.riseproject.dev. Each
-  wheel holds merman/libmerman_uniffi.so (~43 MB), a UniFFI cdylib compiled
-  from the Rust workspace in the same repo and loaded via ctypes by the
-  generated merman/merman_uniffi.py; py3-none is honest (no extension module,
-  gotchas 81/145), so the single target is 3.11:manylinux. No musllinux upstream.
-  Requires-Python >=3.9, no Requires-Dist.
+  First port commit on package/merman: build-merman.yml, one patch
+  (patches/merman/0.14.0/0001-python-wheels-add-the-linux-riscv64-target.patch)
+  and `patched: true` on 0.14.0. No pull request existed before this run.
+  0.14.0 is still the latest PyPI release (py3-none x86_64/aarch64 manylinux_2_28,
+  macOS, Windows; no sdist; no riscv64). Triage holds.
 
-  Source and license: https://github.com/Latias94/merman at v0.14.0 (active,
-  not archived). Workspace Cargo.toml and platforms/python/merman/pyproject.toml
-  both say `MIT OR Apache-2.0`; LICENSE-MIT and LICENSE-APACHE at the root. The
-  wheel bundles THIRD_PARTY_NOTICES.md and THIRD_PARTY_LICENSES/ (MIT, Apache,
-  ISC, OFL fonts, EPL for eclipse-elk/elkjs); no GPL content seen.
+  Workflow shape: version-only matrix (py3-none wheel).
+  - license_report (ubuntu-24.04): upstream's wheel embeds a target-exact cargo-about
+    report, platforms/python/legal/rust-cargo-dependencies/<triple>.json, that upstream
+    checks in for its five targets only. cargo-about 0.9.3 has no riscv64 binary, so
+    this job installs it (taiki-e/install-action, same pin as upstream), runs
+    cargo fetch --locked, and calls upstream's generate-rust-license-report.py
+    functions for the python-wheel-riscv64gc-unknown-linux-gnu spec only (a full
+    --write regenerates ~20 reports and took >20 min). Uploaded as
+    merman-<ver>-license-report, downloaded into the riscv64 checkout.
+  - build_wheel (ubuntu-24.04-riscv): docker run quay.io/pypa/manylinux_2_39_riscv64,
+    cp315 driver as upstream, release-version.py check, rustup 1.100.0 minimal
+    (RUSTUP_TOOLCHAIN), build-python-uniffi-wheel.py --expected-target
+    riscv64gc-unknown-linux-gnu, auditwheel 6.8.2 repair --plat manylinux_2_39_riscv64
+    --only-plat, python_wheel_licenses.py per-wheel check (not --require-release-set,
+    which wants upstream's five-wheel set), then wheel_smoke.py plus the
+    platforms/python/merman/tests unittest suite on cp315 and on each setup-matrix
+    interpreter (cp311). A host step asserts the py3-none-manylinux_2_39_riscv64 tag,
+    a riscv64 ELF merman/libmerman_uniffi.so and the dist-info license files.
+  - Patch: adds riscv64gc-unknown-linux-gnu to the python-uniffi-native target set in
+    capabilities/artifact-profiles-v2.json and maps it in python_wheel_licenses.py
+    (WHEEL_PLATFORM_BY_RUST_TARGET and wheel_target for linux/manylinux *_riscv64).
 
-  Upstream recipe: .github/workflows/build-python.yml (called by
-  release-python.yml), job build-linux: runs in
-  quay.io/pypa/manylinux_2_28_<arch>, uses /opt/python/cp315-cp315/bin as the
-  driver python, Rust toolchain 1.100.0 (rust-toolchain.toml pins it), then
-  `python scripts/release-version.py check --version $VERSION`,
-  `python scripts/build-python-uniffi-wheel.py --expected-target <rust triple>`
-  (cargo build --locked of merman-uniffi with --no-default-features and the
-  features of profile python-uniffi-native, cargo profile native-distribution,
-  then setuptools bdist_wheel in platforms/python/merman, forced to py3-none),
-  then `auditwheel repair --plat manylinux_2_28_<arch> --only-plat`, then a
-  smoke test: pip install --no-index --no-deps the wheel into a fresh venv and
-  run `python -I platforms/python/merman/examples/wheel_smoke.py` from the venv
-  dir (stdlib only). Also a twine check plus
-  scripts/python_wheel_licenses.py --require-release-set in verify-wheel-metadata.
-  Env: CARGO_BUILD_JOBS=2, SOURCE_DATE_EPOCH from the commit.
+  Validated locally:
+  - License step run on the x86 host exactly as in the workflow: 59 s, deterministic
+    output. Regenerating the aarch64-unknown-linux-gnu report the same way matched
+    upstream's checked-in licenses and dependency closure exactly; the riscv64 closure
+    is 128 packages, the aarch64 one minus cpufeatures.
+  - Patched python_wheel_licenses maps linux_riscv64 and manylinux_2_39_riscv64 to
+    riscv64gc-unknown-linux-gnu; load_target_report accepts the generated report.
+  - Build step under QEMU in manylinux_2_39_riscv64
+    @sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420 (run
+    directly: the workflow step is itself that docker run), 4 cores: release-version
+    check passed, rustup installed 1.100.0 for riscv64gc, the wheel script accepted
+    the host triple and cargo compiled 163 crates in the 120-minute budget, stopping
+    at merman-bindings-core before merman-uniffi and its LTO link (native-distribution:
+    opt-level s, lto, codegen-units 1). No error seen. The cdylib link, the binding
+    generator run, pip wheel, auditwheel and the smoke tests are left to CI.
 
-  Required patch (riscv64 is not on upstream's target allowlists):
-  - capabilities/artifact-profiles-v2.json, profile python-uniffi-native,
-    cargo.build_target.triples: add riscv64gc-unknown-linux-gnu
-    (select_python_wheel_target refuses any host triple not listed).
-  - scripts/python_wheel_licenses.py WHEEL_PLATFORM_BY_RUST_TARGET: add
-    "riscv64gc-unknown-linux-gnu": "linux-riscv64".
-  - Other scripts list targets too (release_process.py, sdk_archive.py,
-    cli_container_release.py); check whether the Python path reaches them.
-  --require-release-set may insist on the upstream five-platform set; run
-  only the per-wheel checks there.
-
-  Feasibility evidence: `cargo check -p merman-uniffi --no-default-features
-  --features all-diagrams,analysis,ascii,draw-list,fixes,layout-cytoscape,layout-dagre,layout-elk,layout-shoal,math,parity-svg,rough-svg,svg
-  --target riscv64gc-unknown-linux-gnu --locked` with 1.100.0 finished clean.
-  The dependency tree for that feature set is pure Rust (no cc/-sys crates
-  except linux-raw-sys; ring/aws-lc-sys/wasmi in Cargo.lock are not in it).
-  No Python runtime deps; build deps are setuptools>=84.2.1 and wheel>=0.48.0
-  (pure). Risks: build time of a ~43 MB release cdylib on riscv64 runners
-  (native-distribution profile may use LTO/codegen-units=1), and whether
-  Rust 1.100.0 is installable in the manylinux_2_28_riscv64 image via rustup.
+  Next: if the build is red, check first the final merman-uniffi LTO link (time and
+  memory; build_wheel timeout is 360 min), the generate_python_package example run
+  and verify_wheel_license_report.
