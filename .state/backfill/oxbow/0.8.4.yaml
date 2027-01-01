@@ -1,3 +1,36 @@
 status: backfilling
-run: 53181799977
-worker: 53190233689
+run: null
+notes: |
+  Run 53181799977 (attempt 1), job 164687052120 "Build oxbow 0.8.4
+  cp312-abi3-manylinux_riscv64": the Rust build finished in about 60 minutes,
+  then cibuildwheel's test install failed: "Could not find a version that
+  satisfies the requirement arro3-core>=0.5.1 (from versions: none)".
+  Cause: cibw-environment-linux sets CIBW_ENVIRONMENT_LINUX, which replaces
+  the PIP_EXTRA_INDEX_URL of _build-cibuildwheel.yml's CIBW_ENVIRONMENT, so
+  pip never saw the RISE index. arro3-core has riscv64 wheels only there
+  (0.9.1 cp311-abi3). The wheel was also tagged cp39-abi3, below the floor
+  and unlike the declared 3.11-abi3 target.
+  Fix commit "oxbow: fix build" (the first for this package):
+  - PIP_EXTRA_INDEX_URL added to cibw-environment-linux and
+    cibw-test-environment.
+  - polars-runtime-32, pyarrow and pandas added to PIP_ONLY_BINARY. polars
+    2.2.0 pins polars-runtime-32==2.2.0, which RISE does not publish yet, so
+    pip falls back to polars 2.1.0.
+  - patches/oxbow/{0.8.2,0.8.3,0.8.4}/0001-abi3-cp311-floor.patch changes
+    pyo3's abi3-py39 to abi3-py311. patches: true, built on cp311 and tested
+    on cp311-cp314, job and artifact named cp311-abi3-manylinux_riscv64.
+  Local check, porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  under QEMU, with CPython 3.11.18:
+  - the old environment reproduces the arro3-core error;
+  - maturin build --release of 0.8.4 with the patch takes 75 minutes and
+    gives oxbow-0.8.4-cp311-abi3-manylinux_2_34_riscv64.whl, with the
+    .abi3.so and both licence files;
+  - with the new environment every dependency installs from a wheel, and
+    pytest of py-oxbow/tests with fixtures passes 574 tests;
+  - the patch applies to v0.8.2, v0.8.3 and v0.8.4.
+  Not run locally: cibuildwheel itself (manylinux image, auditwheel) and
+  cp312-cp314.
+  Next: the orchestrator dispatches a new build. If it fails in the test
+  stage on cp312-cp314, look at the wheel resolution of that interpreter
+  first.
