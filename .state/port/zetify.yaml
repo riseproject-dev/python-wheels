@@ -1,2 +1,29 @@
-status: queued
-worker: 53106905681
+status: parked
+notes: |
+  Not feasible: there is no public source to build from.
+  - PyPI (checked 2027-01-01): latest is 0.1.739 (requires-python >=3.13), which so
+    far has only macosx_10_12_x86_64 and macosx_11_0_arm64 wheels. 0.1.738 and the
+    earlier releases (120 in all) ship py3-none wheels for macOS x86_64/arm64,
+    win_amd64, and combined manylinux2014/musllinux_1_1/1_2 x86_64 and aarch64. No
+    release has ever had an sdist. Not on pypi.riseproject.dev (404). No
+    build-zetify.yml, package file or package/zetify pull request on main.
+  - Wheel contents (0.1.738 manylinux x86_64, generator hatchling 1.33.0): a Python
+    shim (zetify_cli/__main__.py, which os.execv's the binary) plus one 64 MB
+    statically linked, stripped Go executable, zetify_cli/_bin/zetify (CGO_ENABLED=0).
+    METADATA says the binary comes from $ZETIFY_PROXY_BINARY at build time, or from
+    `go build ./cmd/zetify` inside upstream's own monorepo only. It also says that
+    platforms outside macOS/Linux x86_64+aarch64/Windows x86_64 get "no wheel and no
+    silent source build".
+  - The Go build info in the binary (`go version -m`) gives the module path
+    github.com/ZetifyAI/zetify at commit b5587da23417e1d5f6da6a89062d809ff9c40d77.
+    That repository returns 404 on github.com and on the GitHub API, and 404 on
+    proxy.golang.org. The ZetifyAI org is public but has only one unrelated public
+    repo (impeccable). PyPI lists only the homepage https://zetify.ai. The Go code
+    itself would cross-compile to linux/riscv64 with CGO off, but its source is
+    private, so there is nothing to build.
+  - The wheel says it is Apache-2.0 (License-Expression), but no Apache-2.0 source is
+    published anywhere. This is the closed-source vendored-binary case (gotchas
+    157/431).
+  Reconsider only if upstream publishes github.com/ZetifyAI/zetify, or an sdist that
+  contains the Go source. Then this would be an easy port (pure Go, CGO off, plus a
+  hatchling shim). If upstream ships riscv64 wheels itself, the status becomes no-gap.
