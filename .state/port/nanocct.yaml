@@ -1,74 +1,59 @@
-status: porting
+status: needs-maintainer
 version: 8.0.2.2
 run: 53135698350
-worker: 53138732878
 notes: |
-  Repair iteration on PR #6709 (head 0871617, one commit). Build run
-  53135698350 (attempt 1) failed within minutes on an upstream
-  infrastructure outage, not on the port: the deps job (`make deps`, image
-  build step `dnf -y -q install mesa-libGL-devel ...`) and gpl_sources
-  (dnf download of graphite2 .src.rpm) both stopped at "Failed to download
-  metadata for repo 'baseos': Cannot prepare internal mirrorlist: No URLs in
-  mirrorlist". Reproduced locally in the same
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420
-  under QEMU (`dnf makecache` fails the same way); the previous worker had
-  built this image with the same digest an hour earlier. Direct query of
+  Question: the Rocky Linux 10 mirrorlist has been down for hours, and both
+  attempts of build run 53135698350 failed on it. Once
   https://mirrors.rockylinux.org/mirrorlist?arch=riscv64&repo=BaseOS-10
-  answers "# FAILED TO CONSTRUCT FALLBACK", and so does arch=x86_64, while
-  dl.rockylinux.org/pub/rocky/10/BaseOS/riscv64/os/repodata/repomd.xml is
-  200. The same error broke unrelated builds at the same time (envpool
-  53135701941, asyncpg 53131345642). No maintainer feedback on the PR.
-  Committed nothing; rerun: true for the failed jobs.
+  lists a URL again, set `status: porting` with `run: null` (a fresh build
+  of head 0871617, full rerun budget) or keep `run` and add `rerun: true`
+  (two reruns left on this run). Either way the port itself needs no change.
+  The alternative would be a workflow change that swaps the Rocky 10
+  mirrorlist for dl.rockylinux.org baseurls. That is a deviation from
+  upstream for a transient outage, so I did not make it. Say so if you want it.
 
-  If the rerun fails the same way, check the mirrorlist URL above first: if
-  still down, it is still the outage (wait, or ask a maintainer); do not
-  switch the repos to baseurl in the port. Otherwise read the failing step:
-  deps and build_wheels are separate jobs.
+  Evidence (2027-01-01): PR #6709 (draft, head 0871617, one commit, no
+  maintainer comments or reviews). Build run 53135698350 attempt 1
+  (~12:05 UTC) and attempt 2 (rerun, 12:23-12:30 UTC) failed the same way
+  within minutes: the deps job (`make deps`, image build `dnf install`, at
+  Makefile:265 freetype) and gpl_sources (`dnf download --source graphite2`)
+  both stopped at "Failed to download metadata for repo 'baseos': Cannot
+  prepare internal mirrorlist: No URLs in mirrorlist". I polled the
+  mirrorlist every ~2 min from 12:32 to 13:45 UTC. It answered "# FAILED TO
+  CONSTRUCT FALLBACK" every time, for riscv64, x86_64 and aarch64, and for
+  BaseOS-10, BaseOS-10.0, BaseOS-10.1 and AppStream-10. BaseOS-8, BaseOS-9
+  and BaseOS-9.6 answer normally, and
+  dl.rockylinux.org/pub/rocky/10/{BaseOS,AppStream}/riscv64/os/repodata/repomd.xml
+  answer 200. So it is Rocky's Rocky 10 mirror service, not the port or the
+  runners. The build image
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420
+  uses mirrorlist=...repo=BaseOS-$releasever$rltype with releasever 10.
+  Other packages on the same image failed the same way at the same time
+  (envpool 53135701941, asyncpg 53131345642). I set no rerun, because the
+  next tick would have spent it during the outage.
 
-  Port of 8.0.2.2 committed on package/nanocct: build-nanocct.yml, two
-  patches under patches/nanocct/8.0.2.2/, and in docs/packages/nanocct.yaml
-  `patched: true` on 8.0.2.2 and the riscv64 wheel's licence expression. PyPI
-  latest is still 8.0.2.2 (cp312-abi3 x86_64/aarch64/macOS/Windows/wasm only,
-  no sdist); nothing on pypi.riseproject.dev; no earlier PR or branch.
+  Port of 8.0.2.2 on package/nanocct (unchanged by this iteration):
+  build-nanocct.yml, two patches under patches/nanocct/8.0.2.2/ (0001:
+  manylinux_2_39 base, ML_PLAT, --gcc-install-dir for GCC 14, Xvfb sidecar
+  passthrough; 0002: licence table/NOTICE/tests for the ten Rocky 10 libs
+  auditwheel bundles), and in docs/packages/nanocct.yaml `patched: true` on
+  8.0.2.2 plus the wheel's licence expression. Jobs: deps (`make deps`:
+  RapidJSON, FreeType, FreeImage, OCCT V8_0_2) -> build_wheels (relock
+  uv.lock with RISE first for numpy 2.5.3, libclang 18.1.1 and mypy 2.3.1;
+  make env sources generate compile stubs wheel delocate; tag and abi3
+  module check; `make test PY_VERSION=3.12` against an ubuntu:24.04 Xvfb
+  sidecar) and gpl_sources (graphite2 .src.rpm). PyPI latest is still
+  8.0.2.2 (cp312-abi3, no riscv64, no sdist). pypi.riseproject.dev has
+  nothing yet.
 
-  Workflow: runs upstream's Makefile targets on the riscv64 runner, which
-  start upstream's own container (deps/run-manylinux.sh). deps job = `make
-  deps` (RapidJSON, FreeType, FreeImage, OCCT V8_0_2), shipped as an
-  artifact; build_wheels = relock uv.lock to the same versions with RISE first
-  (pypi.org has no riscv64 numpy 2.5.3, libclang 18.1.1, mypy 2.3.1 wheels;
-  RISE has all three), make env sources generate compile stubs wheel delocate,
-  wheel check (tag, 46 RISC-V abi3 modules), Xvfb in an ubuntu:24.04 sidecar
-  container (Rocky 10 has no Xvfb), `make test PY_VERSION=3.12`;
-  gpl_sources collects the graphite2 source RPM (LGPL, bundled).
-  Patch 0001: manylinux_2_39 base, ML_PLAT, --gcc-install-dir for system
-  GCC 14, no xvfb-run, DISPLAY/X socket/--ipc=host and UV index passthrough.
-  Patch 0002: licenses/components.toml, NOTICE, licenses/README.md and
-  tests/test_licensing.py for the ten Rocky 10 libraries auditwheel bundles
-  (fontconfig, freetype, png16, bz2, harfbuzz, graphite2, brotlidec,
-  brotlicommon, xml2, lzma; verified with a probe wheel in the image), with
-  each RPM's licence file.
-
-  Local, riscv64 (porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
-  build image quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420,
-  QEMU, 120 min): image build, the relock and `make env` (RISE wheels, no
-  source builds), RapidJSON, FreeType, FreeImage (its export check passed),
-  OCCT configure and 598/5667 compile steps with no error, then the budget
-  ran out. Also checked on riscv64: clang 22 with the patched gcc-install-dir
-  sees GCC 14's libstdc++, RISE's libclang wheel parses through the
-  generator's configure_libclang, and glxinfo in the build image gets direct
-  rendering (llvmpipe) from the sidecar Xvfb.
-  Native x86_64 rehearsal of the same patched Makefile on manylinux_2_34
-  (no manylinux_2_39 x86_64 image exists): deps, generate (~20 min),
-  compile, stubs, wheel, delocate, then `make test` against the sidecar:
-  1245 passed, 1 skipped + 116 passed, 1 xfailed, test_TKOpenGl and
-  test_licensing included. That wheel bundled exactly the ten libraries of
-  patch 0002.
-  Left to CI: the whole riscv64 build and test. Expect OCCT ~7h (as in
-  cadquery-ocp-novtk) and a long binding compile (461 ninja steps).
-
-  Not run: upstream's nanocct-tests step (heads of nanocct-tests and
-  build123d main, not pinned to the release).
-  Older declared versions (8.0.1.2-8.0.2.1) have no patches yet: both patches
-  fail `git apply --check` on those tags (OCCT V8_0_1 for 8.0.1.x; other
-  licence files), so their backfill needs its own patches.
+  Earlier local validation: porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  under QEMU, 120 min. It got through the image build, relock, `make env`,
+  RapidJSON, FreeType and FreeImage, and OCCT up to 598/5667 compile steps
+  with no error. A native x86_64 rehearsal on manylinux_2_34 of the same
+  patched Makefile passed the whole upstream test suite, test_licensing
+  included. The whole riscv64 build and test is left to CI. Expect OCCT
+  around 7h and a long binding compile.
+  Not run: upstream's nanocct-tests step, which tracks unpinned heads.
+  Older declared versions (8.0.1.2-8.0.2.1) need their own patches: both
+  patches fail `git apply --check` on those tags.
