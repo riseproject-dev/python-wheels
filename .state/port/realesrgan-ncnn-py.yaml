@@ -1,2 +1,42 @@
-status: queued
-worker: 53104794090
+status: triaged
+version: 2.0.0
+notes: |
+  Genuine gap. PyPI latest 2.0.0 (2023-12-30, only release since 2023) ships binary wheels only,
+  no sdist: Linux is cp38-cp312 `cp3X-none-manylinux1_x86_64` plus macOS and win_amd64. Nothing
+  on pypi.riseproject.dev. ~42k downloads/month (pypistats).
+  Upstream: github.com/Tohrusky/realesrgan-ncnn-py (Final2x/realesrgan-ncnn-py redirects there).
+  It is ARCHIVED (read-only, last push 2023-12-30). Release tag `2023-12-30` = commit 900c054
+  ("release: v2.0.0"); pyproject version 2.0.0. Patches can never go upstream, so carry them
+  under patches/realesrgan-ncnn-py/2.0.0/.
+  License: project LICENSE is BSD-3-Clause; the vendored in-tree src/Real-ESRGAN-ncnn-vulkan
+  (realesrgan.cpp + .comp shaders, compiled into the .so) is MIT (Xintao Wang); submodules
+  ncnn and pybind11 are BSD-3-Clause. Hence `BSD-3-Clause AND MIT`.
+  Build: pdm-backend, but the extension is NOT built by the backend. Release.yml (job `linux`,
+  ubuntu-20.04, clang) downloads a prebuilt Vulkan SDK 1.2.162.1 x86_64 tarball, then
+  `cd src && mkdir build && cd build && cmake -DOpenMP_CXX_FLAGS="-fexceptions -frtti" .. &&
+  cmake --build . -j 4`, copies `realesrgan_ncnn_vulkan_wrapper.*.so` into
+  src/realesrgan_ncnn_py/, then `pdm build --no-sdist --config-setting="--python-tag=cp3X"
+  --config-setting="--plat-name=manylinux1_x86_64"` (hand-set tag, ABI `none`). On riscv64 use
+  distro Vulkan headers/loader and glslang (libvulkan-dev, glslang-tools provide
+  glslangValidator, which src/CMakeLists.txt needs to compile the .comp shaders) instead of the
+  SDK tarball, and produce a correctly tagged cp3X-cp3X wheel repaired with auditwheel (the
+  released wheel's DT_NEEDED: libvulkan.so.1, libomp.so.5, libstdc++, libgcc_s; upstream does
+  not bundle them and tells Linux users to `apt install libomp5 libvulkan-dev`; decide whether
+  auditwheel grafts libvulkan/libomp or exclude libvulkan.so.1 as a system loader).
+  Submodules (checkout with submodules: recursive): ncnn pinned at 6125c9f (20220420-5, April
+  2022), pybind11 at eeac2f4 (v2.11.0-69). Risks:
+  - ncnn 2022 RISC-V RVV code uses pre-ratification, non-`__riscv_`-prefixed intrinsics that
+    current GCC/Clang reject; expect to build with -DNCNN_RVV=OFF (set it in src/CMakeLists.txt
+    options or on the cmake line) or patch, and check NCNN_SIMPLEOCV/other ncnn options.
+  - check_versions.py derived targets 3.11-3.15 manylinux (kept as derived). pybind11 v2.11
+    snapshot predates CPython 3.13/3.14/3.15 support; a newer pybind11 (patch/replace the
+    submodule checkout) is likely needed for cp313+.
+  - Old CMake minimums may need -DCMAKE_POLICY_VERSION_MINIMUM=3.5 with CMake 4.
+  - No GPU on runners: run with gpuid=-1 (CPU mode, added in #5).
+  Runtime deps: opencv-python (RISE has opencv_python 5.0.0.93 cp37-abi3 manylinux riscv64),
+  pillow (RISE cp311-cp315 manylinux riscv64). Both available; no version pins.
+  Tests: `pdm run test` = `pytest tests --cov=src ...`; tests/test_realesrgan.py sets gpuid=-1
+  when GITHUB_ACTIONS=true and skips GPU cases; test deps pytest, pytest-cov, scikit-image
+  (SSIM check). scikit-image riscv64 on RISE covers cp311-cp314 but not cp315 (upstream ships no
+  cp315 wheel either); for cp315 the test env needs skimage from source or the SSIM tests
+  skipped there. Test image tests/test.png is in the repo (not in the wheel).
