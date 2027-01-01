@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.33.4
 notes: |
   Genuine riscv64 gap. fensu-cli 0.33.4 (latest on PyPI, requires-python

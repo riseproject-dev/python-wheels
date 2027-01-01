@@ -1,27 +1,4 @@
-status: porting
-version: 0.12.3
-run: 53146351790
+status: queued
 notes: |
-  Repair iteration on PR #6712 (head 211a550ac, no maintainer feedback, description kept).
-  Build run 53146351790 (attempt 1): all four wheel rows green (cp311 and cp312-abi3,
-  manylinux and musllinux); only "Collect GPL sources for libstb 0.12.3" failed after
-  ~3 min, publish skipped. Its log: dnf in quay.io/pypa/manylinux_2_39_riscv64 got
-  "Failed to download metadata for repo 'baseos': Cannot prepare internal mirrorlist: No
-  URLs in mirrorlist" from Rocky Linux 10, before any source download: an upstream mirror
-  outage, not a workflow defect.
-  Local reproduction (same image under QEMU, binfmt flags POCF): enabling the -source repos
-  and `dnf download --source gcc` succeeded, gcc-14.4.1-5.el10_3.src.rpm (90 MB). So
-  rerun: true, no commit.
-
-  Port recap: build-libstb.yml builds from tag v<version> with _build-cibuildwheel.yml and
-  the setup matrix, upstream's [tool.cibuildwheel] test (pytest {project}/tests/python),
-  test extra from RISE (PIP_EXTRA_INDEX_URL + PIP_PREFER_BINARY), post-build asserts tag,
-  extension .so and LICENSE.txt; gpl_sources (gcc) because the musllinux wheels vendor
-  libstdc++/libgcc_s. novasvg waits on libstb==0.12.3. main also declares 0.3.0-0.12.2,
-  built on main after the merge. Earlier local builds (porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571):
-  cp312-abi3 manylinux and cp311 musllinux, 2128 passed / 71 skipped each.
-
-  Next: if the rerun of the GPL job fails the same way again, check whether Rocky's
-  mirrorlist for riscv64 is still broken (then needs a baseurl fallback in the shared
-  _collect-gpl-sources.yml, a maintainer change) rather than rerunning again.
+  Queued by the orchestrator. A blocked package waits for it:
+  - libstb==0.12.3, for novasvg
