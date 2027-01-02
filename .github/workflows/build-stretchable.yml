@@ -22,6 +22,7 @@ on:
     paths:
       - '.github/workflows/build-stretchable.yml'
       - 'docs/packages/stretchable.yaml'
+      - 'patches/stretchable/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -32,6 +33,7 @@ permissions:
 
 env:
   MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/musllinux_1_2_riscv64
 
 jobs:
   setup:
@@ -43,13 +45,13 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build stretchable ${{ matrix.version }} cp312-abi3-manylinux_riscv64
+    name: Build stretchable ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 360
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       STRETCHABLE_VERSION: ${{ matrix.version }}
@@ -62,6 +64,18 @@ jobs:
           ref: v${{ env.STRETCHABLE_VERSION }}
           persist-credentials: false
 
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/stretchable
+          persist-credentials: false
+
+      - name: Patch stretchable source
+        run: |
+          git apply -v python-wheels/patches/stretchable/${STRETCHABLE_VERSION}/*.patch
+          rm -rf python-wheels
+
       # Upstream's own release job rewrites this from the tag at build time
       # (a PowerShell step in build-publish.yml); the checked-out Cargo.toml
       # otherwise carries whatever version was last bumped for development.
@@ -72,13 +86,10 @@ jobs:
         uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
         with:
           output-dir: wheelhouse/
+          only: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
         env:
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
-          # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
-          # pyo3's abi3-py38 feature is on unconditionally (Cargo.toml), so one
-          # abi3 wheel serves every interpreter; cp314t is dropped outright
-          # because pyo3 0.22.6 predates free-threading support entirely.
-          CIBW_BUILD: cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64
+          CIBW_MUSLLINUX_RISCV64_IMAGE: ${{ env.MUSLLINUX_RISCV64_IMAGE }}
           CIBW_BEFORE_ALL_LINUX: >-
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
           CIBW_ENVIRONMENT_LINUX: PATH="$PATH:$HOME/.cargo/bin"
@@ -89,9 +100,18 @@ jobs:
           # riscv64 Chrome build exists, so it is dropped, not just skipped.
           CIBW_TEST_COMMAND: python -m pytest {project}/tests --ignore={project}/tests/test_fixtures.py -v
 
+      - name: Check the wheel tag
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          ls wheelhouse/
+          test "$(ls wheelhouse/*.whl | wc -l)" -eq 1
+          ls wheelhouse/stretchable-${STRETCHABLE_VERSION}-${WHEEL_TAG}-${PLATFORM}_*riscv64*.whl
+
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: stretchable-${{ env.STRETCHABLE_VERSION }}-cp312-abi3-manylinux_riscv64
+          name: stretchable-${{ env.STRETCHABLE_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: wheelhouse/*.whl
           if-no-files-found: error
 
