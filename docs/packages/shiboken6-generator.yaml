@@ -18,5 +18,12 @@ versions:
     description: gcc and the copyleft libraries bundled in the wheel
 - version: 6.12.1
   patched: true
+  tag: shiboken6-generator-v6.12.1-20270102032741
   files:
   - python: 3.11-abi3:manylinux
+    filename: shiboken6_generator-6.12.1-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 7f7c8a09ea4061392ce3738906d4c3ca28725eb2150d244a534cd2acf3532915
+    requires-python: '>=3.10, <3.16'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc and the copyleft libraries bundled in the wheel
