@@ -3,9 +3,20 @@ source-code: https://github.com/epics-base/pvaPy
 license: EPICS AND BSL-1.0
 versions:
 - version: 5.6.0
+  tag: pvapy-v5.6.0-20270102002253
   files:
   - python: 3.11:manylinux
+    filename: pvapy-5.6.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: d60648741ff35f1577b7635d8d5668dcd67dd217bedf100cdc779787ae3fffc7
   - python: 3.12:manylinux
+    filename: pvapy-5.6.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 12ef8d3f7ced4f377203a10bc8c4a7a84e9ad4225d5a9d2df81070505c011f35
   - python: 3.13:manylinux
+    filename: pvapy-5.6.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 4d6a1cafcd08dc8a3c289e28b17970f28a49233ae5ffd713d848f793c4e0b80e
   - python: 3.14:manylinux
+    filename: pvapy-5.6.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: bd7d373c0f6641c72bf2f0d2355b3f675e5cbbc8f3bb4beeccb8a13371e5ee52
   - python: 3.14t:manylinux
+    filename: pvapy-5.6.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 52c73ab9e16f60b7d5e5a8d78407970b0d2d95611396290483d4a07fe583690c
