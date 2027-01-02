@@ -1,38 +1,34 @@
 status: porting
 version: 0.1.132
-run: 53252577367
-worker: 53260772263
+run: null
 notes: |
-  Porting 0.1.132, the version of the triage. PyPI's latest is 0.1.135 by
-  now (main already declares 0.1.133-0.1.135); those are built on main
-  after the merge. Gap holds: PyPI 0.1.132 ships cp311-abi3 wheels for
-  manylinux_2_28 x86_64/aarch64, macOS and Windows only;
-  pypi.riseproject.dev/simple/inference-engine/ is 404. No runtime
-  dependencies. maturin 1.17.1 has riscv64 binaries.
+  Porting 0.1.132, the version of the triage. PyPI's latest is 0.1.135;
+  main already declares 0.1.133-0.1.135, built on main after the merge.
+  Gap holds: upstream ships no riscv64 wheel; no runtime dependencies.
 
-  Branch package/inference-engine (created from origin/main, no earlier
-  branch or PR) has one commit adding build-inference-engine.yml. It
-  mirrors upstream ci.yml: an ubuntu-24.04 sdist job (uv build --sdist,
-  scripts/check-package.py, twine check), then a riscv64 job that builds
-  the wheel from that sdist with PyO3/maturin-action (pinned maturin from
-  pyproject, manylinux 2_39, --release --locked, interpreter from the setup
-  matrix row), checks the wheel tag and .so, runs check-package.py, twine
-  check and scripts/test-wheel.py. The standalone CLI and Node addon are
-  dropped (not in the wheel). maturin-action forwards GITHUB_* env vars, so
-  build.rs's rhusky hook install is skipped.
+  PR #6741 (draft, branch package/inference-engine). Build run
+  53252577367 on 3411640ad: setup and sdist green; the riscv64 job built
+  the wheel (~54 min) and check-package.py passed, then the
+  `uvx --from twine==7.0.0 twine check` step failed: twine resolves cffi
+  2.1.1 and cryptography, which have no riscv64 wheels on PyPI, and the
+  cffi source build fails on missing ffi.h. Deterministic, not a flake.
 
-  Local validation (QEMU, 4-core x86 host): the same maturin build in
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21
-  took 79 min (the inference_engine crate alone ~45 min) and produced
-  inference_engine-0.1.132-cp311-abi3-manylinux_2_39_riscv64.whl (RISC-V
-  ELF _native.abi3.so, LICENSE-MIT and LICENSE-APACHE, same file set as
-  upstream's wheel). check-package.py passed, twine check --strict passed
-  (on the host), and scripts/test-wheel.py ran 8 tests OK on CPython 3.11
-  in that image. The porting image
+  Repair (new commit on the branch): that step now sets
+  UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/,
+  UV_INDEX_STRATEGY=unsafe-best-match and
+  UV_NO_BUILD_PACKAGE="cffi cryptography" (uvx has no --only-binary;
+  same approach as build-maturin.yml).
+
+  Local validation under QEMU in
   ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  has no uv and no CPython 3.11, so the tests ran in the manylinux image.
-  Left to CI: the sdist job on ubuntu-24.04, maturin-action itself, the
-  setup-uv 3.11 test environment, and the publish dry run.
+  with uv's riscv64 release binary and uv-managed CPython 3.11: the
+  unchanged step reproduced the exact ffi.h error (~30 s); the fixed step
+  installed cffi 2.1.1 and cryptography 51.0.1 wheels from RISE and
+  `twine check --strict` PASSED (~40 s) on upstream's 0.1.132 wheel (the
+  metadata check is arch-independent). The wheel build itself was
+  validated by the earlier worker (79 min locally) and by CI. The later
+  test step (scripts/test-wheel.py) installs with --no-index and is
+  unaffected. PR description updated with a Testing bullet for this.
 
-  Next: the orchestrator dispatches the build on the PR branch; a worker
-  repairs it if it is red.
+  Next: the orchestrator dispatches the build of the new head commit; a
+  worker repairs it if it is red.
