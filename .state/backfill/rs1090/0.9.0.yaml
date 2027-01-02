@@ -1,3 +1,40 @@
 status: backfilling
-run: 53220366084
-worker: 53221750129
+run: null
+notes: |
+  Run 53220366084 (attempt 1) failed in all three build jobs (cp312, cp313,
+  cp314 manylinux) at "Patch rs1090 source": the 0.9.0 patch, a copy of
+  0.8.1's, did not apply to python/pyproject.toml. Upstream v0.9.0 has
+  requires-python >=3.12 and dependencies = [] there. This is the first
+  "rs1090: fix build" attempt.
+
+  The local "rs1090: fix build" commit:
+  - refreshes patches/rs1090/0.9.0/0001-*.patch against v0.9.0 (same
+    content: python/license.md plus license-files = ["license.md"]).
+  - moves build_wheels to the setup matrix. The old hard-coded
+    cp312-cp314 manylinux matrix could never fill the 12 declared targets
+    (musllinux, 3.14t, 3.15, 3.15t), and publish would have failed with
+    "release is incomplete". Each leg now runs maturin-action in
+    quay.io/pypa/manylinux_2_39_riscv64 or musllinux_1_2_riscv64 (gnu or
+    musl target), checks the wheel tag, the .so and the licence, then runs
+    python/tests in the same image, as build-djc-core.yml does.
+
+  Local check under QEMU, with v0.9.0 and the refreshed patch (git apply
+  passes). maturin 1.16.0 and rustc 1.101.0 were used for both legs:
+  - manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21
+    cp312: wheel built in 61 min.
+  - musllinux_1_2_riscv64@sha256:eba51a6a58e972a724d54b739b1b04a54f81b1b4272ae2d007d670735b118011
+    cp314t: wheel built in 62 min.
+  - The Check wheel and Test wheel commands of the workflow passed on both,
+    with 57 tests passed each. pandas 3.1.2 and numpy 2.5.5 have riscv64
+    wheels on the RISE index for every cp312 to cp315t leg, manylinux and
+    musllinux.
+  The porting image (ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571)
+  was not needed: the workflow builds and tests inside the pypa images.
+
+  Next: the orchestrator dispatches 0.9.0 on main (12 legs). If it fails,
+  read the failed legs first. cp313, cp314, cp315, cp315t and the other
+  manylinux/musllinux combinations were not built locally. Native CI built
+  0.7.0 in about 17 min per leg, so the 90 min limit should hold.
+  For the next version: patches/rs1090/0.10.0 fails to apply to v0.10.0
+  in the same way and needs the same refresh. 0.7.0, 0.8.0 and 0.8.1
+  still apply.
