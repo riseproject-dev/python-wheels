@@ -1,11 +1,11 @@
 ## Pipeline
 
-**76.0 %** of packages ported\
+**76.1 %** of packages ported\
 **12.24 %** of declared versions published
 
 <details><summary>Details</summary>
 
-- 1740 of 2288 packages ported
+- 1741 of 2288 packages ported
 - 1661 of 13568 declared versions published
 - 11889 versions of 1618 packages pending, which would queue 48519 riscv64 jobs
 
@@ -49,7 +49,7 @@ State files:
 | [ray:2.59.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ray/2.59.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53241501476) |  |  |  |
 | [relate-db:1.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/relate-db/1.7.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [rs1090:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/rs1090/0.9.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [shap:0.53.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/shap/0.53.0.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/53243515060) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/53252511432) |  |  |
+| [shap:0.53.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/shap/0.53.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [stretchable:1.1.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/stretchable/1.1.8.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/53238309588) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/53243079805) |  |  |
 | [surrealdb:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/surrealdb/2.0.0.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/53238315882) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/53245386658) |  |  |
 | [tcod:21.2.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/tcod/21.2.5.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -59,8 +59,8 @@ State files:
 | [zccache:1.15.29](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zccache/1.15.29.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/53238565448) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/53238877450) |  |  |
 | [agentsview:0.53.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/agentsview.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53247910599) |  |  |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53140057706) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
-| [fastwsp:0.9.24](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/fastwsp.yaml) | porting | 3 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53250225842) |  | [#6743](https://github.com/riseproject-dev/python-wheels/pull/6743) |  |
-| [inference-engine:0.1.132](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/inference-engine.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53252577367) |  | [#6741](https://github.com/riseproject-dev/python-wheels/pull/6741) |  |
+| [fastwsp:0.9.24](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/fastwsp.yaml) | porting | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53250225842) |  | [#6743](https://github.com/riseproject-dev/python-wheels/pull/6743) |  |
+| [inference-engine:0.1.132](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/inference-engine.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53252577367) |  | [#6741](https://github.com/riseproject-dev/python-wheels/pull/6741) |  |
 | [omnipython-audiodsp:0.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/omnipython-audiodsp.yaml) | porting | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53252581492) |  | [#6744](https://github.com/riseproject-dev/python-wheels/pull/6744) |  |
 | [parsanol:1.8.43.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/parsanol.yaml) | porting |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/53239409296) |  | [#6734](https://github.com/riseproject-dev/python-wheels/pull/6734) | rerun waits for room |
 | [readcon:0.29.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/readcon.yaml) | porting | 7 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53245690661) |  | [#6742](https://github.com/riseproject-dev/python-wheels/pull/6742) |  |
