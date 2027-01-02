@@ -46,14 +46,14 @@ index 0000000..11907c8
 +OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 +SOFTWARE.
 diff --git a/python/pyproject.toml b/python/pyproject.toml
-index 17b324b..1e8b7f6 100644
+index ac92dce..7e2af60 100644
 --- a/python/pyproject.toml
 +++ b/python/pyproject.toml
 @@ -3,6 +3,7 @@ name = "rs1090"
- requires-python = ">=3.10"
+ requires-python = ">=3.12"
  readme = "readme.md"
  license = "MIT"
 +license-files = ["license.md"]
- dependencies = ["typing_extensions>=4.10.0"]
+ dependencies = []
  classifiers = [
    "Programming Language :: Rust",
