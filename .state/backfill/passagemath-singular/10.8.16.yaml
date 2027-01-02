@@ -1,3 +1,46 @@
-status: backfilling
-run: 53266114501
-worker: 53270171248
+status: blocked-on-dependency
+run: null
+blocked_on:
+- passagemath-pari==10.8.16
+- passagemath-ntl==10.8.16
+- passagemath-flint==10.8.16
+- passagemath-modules==10.8.16
+notes: |
+  Run 53266114501 (attempt 1): all ten build jobs failed in the patch step,
+  "patch pattern matched no files:
+  patches/passagemath-singular/10.8.16/*.patch". The workflow sets
+  patches: true, and the declaration of 10.8.12 to 10.8.16 (3e94ec1a2)
+  copied no patches, because only 10.8.17 had any. No wheel build ran. No
+  earlier "passagemath-singular: fix build" commit.
+
+  Fix (one local "passagemath-singular: fix build" commit): the three
+  patches of 10.8.17, unchanged, in patches/passagemath-singular/10.8.16/.
+  The 10.8.16 sdist has the same setup.py as 10.8.17, and passagemath-conf
+  10.8.16 pins the same Singular, cddlib, FLINT, NTL and gf2x as the
+  licence texts of patch 0002. Its gsl pin is 2.8 where the workflow builds
+  2.9, which only gives headers (the wheel vendors no libgsl). Local check
+  in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv
+  @sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  (linux/riscv64 under QEMU, binfmt flags POCF): the workflow's patch step
+  on the 10.8.16 PyPI sdist failed with the CI error on main and passed
+  with the fix. The wheel build was not run locally, because of the
+  blocker below.
+
+  Blocker: the 10.8.16 sdist requires, at build and run time,
+  passagemath-pari, passagemath-ntl, passagemath-flint and
+  passagemath-modules ~= 10.8.16.0. None of them has a riscv64 wheel of
+  10.8.16 on PyPI or on pypi.riseproject.dev. main declares 10.8.16 for
+  all four, still pending: ntl, flint and modules have a backfilling state
+  file, pari has none. Without those wheels, the build would build them
+  from source in build isolation. passagemath-categories 10.8.16 has all
+  ten RISE wheels. passagemath-setup and passagemath-environment are
+  py3-none-any, and passagemath-conf is an sdist only, as for 10.8.17.
+
+  The patches of 10.8.12 to 10.8.15 are still missing, so their builds
+  will fail the same way. Their setup.py differs from 10.8.17's, so patch
+  0003 has to be checked against each sdist.
+
+  Next: once the four dependencies are published, the orchestrator returns
+  this version to backfilling and dispatches a build. If it fails, check
+  the wheel build and the post-build assertions, which last passed on
+  10.8.17.
