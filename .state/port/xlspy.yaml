@@ -1,5 +1,6 @@
 status: porting
 version: 1.5.0
+worker: 53245390500
 notes: |
   Genuine gap: xlspy 1.5.0 (latest on PyPI, requires-python >=3.11) ships
   cp311-cp315 manylinux_2_28 and musllinux_1_2 wheels for x86_64 and aarch64
