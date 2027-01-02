@@ -1,3 +1,4 @@
+deprecated:
 package-name: surrealdb
 source-code: https://github.com/surrealdb/surrealdb.py
 license: Apache-2.0
