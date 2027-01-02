@@ -1,5 +1,6 @@
 status: porting
 version: '1.7'
+worker: 53264355176
 notes: |
   Gap: PyPI 1.7 (latest, 2025-11) ships Linux wheels only for x86_64 and i686
   (manylinux2014 + musllinux_1_2, cp38-cp313), plus macOS arm64 and Windows.
