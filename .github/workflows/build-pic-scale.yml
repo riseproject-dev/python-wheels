@@ -1,0 +1,159 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` and `musllinux` jobs of
+# https://github.com/awxkee/pic-scale/blob/0.7.19/.github/workflows/publish_pypi.yml
+# and the `python_bindings` job of
+# https://github.com/awxkee/pic-scale/blob/0.7.19/.github/workflows/build_push.yml
+name: Build pic-scale wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pic-scale.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pic-scale.yml'
+      - 'docs/packages/pic-scale.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pic-scale
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pic-scale ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      PIC_SCALE_VERSION: ${{ matrix.version }}
+      PYTHON: ${{ matrix.python }}
+      PLATFORM: ${{ matrix.platform }}
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
+
+    steps:
+      - name: Checkout pic-scale ${{ env.PIC_SCALE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: awxkee/pic-scale
+          ref: ${{ env.PIC_SCALE_VERSION }}
+          persist-credentials: false
+
+      # The licenses live at the repository root, outside the Python project, and upstream's wheels ship none.
+      - name: Stage license files
+        run: cp LICENSE.md LICENSE-APACHE.md pic-scale-py/
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          rust-toolchain: stable
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          args: --release --out dist -i python${{ matrix.python-version }}
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
+          working-directory: ./pic-scale-py
+
+      - name: Check wheel
+        run: |
+          python3 - pic-scale-py/dist/*.whl <<'EOF'
+          import struct, sys, zipfile
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          tag = "${{ matrix.wheel-tag }}"
+          expected = f"-{tag.removesuffix('t')}-{tag}-${{ matrix.platform }}_"
+          assert expected in wheels[0] and wheels[0].endswith("_riscv64.whl"), (expected, wheels[0])
+          wheel = zipfile.ZipFile(wheels[0])
+          names = wheel.namelist()
+          print("\n".join(names))
+          sos = [n for n in names if n.startswith("pic_scale/_pic_scale") and n.endswith(".so")]
+          assert len(sos) == 1, sos
+          header = wheel.read(sos[0])[:20]
+          assert header[:4] == b"\x7fELF" and struct.unpack("<H", header[18:20])[0] == 243, sos[0]
+          licenses = {n.rsplit("/", 1)[-1] for n in names if ".dist-info/licenses/" in n}
+          assert {"LICENSE.md", "LICENSE-APACHE.md"} <= licenses, licenses
+          EOF
+
+      - name: Test wheel
+        run: |
+          docker run --rm \
+            -e PYTHON \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple \
+            -e PIP_PREFER_BINARY=true \
+            -v "$PWD":/io -w /io/pic-scale-py \
+            "$IMAGE" \
+            bash -euo pipefail -c '
+              python=/opt/python/${PYTHON%t}-${PYTHON}/bin/python
+              "$python" -m venv /tmp/venv
+              . /tmp/venv/bin/activate
+              python -m pip install --upgrade pip
+              python -m pip install pytest numpy Pillow dist/*.whl
+              python -c "import pic_scale._pic_scale as m; assert \"site-packages\" in m.__file__, m.__file__; print(m.__file__)"
+              python -m pytest tests/test_pic_scale.py -v
+            '
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pic-scale-${{ env.PIC_SCALE_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: pic-scale-py/dist/*.whl
+          if-no-files-found: error
+
+  # The musllinux wheel vendors libgcc_s.
+  gpl_sources:
+    name: Collect GPL sources for pic-scale ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: pic-scale
+      version: ${{ matrix.version }}
+      packages: gcc
+
+  publish:
+    name: Publish pic-scale ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: pic-scale
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: pic-scale-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
