@@ -1,59 +1,42 @@
 status: porting
 version: 0.13.2
-worker: 53216418899
+run: null
 notes: |
-  Genuine gap. xoscar 0.13.2 (latest on PyPI, requires-python >=3.11) ships
-  manylinux x86_64/aarch64, macOS and Windows wheels, no riscv64 wheel and no
-  musllinux wheel (upstream skips *musllinux*). Nothing is on pypi.riseproject.dev.
-  The Linux wheel compiles six Cython extensions (xoscar/_utils, context, core,
-  backends/message, serialization/core, collective/_buffer) and a pybind11 CMake
-  extension, xoscar/collective/xoscar_pygloo, built from vendored gloo, fmt,
-  libuv and pybind11.
+  Genuine gap: xoscar 0.13.2 (still the latest on PyPI) ships manylinux
+  x86_64/aarch64 wheels, no riscv64 one; nothing on pypi.riseproject.dev.
+  The package file on main also declares 0.10.1-0.13.1 as pending; the port
+  builds 0.13.2 only, the rest are built on main after the merge.
 
-  Source: https://github.com/xorbitsai/xoscar, tag v0.13.2
-  (03e99229498918ff00ee5822bde002933d1804ae). The Python project is in
-  python/ (cibuildwheel package-dir ./python/). third_party/ holds git submodules
-  (fmt, gloo, libuv, pybind11), so check out with submodules: recursive.
-  Upstream builds with .github/workflows/build-wheel.yaml: cibuildwheel v4.4.0,
-  one job per Python (3.11-3.15). Config is in python/pyproject.toml
-  [tool.cibuildwheel]: build cp311 cp312 cp313 cp314 cp314t cp315 cp315t, skip
-  pp*/musllinux/i686/win32. Test command:
-  cd {project}/CI && pytest test_functionality.py test_free_threading.py --capture=no
-  Test requirements: pytest requests pytest-asyncio pytest-timeout.
-  License: Apache-2.0 (LICENSE at the repo root and in the sdist). Vendored:
-  gloo BSD-3-Clause, fmt MIT, libuv MIT (plus CC-BY-4.0 docs), pybind11
-  BSD-3-Clause. No GPL.
+  Port (commit "xoscar: add riscv64 build workflow" on package/xoscar):
+  build-xoscar.yml uses _build-cibuildwheel.yml on tag v<version> with
+  submodules: recursive, package-dir python/, matrix from the setup job
+  (cp311-cp315t manylinux). build-system.requires pins numpy==2.2.6,
+  scipy==1.9.2/1.16.3, pandas==1.5.1 and oldest-supported-numpy, with no
+  riscv64 wheels, so the build preinstalls upstream's floors (setuptools,
+  packaging, wheel, numpy, cython, cmake, requests, cloudpickle) and uses
+  pip --no-build-isolation; scipy/pandas are runtime-only. Environment adds
+  the RISE index with PIP_PREFER_BINARY=true. Tests are upstream's
+  (CI/test_functionality.py, CI/test_free_threading.py). Upstream wheels
+  carry no licence file, so pre-build copies LICENSE plus LICENSE.pygloo,
+  LICENSE.rendezvous (cpp/collective), LICENSE.gloo, LICENSE.fmt and
+  LICENSE.pybind11 into python/; verify_wheels asserts the wheel tag, the
+  7 extension modules and those 6 licence files. No patches. libuv is not
+  built on Linux (USE_LIBUV OFF).
 
-  Arch review: the only ISA-specific code in gloo is math.cc's AVX path, guarded
-  by GLOO_USE_AVX. On Linux, USE_LIBUV defaults to OFF (TCP transport), and
-  setup.py passes -DCMAKE_POLICY_VERSION_MINIMUM=3.10. Nothing else in cpp/,
-  CMakeLists.txt or setup.py depends on the architecture. cmake is invoked from
-  the cmake PyPI package, which has riscv64 wheels for every target.
+  Local validation: porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  under QEMU (binfmt flags POCF), system Python 3.12, the workflow's
+  before-build list and pip wheel --no-build-isolation: wheel built in 36
+  min with all 7 .so and the 6 licence files; upstream tests on it passed
+  (2 passed, 3 skipped free-threading tests). Every build and test dependency
+  resolved to a wheel (numpy 2.5.5, cython 3.3.2, cmake 4.5.2, pandas 3.1.2,
+  scipy 1.15.2, psutil 7.2.2 abi3, uvloop 0.24.0). Left to CI: the manylinux
+  image, auditwheel and the other interpreters.
 
-  Build-dependency risk (gotchas 76/682): python/pyproject.toml
-  [build-system].requires pins exact versions that have no riscv64 wheel:
-  cp311 oldest-supported-numpy (numpy==1.23.2), scipy==1.9.2, pandas==1.5.1;
-  cp312/cp313 numpy==2.2.6, scipy==1.16.3 (pandas==2.3.2 is on RISE).
-  With build isolation these would be source builds. setup.py only needs numpy,
-  for np.get_include(). The numpy.distutils import is in a try/except that
-  falls back. scipy and pandas are only imported at runtime by
-  serialization/core.pyx. Recommended approach: preinstall RISE wheels (numpy
-  2.x, cython, cmake, setuptools, packaging, wheel, requests, cloudpickle) in
-  CIBW_BEFORE_BUILD, as upstream's CI/requirements-wheel.txt does for
-  macOS/Windows, and use CIBW_BUILD_FRONTEND "pip; args: --no-build-isolation".
-  This avoids patching pyproject.toml. cp314/cp314t/cp315/cp315t use >= floors
-  that RISE satisfies.
+  Risks for CI: psutil has no cp315t wheel on any index, so the cp315t test
+  env builds it from its C sdist (as on every arch). The Gloo/actor-pool
+  tests use localhost TCP with 60 s timeouts. Build is ~36 min under QEMU,
+  timeout-minutes is 180.
 
-  Runtime dependency audit (riscv64 manylinux, RISE unless noted):
-  numpy, pandas, scipy (<1.17 on 3.11-3.13: 1.15.2 is there), uvloop and psutil
-  have wheels for cp311-cp315 and cp314t. cp315t has numpy 2.5.x, pandas 3.x,
-  scipy 1.18.1 and uvloop 0.23/0.24. psutil has no cp315t wheel on any
-  architecture: upstream 7.2.2 ships only cp313t/cp314t and cp36-abi3. The cp315t
-  test environment therefore builds psutil from its small C sdist, as x86_64
-  users do. This is not a riscv64 gap. tblib, cloudpickle, click and packaging
-  are pure Python. Optional extras (torch, pyarrow, nixl, ray, kubernetes) are
-  not needed.
-
-  Other risks: the collective tests use Gloo TCP on localhost and can be slow or
-  flaky on the riscv64 runners. Upstream requires cmake>=3.30 for free-threaded
-  builds (Python_FIND_ABI).
+  Next: the orchestrator dispatches the build on the pull request branch;
+  a repair worker acts on any red job.
