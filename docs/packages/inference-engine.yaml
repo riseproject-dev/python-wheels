@@ -396,8 +396,12 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 0.1.132
+  tag: inference-engine-v0.1.132-20270102094631
   files:
   - python: 3.11-abi3:manylinux
+    filename: inference_engine-0.1.132-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: a8aedddf49606375046d2d91111a27bb0e7048d0344604f5440cd4cf3c848ebf
+    requires-python: '>=3.11'
 - version: 0.1.133
   files:
   - python: 3.11-abi3:manylinux
