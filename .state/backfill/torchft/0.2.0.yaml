@@ -1,8 +1,20 @@
 status: backfilling
-run: 53238562181
-worker: 53243083402
+run: null
 notes: |
-  python-exclude was removed from build-torchft.yml on 2026-12-28: it excluded cp311 because torch
-  had riscv64 wheels for cp312 and newer only. torch 2.11.0+cpu to 2.15.0+cpu
-  now have cp311 wheels on pypi.riseproject.dev.
-  Pending: 3.11:manylinux. The build of 0.2.0 now has a cp311 leg.
+  Run 53238562181 (attempt 1): cp311, cp312 and cp313 all built the wheel and failed in the
+  test step with "No matching distribution found for torch>=2.7 (from versions: none)".
+  Cause: cibw-environment-linux replaces the reusable workflow's CIBW_ENVIRONMENT, and
+  the migration in de25a9907 (2026-11-20) dropped PIP_EXTRA_INDEX_URL from this workflow's
+  Linux environment, so the test venv saw only PyPI.
+  Second cause, found locally once torch installed: torchft 0.2.0 imports
+  opentelemetry.sdk._logs.LoggingHandler, which opentelemetry-sdk 1.46.0 removed.
+  Fix commit "torchft: fix build": PIP_EXTRA_INDEX_URL in cibw-environment-linux, and a
+  before-test constraints file (opentelemetry-sdk<1.46) through PIP_CONSTRAINT in the
+  test environment. This is the first fix for this problem.
+  Local check: cibuildwheel 4.2.0 under QEMU, cp311, image
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21.
+  Build 44 min; torch 2.15.0+cpu and opentelemetry-sdk 1.45.3 installed, import check and
+  "import torchft" passed, pytest --collect-only with the workflow's -k collected 187/210.
+  The full test suite was not run under emulation.
+  Next: the orchestrator's build on main is the first CI run of the full tests. If it
+  fails in pytest, read the failing tests; the build step itself is unaffected.
