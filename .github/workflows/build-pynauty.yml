@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on
+# https://github.com/pdobsan/pynauty/blob/2.8.8.1/.github/workflows/build-and-test.yml
+name: Build pynauty wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pynauty.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pynauty.yml'
+      - 'docs/packages/pynauty.yaml'
+      - 'patches/pynauty/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pynauty
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pynauty ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "pynauty"
+      version: "${{ matrix.version }}"
+      repository: "pdobsan/pynauty"
+      ref: "${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 60
+      patches: true
+      patches-required: true
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Configure nauty ahead of setup.py's own run so it does not bake -march=native of the runner into the wheel.
+      cibw-before-build: "cd {project}/src/nauty2_8_8 && ./configure CFLAGS='-O4 -fPIC' --enable-generic"
+      cibw-test-requires: "pytest"
+      cibw-test-sources: "src/module-test.py src/pynauty/tests"
+      cibw-test-command: >-
+        cd pynauty &&
+        python src/module-test.py pytest &&
+        python src/pynauty/tests/test_minimal.py &&
+        python -m pytest src/pynauty/tests &&
+        python -c "import importlib.metadata as m, sys;
+        got = sorted(str(p).split('/licenses/', 1)[1] for p in m.files('pynauty') if '/licenses/' in str(p));
+        want = ['COPYING', 'src/nauty2_8_8/COPYRIGHT', 'src/nauty2_8_8/LICENSE-2.0.txt'];
+        sys.exit(0 if got == want else 'unexpected license files: %s' % got)"
+
+  publish:
+    name: Publish pynauty ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: pynauty
+      version: ${{ matrix.version }}

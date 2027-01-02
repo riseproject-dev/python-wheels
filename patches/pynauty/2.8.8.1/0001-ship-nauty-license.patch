@@ -1,0 +1,18 @@
+Upstream-Status: To upstream [not yet submitted]
+
+The extension statically links objects of the vendored nauty 2.8.8 library,
+which is Apache-2.0 and requires its notice to travel with the binary. The
+default license_files glob only reads the project root, so list pynauty's
+COPYING together with nauty's COPYRIGHT and LICENSE-2.0.txt.
+--- a/setup.py
++++ b/setup.py
+@@ -84,6 +84,9 @@ setup( name = MODULE, version = pynauty.__version__,
+        url = url,
+        platforms = platforms,
+        license = license,
++       license_files = ['COPYING',
++                        nauty_dir + '/COPYRIGHT',
++                        nauty_dir + '/LICENSE-2.0.txt'],
+        package_dir = package_dir,
+        packages = packages,
+        package_data = package_data,
