@@ -1,36 +1,30 @@
 status: porting
 version: 2.4.7.2.6.0
-worker: 53270858891
+run: null
 notes: |
-  Gap: PyPI 2.4.7.2.6.0 (latest) ships cp39-cp315 and cp314t/cp315t wheels for
-  manylinux and musllinux on x86_64 and aarch64, plus macOS, Windows and
-  Pyodide, and no riscv64 wheel. pypi.riseproject.dev has no cpyparsing (404).
-  No build-cpyparsing.yml on main and no package/cpyparsing pull request.
+  Gap: PyPI 2.4.7.2.6.0 (still the latest on 2027-01-02) ships no riscv64
+  wheel; pypi.riseproject.dev has no cpyparsing (404). No pull request or
+  package/cpyparsing branch existed before this run.
 
-  Build: one Cython extension (cPyparsing.pyx -> cPyparsing.c), setuptools
-  setup.py, pyproject build-system requires setuptools, wheel, cython. No
-  native dependency, no vendored library, no arch-specific code. setup.py
-  adds freethreading_compatible when Cython >= 3.1. setup.py aborts when the
-  constants in cPyparsing.pyx are stale (it checks, not rewrites); the
-  release tag is consistent. Runtime requires_dist is empty.
+  Port: package/cpyparsing adds build-cpyparsing.yml only (no patches, no
+  package file change). It mirrors upstream's build-wheels.yml through
+  _build-cibuildwheel.yml, checkout of evhub/cpyparsing at v<version>, the
+  setup matrix for interpreters and tags, and upstream's Linux test
+  (`make test`: tests/cPyparsing_test.py with COCONUT_PURE_PYTHON=TRUE),
+  preceded by an assertion that cPyparsing imports the compiled extension.
+  Every declared version has a v<version> tag upstream.
 
-  Upstream recipe (tag v2.4.7.2.6.0, .github/workflows/build-wheels.yml):
-  cibuildwheel==4.3.5, `python -m cibuildwheel --output-dir dist` on
-  ubuntu-latest and ubuntu-24.04-arm with CIBW_TEST_ENVIRONMENT
-  COCONUT_PURE_PYTHON=TRUE. No [tool.cibuildwheel] config. It sets a test
-  command only for Windows and macOS; on Linux the tests are in
-  run-tests.yml (`make install` then `make test`). Use the same test for
-  the riscv64 wheels: CIBW_TEST_COMMAND
-  `python {project}/tests/cPyparsing_test.py` with COCONUT_PURE_PYTHON=TRUE.
-  The test imports cPyparsing through tests/mock_c_as_py/pyparsing.py and
-  needs no other package. Upstream tag is v<version>.
+  Local validation: porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  under QEMU (binfmt flags POCF), cibuildwheel 4.2.0 with the workflow's
+  environment, cp314t-manylinux_riscv64: built and repaired in about 35
+  minutes, wheel cpyparsing-2.4.7.2.6.0-cp314-cp314t-manylinux_2_34_riscv64
+  .manylinux_2_39_riscv64.whl holds cPyparsing.cpython-314t-riscv64-linux-gnu.so
+  and dist-info/licenses/LICENSE.txt (Apache-2.0 and MIT texts); 247 tests
+  passed in 651 s, FreeThreadingTest included. About 51 minutes in total.
+  Left to CI: the other 13 rows (musllinux, cp311-cp313, cp314, cp315,
+  cp315t).
 
-  Targets (check_versions.py --python-targets): 3.11-3.15 and 3.14t, 3.15t,
-  manylinux and musllinux, 14 matrix rows.
-
-  License: Apache-2.0 for the cPyparsing changes and MIT for the original
-  pyparsing code, both in LICENSE.txt at the tag (setup.py says only
-  Apache-2.0). Declared as Apache-2.0 AND MIT.
-
-  Risks: low. cp315/cp315t need a Cython that supports 3.15 (upstream
-  builds them with the latest cython from PyPI).
+  Next: the orchestrator dispatches the build of 2.4.7.2.6.0 on the pull
+  request branch. Risk: cp315/cp315t need a Cython that supports 3.15; the
+  build isolation takes the latest Cython from PyPI, as upstream does.
