@@ -1,0 +1,24 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] setup.py: read the version from either cargo pkgid form
+
+`cargo pkgid` prints `path+file:///dir#name@version`, but leaves the name out
+when it equals the last component of the directory:
+`path+file:///src/jsonlogic-rs#0.5.0`. Splitting on `@` alone then returns
+the whole URL, which setuptools rejects as an invalid version. Take the part
+after `#` first, then the part after `@`.
+
+Upstream-Status: To upstream [the build fails whenever the checkout directory is named jsonlogic-rs]
+---
+--- a/setup.py
++++ b/setup.py
+@@ -29,7 +29,9 @@ def get_version():
+     out, err = tuple(map(bytes.decode, proc.communicate()))
+     if proc.returncode != 0:
+         raise RuntimeError(f"Could not get Cargo package info: {err}")
+-    version = out.split("@")[-1]
++    # `cargo pkgid` omits the package name when it matches the directory:
++    # path+file:///src/jsonlogic-rs#0.5.0 instead of ...#jsonlogic-rs@0.5.0
++    version = out.strip().rsplit("#", 1)[-1].rsplit("@", 1)[-1]
+     return version.strip()
+ 
+ 
