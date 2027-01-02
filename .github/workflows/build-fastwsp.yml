@@ -1,0 +1,187 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheels` job of
+# https://github.com/FastWSP/fastwsp/blob/v0.9.24/.github/workflows/platforms.yml
+name: Build fastwsp wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/fastwsp.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-fastwsp.yml'
+      - 'docs/packages/fastwsp.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: fastwsp
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build fastwsp ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 240
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      FASTWSP_VERSION: ${{ matrix.version }}
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
+      MUSL: ${{ matrix.platform == 'musllinux' && 'riscv64gc-unknown-linux-musl' || '' }}
+      UV_PYTHON_PREFERENCE: only-managed
+
+    steps:
+      - name: Checkout fastwsp v${{ env.FASTWSP_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: FastWSP/fastwsp
+          ref: v${{ env.FASTWSP_VERSION }}
+          persist-credentials: false
+
+      - name: Determine target interpreter
+        id: interp
+        run: |
+          v="${{ matrix.python }}"
+          v="${v#cp}"
+          echo "prefix=/opt/python/cp${v}-cp${v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          working-directory: lib/python
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          args: --release --locked --out dist --interpreter python${{ matrix.python-version }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
+
+      - name: Check wheel
+        run: |
+          ls -l lib/python/dist
+          python3 - lib/python/dist/*.whl <<'EOF'
+          import sys, zipfile
+          path, = sys.argv[1:]
+          name = path.rsplit("/", 1)[-1]
+          prefix = "fastwsp-${{ env.FASTWSP_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_"
+          assert name.startswith(prefix) and name.endswith("_riscv64.whl"), name
+          names = zipfile.ZipFile(path).namelist()
+          assert "fastwsp/_fastwsp.abi3.so" in names, [n for n in names if ".so" in n]
+          for lic in ("LICENSE", "NOTICE"):
+              assert any(n.endswith(".dist-info/licenses/" + lic) for n in names), lic
+          print("\n".join(names))
+          EOF
+
+      - name: Rust
+        run: |
+          if ! command -v rustup > /dev/null; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          if [ -n "$MUSL" ]; then rustup target add "$MUSL"; fi
+          cargo --version
+
+      - name: Rust tests, the seed sweep, the identity run, the timing run and the memory run
+        env:
+          # Unlike x86_64/aarch64 musl, rustc's riscv64 musl target links dynamically by default.
+          CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_MUSL_RUSTFLAGS: -C target-feature=+crt-static
+        run: bash tools/platform.sh rust out $MUSL
+
+      # tools/platform.sh python also compares the wheel with the last release
+      # installed from PyPI, which has no riscv64 wheel, so its first steps run here.
+      - name: Write test script
+        run: |
+          cat > test-wheel.sh <<'EOF'
+          set -euxo pipefail
+          "$PYTHON" -m venv /tmp/fastwsp-venv
+          new=/tmp/fastwsp-venv/bin/python
+          "$new" -m pip install -q --disable-pip-version-check --no-index --find-links lib/python/dist "fastwsp==${FASTWSP_VERSION}"
+          "$new" -c "import fastwsp, pathlib; p = pathlib.Path(fastwsp.__file__).resolve(); assert 'site-packages' in p.parts, p; print('testing fastwsp', fastwsp.__version__, 'at', p)"
+          "$new" -m unittest discover -s tests
+          tools/host.sh python "$new"
+          EOF
+
+      - name: Install Python
+        if: matrix.platform == 'manylinux'
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: false
+
+      - name: The wheel, the cross-library tests and host/python
+        if: matrix.platform == 'manylinux'
+        run: |
+          uv python install ${{ matrix.python-version }}
+          PYTHON="$(uv python find ${{ matrix.python-version }})" bash test-wheel.sh
+
+      - name: The wheel, the cross-library tests and host/python, in a musl Python
+        if: matrix.platform == 'musllinux'
+        run: |
+          docker run --rm -v "$PWD:/w" -w /w -e FASTWSP_VERSION \
+            -e PYTHON=${{ steps.interp.outputs.prefix }}/bin/python "$IMAGE" bash test-wheel.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: fastwsp-${{ env.FASTWSP_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: lib/python/dist/*.whl
+          if-no-files-found: error
+
+  gpl_sources:
+    name: Collect GPL sources for fastwsp ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: fastwsp
+      version: ${{ matrix.version }}
+      # auditwheel's musllinux policy does not allowlist libgcc_s, so the musl wheel vendors it.
+      packages: gcc
+
+  publish:
+    name: Publish fastwsp ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: fastwsp
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: fastwsp-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
