@@ -3914,7 +3914,7 @@
   },"559": {
     "doc": "navigator-auth",
     "title": "navigator-auth",
-    "content": "Source code: https://github.com/phenobarbital/navigator-auth . Select version: 1.1.0 (latest) 0.29.6 0.28.7 pip install navigator-auth --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: navigator-auth-v1.1.0-20261230013543 . pip install navigator-auth==0.29.6 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: navigator-auth-v0.29.6-20261227130943 . pip install navigator-auth==0.28.7 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: navigator-auth-v0.28.7-20261016122812 . ",
+    "content": "Source code: https://github.com/phenobarbital/navigator-auth . Select version: 1.1.1 (latest) 1.1.0 0.29.6 0.28.7 pip install navigator-auth --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: navigator-auth-v1.1.1-20270102094713 . pip install navigator-auth==1.1.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: navigator-auth-v1.1.0-20261230013543 . pip install navigator-auth==0.29.6 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: navigator-auth-v0.29.6-20261227130943 . pip install navigator-auth==0.28.7 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: navigator-auth-v0.28.7-20261016122812 . ",
     "url": "/project/navigator-auth/#navigator-auth",
     
     "relUrl": "/project/navigator-auth/#navigator-auth"
@@ -11572,7 +11572,7 @@
   },"1653": {
     "doc": "passagemath-modules",
     "title": "passagemath-modules",
-    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-modules . Select version: 10.8.17 (latest) pip install passagemath-modules --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-modules-v10.8.17-20261228224328 . Sources of bundled GPL libraries (gcc, gmp, mpfr, mpc and gsl) . ",
+    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-modules . Select version: 10.8.17 (latest) 10.8.16 pip install passagemath-modules --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-modules-v10.8.17-20261228224328 . Sources of bundled GPL libraries (gcc, gmp, mpfr, mpc and gsl) . pip install passagemath-modules==10.8.16 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-modules-v10.8.16-20270102095222 . Sources of bundled GPL libraries (gcc, gmp, mpfr, mpc and gsl) . ",
     "url": "/project/passagemath-modules/#passagemath-modules",
     
     "relUrl": "/project/passagemath-modules/#passagemath-modules"
