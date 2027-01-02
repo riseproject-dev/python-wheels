@@ -1,5 +1,6 @@
 status: porting
 version: 0.7.19
+worker: 53278981634
 notes: |
   Genuine gap: pic-scale 0.7.19 (PyPI latest, 2026-12) ships compiled
   cpXY wheels for manylinux/musllinux x86_64, i686, aarch64, armv7l,
