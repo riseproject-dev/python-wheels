@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 11:55:34 +0000
+Subject: [PATCH 3/3] search the installed library for Cython includes
+
+Upstream-Status: To upstream [not yet submitted; python-wheels does not open issues/PRs on third-party repos]
+
+sage/libs/singular/singular.pyx includes "sage/libs/ntl/decl.pxi", which
+passagemath-ntl installs into the build environment. sage_setup cythonizes
+with sage_include_directories(use_sources=True), that is SAGE_SRC, and
+passagemath-conf's sage.config sets SAGE_ROOT to its own sage_root, whose
+src holds no library. The include is then not found and the build of the
+PyPI sdist stops before any extension is compiled:
+
+  Internal compiler error: 'sage/libs/ntl/decl.pxi' not found
+
+A cimport is not affected, as Cython also looks for .pxd files on
+sys.path. Add the parts of the library installed in the build environment,
+sage_include_directories(use_sources=False), to the include path.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ setup.py | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/setup.py b/setup.py
+index c4c1e9d..cf9059e 100644
+--- a/setup.py
++++ b/setup.py
+@@ -19,8 +19,21 @@ def ext_modules():
+     only when :func:`sage_setup` runs -- the same problem as passagemath
+     issue #2848.
+     """
++    import sage.env
+     from sage.env import cython_aliases
+ 
++    # sage_setup cythonizes with sage_include_directories(use_sources=True),
++    # which is SAGE_SRC: passagemath-conf's sage_root/src, without the library.
++    # Also search the parts of the library installed in the build environment,
++    # where passagemath-ntl puts sage/libs/ntl/decl.pxi.
++    include_directories = sage.env.sage_include_directories
++
++    def sage_include_directories(use_sources=False):
++        dirs = include_directories(use_sources=use_sources)
++        return dirs + [d for d in include_directories() if d not in dirs]
++
++    sage.env.sage_include_directories = sage_include_directories
++
+     aliases = cython_aliases(required_modules=('Singular',), optional_modules=())
+     return [Extension("PySingular", ["PySingular.cpp"],
+                       extra_compile_args=aliases['SINGULAR_CFLAGS'],
+-- 
+2.56.1
+
