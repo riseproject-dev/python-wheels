@@ -1,3 +1,29 @@
-status: backfilling
+status: blocked
 run: 53240592115
-worker: 53241935668
+notes: |
+  Run 53240592115 (attempt 1): all four build jobs (cp311..cp314 manylinux)
+  failed in the "download PyPI sdist" step of the source preparation with
+  "expected exactly one PyPI sdist for passagemath-modules 10.8.18, found 0".
+  No build ran. This is not a defect of the workflow or the patches.
+
+  Cause: upstream's PyPI publication of 10.8.18 failed. As of
+  2027-01-02T03:30Z PyPI has only five win_arm64 wheels for 10.8.18 and no
+  sdist. Upstream's "Prepare source distributions and wheels" run
+  (passagemath/passagemath actions run 53169576027, dist.yml, tag
+  passagemath-10.8.18) built the sdists (job sdists_for_pypi green), but its
+  release_dist job failed with sage_bootstrap FileNotMirroredError ("tarball
+  does not exist on mirror network", downloading the configure tarball), and
+  release and release_assets/publish failed after it. So nothing was
+  uploaded to PyPI from that run. The GitHub release passagemath-10.8.18 does
+  carry passagemath_modules-10.8.18.tar.gz as an asset, but the workflow takes
+  its source from the PyPI sdist, and a rerun cannot succeed until PyPI has one.
+  For comparison, 10.8.17's sdist reached PyPI about 7 hours after its first
+  wheels, in the same run.
+
+  No fix commit and no rerun: rerunning would fail in the same way until
+  upstream publishes. No earlier "passagemath-modules: fix build" commits.
+
+  Condition to unblock: https://pypi.org/pypi/passagemath-modules/10.8.18/json
+  lists exactly one sdist (passagemath_modules-10.8.18.tar.gz). Then set
+  status: backfilling and run: null to get a new build. If upstream never
+  republishes 10.8.18, park this version instead.
