@@ -53,9 +53,12 @@ jobs:
       ref: v${{ matrix.version }}
       artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
       timeout-minutes: 180
+      # The cuda extra first appears in 0.54.
       pre-build: |-
-        sed -i 's/^cuda = \["shap-cuda"\]$/cuda = ["shap-cuda==${{ matrix.version }}"]/' pyproject.toml
-        grep -qx 'cuda = \["shap-cuda==${{ matrix.version }}"\]' pyproject.toml
+        if grep -q shap-cuda pyproject.toml; then
+          sed -i 's/^cuda = \["shap-cuda"\]$/cuda = ["shap-cuda==${{ matrix.version }}"]/' pyproject.toml
+          grep -qx 'cuda = \["shap-cuda==${{ matrix.version }}"\]' pyproject.toml
+        fi
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # _cutils links nanobind and its bundled robin_map statically.
       cibw-before-build-linux: |-
