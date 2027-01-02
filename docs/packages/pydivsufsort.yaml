@@ -28,11 +28,36 @@ versions:
   - python: 3.15:manylinux
   - python: 3.15t:manylinux
 - version: 0.0.23
+  tag: pydivsufsort-v0.0.23-20270102021302
   files:
   - python: 3.11:manylinux
+    filename: pydivsufsort-0.0.23-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 283357766a2b1cb528813b62feeab7c143bca37f67fe7cfd5ccb16f5804a3a9c
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: pydivsufsort-0.0.23-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8bee8d4092edef5d07d58962e77a0ebe7328607441b621281ea98cd1b2af27d5
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: pydivsufsort-0.0.23-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 19265fa1f89a58eb4009ace7926bd7d9ae1d537d09e78704afb85a70e9023725
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
+    filename: pydivsufsort-0.0.23-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 35bf2530ee5699e4afdb76bff9341c7906d4850e45ca4344113176dedffaf72e
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
+    filename: pydivsufsort-0.0.23-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b6686482981af04ee8f1ca3bbb1c64a6e89b1e52cb3975f1e0678732b7c3dece
+    requires-python: '>=3.9'
   - python: 3.15:manylinux
+    filename: pydivsufsort-0.0.23-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d60bef96dede56717a019842ed39882ce4b07555947c29d9b5cb14c6cbc9f1a5
+    requires-python: '>=3.9'
   - python: 3.15t:manylinux
+    filename: pydivsufsort-0.0.23-cp315-cp315t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: f56d8adba8c50c23da2bcf0eed5e027aeaefc456b8d0eab5ab333b53a7397a7e
+    requires-python: '>=3.9'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
