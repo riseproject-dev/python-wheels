@@ -1,24 +1,29 @@
 status: backfilling
 run: 53197039528
-worker: 53219882392
+rerun: true
 notes: |
-  Run 53182552534 (attempt 1) tested the first "hifitime: fix build"
-  (5dd3e08ff: musllinux target, compatibility and container follow
-  matrix.platform). That fix works: 4 of 7 musllinux legs built
-  musllinux_1_2_riscv64 wheels and passed their tests (e.g. job
-  164689483891, cp313, 22 min), and all 7 manylinux legs were green
-  (16-22 min). Three musllinux legs were cancelled at timeout-minutes 60
-  in Build wheel: 164689483830 (cp314t) and 164689483897 (cp311) went
-  silent for about 40 min right after the warnings of the hifitime crate
-  compile, which takes about 1.5 min on the green musl legs;
-  164689483880 (cp315) went silent for 45 min after "Compiling ureq".
-  No error, no OOM. That is the intermittent musl-hosted rustc wedge of
-  gotchas 636 and 639, not a slow build.
-  Fix (local commit "hifitime: fix build"): timeout-minutes of
-  build_wheels raised from 60 to 120, the next rung. No local build.
-  The YAML parses and the action pins are unchanged.
-  Next: if musl legs wedge again at 120, do not keep climbing the
-  ladder. Gotcha 636 says to rerun a wedged leg once, and gotcha 639
-  says to drop musllinux only with a maintainer's decision after
-  repeated hangs or segfaults. Repeated wedges call for needs-maintainer
-  with the per-leg tallies.
+  Run 53197039528 (attempt 1, head d40fd8ca0) tested the second
+  "hifitime: fix build" (a29c2cb22: build_wheels timeout-minutes 60 ->
+  120). 13 of 14 legs were green in 15-23 min, all 7 manylinux and 6 of
+  7 musllinux. The one red leg, 164735394185 (cp311-musllinux), was
+  cancelled at 120 min in Build wheel. Its log prints "Compiling ureq
+  v3.6.1" at 22:15:43 and then nothing until the cancel at 23:59:40,
+  1 h 44 min of silence in a build that takes about 20 min on the other
+  musl legs. No error, no OOM, no SIGSEGV. Publish was skipped.
+  This is the same intermittent musl-hosted rustc wedge as run
+  53182552534 (cp311 and cp314t wedged after the hifitime crate
+  warnings, cp315 after "Compiling ureq"), which gotchas 636 and 639
+  describe. A longer limit cannot help a job that stopped making
+  progress, so the timeout was not raised to 180.
+  Earlier fixes: 5dd3e08ff (musllinux target and container, tested by
+  53182552534, works) and a29c2cb22 (timeout 120, tested by this run).
+  Musl wedge tally over the two runs: 4 of 14 musllinux legs, 0 of 14
+  manylinux legs. No leg has been rerun yet.
+  Action: rerun: true, so the orchestrator reruns only the failed
+  cp311-musllinux leg, as gotcha 636 says to do once before treating a
+  wedge as a musl blocker.
+  Next: if the rerun of that leg wedges again, set needs-maintainer with
+  the tallies above. The question for the maintainer is whether to drop
+  the musllinux targets (gotcha 639), which needs their decision because
+  targets are never dropped to make a build pass, or to keep rerunning
+  wedged legs.
