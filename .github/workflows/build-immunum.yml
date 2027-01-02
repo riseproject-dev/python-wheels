@@ -1,0 +1,110 @@
+# SPDX-FileCopyrightText: 2027 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build-linux` job of
+# https://github.com/ENPICOM/immunum/blob/v2.1.1/.github/workflows/release.yml
+# and the `ci-tests` job of
+# https://github.com/ENPICOM/immunum/blob/v2.1.1/.github/workflows/ci.yml
+name: Build immunum wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/immunum.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-immunum.yml'
+      - 'docs/packages/immunum.yaml'
+      - 'patches/immunum/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: immunum
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build immunum ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: immunum
+      version: ${{ matrix.version }}
+      repository: ENPICOM/immunum
+      ref: v${{ matrix.version }}
+      patches: true
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 360
+      pre-build: |-
+        grep -qx 'version = "${{ matrix.version }}"' Cargo.toml
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # The manylinux image has no Rust; rust-toolchain.toml pins 1.97.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+        --profile minimal --default-toolchain 1.97
+      # The newest polars needs a polars-runtime-32 that the registry has not built yet.
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        PIP_ONLY_BINARY=polars-runtime-32
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import os, sys, zipfile
+        wheels = sys.argv[1:]
+        assert len(wheels) == 1, wheels
+        assert "-${{ matrix.wheel-tag }}-" in os.path.basename(wheels[0]), wheels[0]
+        names = zipfile.ZipFile(wheels[0]).namelist()
+        assert "immunum/_internal.abi3.so" in names, names
+        assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names), names
+        EOF
+      cibw-test-groups: test
+      cibw-test-sources: README.md docs tests fixtures BENCHMARKS.toml pyproject.toml
+      # The doctests of the installed package stand in for upstream's `immunum` path, which the checkout lacks the extension for.
+      cibw-test-command: >
+        python -c "import immunum._internal as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        cd immunum &&
+        python -m pytest -c pyproject.toml README.md docs tests
+        "$(python -c 'import immunum, os; print(os.path.dirname(immunum.__file__))')"
+        --benchmark-disable -n auto
+
+  publish:
+    name: Publish immunum ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: immunum
+      version: ${{ matrix.version }}
