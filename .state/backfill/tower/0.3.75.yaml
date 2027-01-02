@@ -1,24 +1,33 @@
 status: backfilling
 run: 53193034973
-worker: 53222282180
+rerun: true
 notes: |
-  Run 52996943619 attempt 2 reran every build job. Five of the six passed:
-  cp312, cp313 and cp314 manylinux, and cp313 and cp314 musllinux. So the
-  musl fix from cfd54159d works. Only cp312-musllinux (job 164201629686,
-  runner riscv-runner-ci-9c4lr0aax) failed: timeout-minutes 1440 stopped it
-  ("exceeded the maximum execution time of 24h0m0s"). Its "Build wheels"
-  step logged nothing after "Compiling tower-cmd v0.3.75" at
-  2026-12-31T22:43Z. On the cp313 and cp314 musllinux jobs, that crate took
-  about 7 min, and their whole build took about 202 min. So the job looks
-  like a stalled build, not a slow one. In attempt 1 the same leg died
-  after 68 min with a crash of the runner agent (glibc pthread_mutex
-  assertion).
+  Run 53193034973 (attempt 1, on c3a4cfa02 with timeout-minutes 2880): the
+  four cp312/cp313/cp314 manylinux jobs and cp313-musllinux passed. Two jobs
+  were cancelled at the same second, 2027-01-02T00:18:28Z, about 3 h 50 min
+  into "Build wheels" and far below the 2880 min limit. Both were still
+  making progress, with no build error:
+  - cp312-musllinux (job 164722661588, runner riscv-runner-ci-btgnow1m8)
+    had gone past tower-cmd and was on "Compiling tower v0.3.75" since
+    23:48Z. So it got past the point where it stalled in run 52996943619,
+    and the earlier theory of a cp312-only hang looks wrong.
+  - cp314-musllinux (job 164722661621, runner riscv-runner-ci-fbd5whx3a)
+    was on "Compiling tower-cmd v0.3.75" since 23:45Z.
+  Both logs end with "##[error]The operation was canceled." and nothing
+  else. Two jobs on two runners stopped at the same moment, and the
+  orchestrator cancels only worker runs that never started, never builds.
+  So the cause is outside the build: an external cancel or a runner-side
+  stop. I judge it a runner flake and set rerun: true. No commit. Nothing
+  was run locally: there is no build error to reproduce.
 
-  Fix in this commit ("tower: fix build"): per the timeout ladder,
-  timeout-minutes of build_wheels goes from 1440 to 2880. I only checked
-  that the YAML parses. No local build.
+  Earlier fixes: cfd54159d (build musllinux for the musl target in the
+  musllinux_1_2 image, tested by run 52996943619, which fixed it) and
+  c3a4cfa02 (timeout-minutes 1440 -> 2880 after cp312-musllinux hit 24 h).
+  In this run the passing musllinux job took about 3 h 5 min. The slow
+  steps are duckdb (about 2 h of C++ for its bundled build script), then
+  tower-cmd and tower.
 
-  Next: if cp312-musllinux stalls again at the same point, or times out at
-  2880, it is needs-maintainer. The same stall on cp312 alone, on three
-  different runners, would point to a real hang in rustc/musl for that
-  leg. It would not be a lack of time.
+  Next: if the rerun of the two musllinux jobs is cancelled again, or they
+  stall for hours with no output, that is deterministic and needs a
+  maintainer to look at the runners or the musl build. If they go red with
+  a compiler error, reproduce it in the musllinux_1_2 image under QEMU.
