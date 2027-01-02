@@ -1,0 +1,181 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://github.com/parsanol/parsanol-py/blob/9d8ff007706e8bbb1f6309c1e1ed0baa122fed27/.github/workflows/wheels.yml
+name: Build parsanol wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/parsanol.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-parsanol.yml'
+      - 'docs/packages/parsanol.yaml'
+      - 'patches/parsanol/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: parsanol
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build parsanol ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      PARSANOL_VERSION: ${{ matrix.version }}
+      PYTHON: ${{ matrix.python }}
+      WHEEL_TAG: ${{ matrix.wheel-tag }}
+      ABI3_FLOOR: ${{ matrix.abi3-floor }}
+      IMAGE: ${{ matrix.platform == 'musllinux' && 'quay.io/pypa/musllinux_1_2_riscv64' || 'quay.io/pypa/manylinux_2_39_riscv64' }}
+      PLATFORM_TAG: ${{ matrix.platform == 'musllinux' && 'musllinux_1_2_riscv64' || 'manylinux_2_39_riscv64' }}
+      PARSANOL_MUSL: ${{ matrix.platform == 'musllinux' && '1' || '0' }}
+
+    steps:
+      - name: Checkout parsanol-py
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: parsanol/parsanol-py
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Upstream pushes no git tag: a release is the last first-parent commit declaring its version before its PyPI upload.
+      - name: Check out the commit of parsanol ${{ env.PARSANOL_VERSION }}
+        run: |
+          set -euo pipefail
+          uploaded=$(curl -fsSL --retry 5 "https://pypi.org/pypi/parsanol/${PARSANOL_VERSION}/json" \
+            | python3 -c 'import json, sys; print(min(f["upload_time_iso_8601"] for f in json.load(sys.stdin)["urls"]))')
+          ref=
+          for sha in $(git rev-list --first-parent --before="$uploaded" HEAD); do
+            if git show "$sha:pyproject.toml" | grep -qx "version = \"${PARSANOL_VERSION}\""; then
+              ref=$sha
+              break
+            fi
+          done
+          if [ -z "$ref" ]; then
+            echo "::error::no commit before ${uploaded} declares version ${PARSANOL_VERSION}"
+            exit 1
+          fi
+          git checkout --quiet "$ref"
+          git submodule update --init --recursive --depth 1
+          echo "parsanol ${PARSANOL_VERSION} (uploaded ${uploaded}) is parsanol-py@${ref}, engine parsanol-rs@$(cat parsanol-rs-version.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Checkout patches
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for patch in python-wheels/patches/parsanol/"${PARSANOL_VERSION}"/*.patch; do
+            echo "Applying $patch"
+            git apply "$patch"
+          done
+          rm -rf python-wheels
+
+      - name: Vendor, build, and retag inside the build container
+        run: |
+          docker run --rm \
+            -e PYTHON -e WHEEL_TAG -e ABI3_FLOOR -e PLATFORM_TAG -e PARSANOL_MUSL \
+            -v "$PWD":/io -w /io \
+            "$IMAGE" \
+            bash -c '
+              set -euo pipefail
+              export PATH=/opt/python/${PYTHON}-${PYTHON}/bin:$PATH
+              bash scripts/vendor_engine.sh
+              cfg=$(grep -rlx --include=output --include=stdout "cargo:rustc-cfg=Py_LIMITED_API" ext/parsanol_native/target | grep /pyo3-ffi | head -n 1)
+              grep "^cargo:rustc-cfg=Py_" "$cfg"
+              grep -qx "cargo:rustc-cfg=Py_3_${ABI3_FLOOR#3.}" "$cfg"
+              if grep -qx "cargo:rustc-cfg=Py_3_$((${ABI3_FLOOR#3.} + 1))" "$cfg"; then exit 1; fi
+              cp tmp/engine/LICENSE LICENSE.parsanol-rs
+              python3 -m pip install -U pip wheel
+              python3 -m pip wheel . --no-deps -w dist
+              python3 scripts/retag_wheel.py dist/*.whl "${WHEEL_TAG%%-*}" "${WHEEL_TAG#*-}" "$PLATFORM_TAG"
+            '
+
+      - name: Verify the wheel ships the riscv64 engine and binding
+        run: |
+          set -euo pipefail
+          ls dist
+          python3 - "dist/parsanol-${PARSANOL_VERSION}-${WHEEL_TAG}-${PLATFORM_TAG}.whl" <<'EOF'
+          import struct, sys, zipfile
+          wheel = zipfile.ZipFile(sys.argv[1])
+          names = wheel.namelist()
+          for so in ("parsanol/lib/libparsanol.so", "parsanol/_native.abi3.so"):
+              header = wheel.read(so)[:20]
+              assert header[:4] == b"\x7fELF" and struct.unpack("<H", header[18:20])[0] == 243, so
+          assert any(n.endswith(".dist-info/licenses/LICENSE.parsanol-rs") for n in names), names
+          meta = next(n for n in names if n.endswith(".dist-info/WHEEL"))
+          assert "Root-Is-Purelib: false" in wheel.read(meta).decode(), meta
+          print(sys.argv[1], "OK")
+          EOF
+
+      - name: Test the wheel in the build container
+        run: |
+          docker run --rm \
+            -e PYTHON \
+            -v "$PWD":/io -w /io \
+            "$IMAGE" \
+            bash -c '
+              set -euo pipefail
+              export PATH=/opt/python/${PYTHON}-${PYTHON}/bin:$PATH
+              python3 -m pip install -U pip pytest
+              python3 -m pip install dist/*.whl
+              python3 -c "import parsanol._native as n, parsanol; assert \"site-packages\" in n.__file__, n.__file__; print(n.__file__)"
+              PARSANOL_CORPUS_DIR=/io/parsanol-rs/corpus/conformance \
+                python3 -m pytest tests -q
+            '
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: parsanol-${{ env.PARSANOL_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish parsanol ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: parsanol
+      version: ${{ matrix.version }}

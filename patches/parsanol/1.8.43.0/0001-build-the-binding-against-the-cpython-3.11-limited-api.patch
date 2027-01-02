@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 1 Jan 2027 22:10:45 +0000
+Subject: [PATCH] build the PyO3 binding against the CPython 3.11 limited API
+
+RISE distributes CPython 3.11 and newer only, and an abi3 wheel tag is an
+installation promise: an older ABI3 floor is never renamed, it is rebuilt
+against the 3.11 limited API. Upstream builds the binding with PyO3's
+abi3-py39 feature and tags every wheel cp39-abi3. Switching the feature to
+abi3-py311 makes pyo3-build-config configure Py_LIMITED_API for 3.11, so
+the wheel can honestly be tagged cp311-abi3. The source needs no change:
+the calls that joined the stable ABI after 3.9 are already resolved at
+runtime.
+
+Upstream-Status: Inappropriate [RISE CPython 3.11 distribution floor; upstream supports 3.9]
+---
+ ext/parsanol_native/Cargo.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ext/parsanol_native/Cargo.toml b/ext/parsanol_native/Cargo.toml
+index 7d64820..38e2a1f 100644
+--- a/ext/parsanol_native/Cargo.toml
++++ b/ext/parsanol_native/Cargo.toml
+@@ -28,7 +28,7 @@ pyo3-build-config = "0.30.1"
+ # lock detaches from the interpreter while blocking, so a free-threaded
+ # CPython global synchronization event never waits on a thread parked on a
+ # std mutex (pyo3::sync::MutexExt).
+-pyo3 = { version = "0.30.1", features = ["extension-module", "abi3-py39", "parking_lot"] }
++pyo3 = { version = "0.30.1", features = ["extension-module", "abi3-py311", "parking_lot"] }
+ parsanol = { path = "../../tmp/engine/parsanol" }
+ parking_lot = "0.12"
+ 
+-- 
+2.56.1
+
