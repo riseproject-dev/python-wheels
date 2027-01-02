@@ -134,7 +134,9 @@ jobs:
 
       - name: The wheel, the cross-library tests and host/python
         if: matrix.platform == 'manylinux'
-        run: PYTHON="$(uv python find ${{ matrix.python-version }})" bash test-wheel.sh
+        run: |
+          uv python install ${{ matrix.python-version }}
+          PYTHON="$(uv python find ${{ matrix.python-version }})" bash test-wheel.sh
 
       - name: The wheel, the cross-library tests and host/python, in a musl Python
         if: matrix.platform == 'musllinux'
