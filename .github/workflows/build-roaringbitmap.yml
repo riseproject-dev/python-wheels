@@ -54,6 +54,10 @@ jobs:
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-environment-linux: ROARINGBITMAP_BUILD_WHEEL=1
+      # Upstream's test-command names {project}/tests, but the reusable
+      # workflow builds from package-dir roaringbitmap, so {project} is the
+      # parent directory: point it at {package} (gotcha 5).
+      cibw-test-command: python -m pytest {package}/tests/unittests.py
 
   publish:
     name: Publish roaringbitmap ${{ matrix.version }}
