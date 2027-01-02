@@ -1,26 +1,22 @@
 status: backfilling
-run: 53262516869
-worker: 53268005513
+run: null
 notes: |
-  Run 53238323468 (attempt 1): both legs built the wheel, then failed in the
-  test step at `pip install numpy` ("No matching distribution found for
-  numpy"). cibw-environment-linux (PIP_ONLY_BINARY=numpy) is
-  CIBW_ENVIRONMENT_LINUX, which replaces the CIBW_ENVIRONMENT that carries the
-  RISE index, so pip only looked at PyPI. The abi3 leg also built
-  cp310-abi3 on CPython 3.10, below the floor, while the package file
-  declares 3.11-abi3.
-  Fix (local "tcod: fix build" commit, the first for tcod): the RISE index is
-  added to cibw-environment-linux. patches/tcod/<v>/0001 for 21.2.1 to 21.2.5
-  raises Py_LIMITED_API, py_limited_api and requires-python to 3.11, and the
-  abi3 leg builds on cp311 (cp311-* to cp314-*). SETUPTOOLS_SCM_PRETEND_VERSION_FOR_TCOD
-  pins the version of the patched tree (gotcha 31), so checkout-fetch-depth: 0
-  is dropped.
-  Local check: porting-agent ubuntu-24.04-riscv@sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5,
-  cibuildwheel 4.2.0 on 21.2.5 with the workflow's settings, in
-  manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21.
-  It produced cp311-abi3 (abi3audit baseline 3.11) and cp314t wheels, and
-  `import tcod.context` passed on cp311, cp312, cp313, cp314 and cp314t with
-  RISE numpy. It exited 0 after about an hour under QEMU.
-  Next: the orchestrator dispatches 21.2.5 on main. If it fails, read the
-  test step first. The other pending versions (21.2.1 to 21.2.4) use the same
-  workflow and their own copy of the patch.
+  Run 53262516869 (attempt 1), the first test of fix ef300b783: the
+  manylinux half of both jobs passed. The cp311-abi3 wheel built with
+  Py_LIMITED_API 3.11 and `import tcod.context` passed on cp311 to cp314
+  with RISE numpy, and cp314t built and tested too. Each job then failed
+  because cibw-build "cp311-* ... cp314-*" and "cp314t-*" also select the
+  musllinux identifiers. The dnf before-all exited 127 in the Alpine
+  musllinux_1_2_riscv64 image. The earlier numpy or floor problem did not
+  recur. This is a new cause.
+  Fix (local "tcod: fix build" commit, the second for tcod): each leg
+  selects only its manylinux identifiers
+  (cp311..cp314-manylinux_riscv64, cp314t-manylinux_riscv64), which
+  matches the manylinux-only targets of docs/packages/tcod.yaml.
+  Local check: porting-agent ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26.
+  cibuildwheel 4.2.0 --print-build-identifiers on patched 21.2.5 lists
+  the musllinux identifiers with the old selections and only the manylinux
+  ones with the new selections. The check took about 2 minutes. The YAML parses.
+  Next: the orchestrator dispatches 21.2.5 on main. Both manylinux legs
+  already passed, so the publish job is the next thing to watch. 21.2.1 to
+  21.2.4 share the workflow.
