@@ -1,3 +1,18 @@
 status: backfilling
-run: 53239616041
-worker: 53262384377
+run: null
+notes: |
+  Run 53239616041 (attempt 1): cp311-cp314 build_wheels jobs failed in Test
+  wheel with SIGILL in test-py-vtp.py and test-py-pvd.py. 8.8.0 builds against
+  OpenGeode 20.10.3, whose superbuild links zlib-ng 2.2.1 with RVV kernels
+  that the runners do not execute (gotchas 272/279). The libz.a in that run's
+  OpenGeode package had 23 RVV symbols. The cp315 job was a runner flake: the
+  runner agent aborted in Compile with a glibc pthread_mutex_lock assertion.
+  Fix (one local "opengeode-io: fix build" commit): copy the 8.9.0 patch
+  0001-zlib-build-zlib-ng-without-RVV.patch (WITH_RVV=OFF), which made 8.9.0
+  green, to patches/opengeode-io/8.8.0/opengeode/.
+  Local check in porting-agent ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  under QEMU: the patch applies to OpenGeode v20.10.3. The workflow's cmake
+  configure plus the zlib target took 76 s, gave WITH_RVV:BOOL=OFF and a
+  libz.a with 0 RVV symbols. QEMU cannot reproduce the SIGILL itself.
+  Next: the new build on main. If Test wheel still SIGILLs, look for another
+  RVV user in the OpenGeode or OpenGeode-IO superbuild (gotcha 279).
