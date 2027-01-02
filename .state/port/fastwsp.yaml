@@ -1,5 +1,6 @@
 status: porting
 version: 0.9.24
+worker: 53233703393
 notes: |
   Genuine riscv64 gap. fastwsp 0.9.24 (latest on PyPI) ships cp311-abi3 wheels
   for manylinux2014 x86_64/aarch64, musllinux_1_2 x86_64/aarch64, macOS and
