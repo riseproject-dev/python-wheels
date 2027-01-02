@@ -3,5 +3,10 @@ source-code: https://github.com/sponge-b0b/arid
 license: MIT OR Apache-2.0
 versions:
 - version: 2.2.4
+  tag: arid-v2.2.4-20270102070718
   files:
   - python: 3.11:manylinux
+    filename: arid-2.2.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 14de353f7097ab135d5efe5206d560c16ae8291f739dcb782d8848c73faa3177
+    platform: manylinux
+    requires-python: '>=3.8'
