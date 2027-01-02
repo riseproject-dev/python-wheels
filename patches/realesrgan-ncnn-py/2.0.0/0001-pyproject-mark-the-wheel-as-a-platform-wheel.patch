@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 2 Jan 2027 06:53:51 +0000
+Subject: [PATCH] pyproject: mark the wheel as a platform wheel
+
+The compiled realesrgan_ncnn_vulkan_wrapper extension is built by CMake
+and copied into the package before `pdm build`, so pdm-backend never
+sees an extension and treats the project as pure Python. The release
+workflow then forces the interpreter and platform halves of the tag by
+hand (`--python-tag=cpXY --plat-name=manylinux1_x86_64`), which yields
+`cpXY-none-<plat>` wheels with `Root-Is-Purelib: true` around an
+interpreter-specific `.so`.
+
+Declaring `is-purelib = false` makes pdm-backend take the tag from the
+running interpreter, `cpXY-cpXY-linux_<arch>`, and write
+`Root-Is-Purelib: false`, so `auditwheel repair` can retag it for the
+build container.
+
+Upstream-Status: Inappropriate [upstream repository is archived and read-only]
+---
+ pyproject.toml | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 86d47aa..ffbc466 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -38,6 +38,9 @@ ignore_missing_imports = true
+ strict = true
+ warn_return_any = false
+ 
++[tool.pdm.build]
++is-purelib = false
++
+ [tool.pdm.dev-dependencies]
+ lint = [
+   "pre-commit",
+-- 
+2.56.1
+
