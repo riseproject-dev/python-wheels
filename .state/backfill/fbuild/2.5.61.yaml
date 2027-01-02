@@ -1,34 +1,31 @@
 status: backfilling
-run: 53206595257
-worker: 53224785666
+run: null
 notes: |
-  Run 53165476787 (attempt 1), job 164635480885 "Build fbuild 2.5.61
-  manylinux_riscv64", failed at "Patch fbuild source":
-  `error: patch failed: Cargo.toml:205`. Upstream rewrote the end of its
-  Cargo.toml, which the [patch.crates-io] hunks used as context. First
-  fix for this version; no earlier `fbuild: fix build` commit.
+  Run 53206595257 (attempt 1), which tested the first fix (dd351ed85,
+  patch refresh, vendored kernal-api, `fbuild -V`): build job 164765805302
+  and the Python 3.11 test passed. Publish job 164822451874 failed in
+  validation: "fbuild-2.5.61-cp310-abi3-manylinux_2_39_riscv64.whl targets
+  3.10-abi3:manylinux, below the RISE CPython 3.11 floor". This is a new
+  problem. The first fix's problem is solved. Cause: upstream's workspace
+  Cargo.toml sets pyo3 `abi3-py310`, and ci/publish.py hard-codes the
+  `cp310-abi3` tag.
 
   Local `fbuild: fix build` commit:
-  - 0002 (crash-context) and 0004 (protoc-bin-vendored shim) refreshed
-    onto 2.5.61's Cargo.toml; 0003 (crash-handler 0.6.3) removed, since
-    2.5.61 locks crash-handler 0.7.0 only.
-  - New: kernal-api 0.1.48 (snapshot feature, via zccache and fbuild-core)
-    fails on riscv64 with E0425 `ArchUnwinder` because framehop 0.16 only
-    unwinds x86_64/aarch64. The new workflow step "Vendor riscv64-fixed
-    kernal-api" runs only when patches/fbuild/<v>/kernal-api-riscv64-unwinder.patch
-    exists: it downloads the locked crate, checks its Cargo.lock sha256,
-    and patches it into vendor/kernal-api. 0005 wires it in via
-    [patch.crates-io].
-  - Test step: `fbuild -V` instead of `fbuild --version`. In 2.5.61 the
-    long form prints "2.5.61+git.<id>".
+  - New patches/fbuild/2.5.61/0006-build-abi3-extension-for-cpython-3.11.patch
+    (Inappropriate): pyo3 abi3-py311, `cp311-abi3` tag in ci/publish.py,
+    requires-python >=3.11.
+  - test_wheel "Install wheel" checks that the artifact is named with the
+    matrix's `wheel-tag`, before installing it.
 
-  Local check, quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420
-  under QEMU, with the workflow's steps run verbatim on a fresh v2.5.61:
-  patch and vendor steps pass; `cargo build --release -p fbuild-cli
-  -p fbuild-daemon` finished in 215m44s; `fbuild -V` = "fbuild 2.5.61".
-  The fbuild-python extension build, wheel assembly and test job were not
-  reached locally. The run was stopped for time.
+  Local check, quay.io/pypa/manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21
+  under QEMU, on a fresh v2.5.61 with the workflow's patch and vendor steps.
+  The fbuild-python extension build (71m27s) used the CLI/daemon binaries
+  from the run's artifact, since only fbuild-python uses pyo3. Wheel
+  fbuild-2.5.61-cp311-abi3-manylinux_2_39_riscv64.whl: auditwheel OK;
+  it installs and imports on cp311; `fbuild -V` = "fbuild 2.5.61";
+  `pipeline publish --validate-only` passes. The old wheel fails that
+  check with the CI error.
 
-  Next: if the new run fails in the fbuild-python extension build or
-  later, repair from its log. The other declared versions (2.5.50-2.5.60
-  share these patches) will need the same refresh when they are built.
+  Next: if the new run fails, repair from its log. The other declared
+  versions (2.5.21-2.5.60) all carry abi3-py310/cp310-abi3 upstream. Each
+  needs 0006, plus the 0002/0004 refresh, when it is built.
