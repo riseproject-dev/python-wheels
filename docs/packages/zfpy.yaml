@@ -3,9 +3,23 @@ source-code: https://github.com/da-wad/zfp
 license: BSD-3-Clause
 versions:
 - version: 1.0.1.post0
+  tag: zfpy-v1.0.1.post0-20270102032302
   files:
   - python: 3.11:manylinux
+    filename: zfpy-1.0.1.post0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8665daf37e2571b7573fa3f72eb34464fd70e879d7554f6c7b608b65294d9b97
   - python: 3.12:manylinux
+    filename: zfpy-1.0.1.post0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0002026455524fb90399c3d1c5e8f1ff9263d80f89246456e7272db0e38d8ec6
   - python: 3.13:manylinux
+    filename: zfpy-1.0.1.post0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2ffa0d4949d074b0a16563818a26de036188034bc4c278b4b818c2c4fa8934b5
   - python: 3.14:manylinux
+    filename: zfpy-1.0.1.post0-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e1183c42fa476028422e279633a24ff016a527672e25bdb5f371c3d39bc1cefe
   - python: 3.15:manylinux
+    filename: zfpy-1.0.1.post0-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0ab1b905b8e0254c70d01e541553b9555d448a974259d9032fc566759d2bcf65
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
