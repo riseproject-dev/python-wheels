@@ -1,3 +1,35 @@
-status: backfilling
+status: blocked-on-dependency
 run: 53241519461
-worker: 53270167259
+blocked_on:
+- passagemath-ntl==10.8.16
+- passagemath-modules==10.8.16
+notes: |
+  Run 53241519461 (attempt 1, on main at 1d7f85851): all ten build jobs
+  failed after 2 to 4.5 h in "Building wheel", the same way. The build
+  requirements pin passagemath-ntl ~= 10.8.16.0 and passagemath-modules
+  ~= 10.8.16.0. Neither has a riscv64 wheel of 10.8.16 on PyPI or on
+  pypi.riseproject.dev: both are declared in docs/packages/ on main and
+  still pending. pip therefore built both from their sdists inside the
+  isolated build env. passagemath-modules built, which took most of the
+  job. passagemath-ntl failed in sage/rings/polynomial/evaluation_ntl.cpp:
+  "fatal error: mpfi.h: No such file or directory". Every job log shows
+  "Downloading passagemath_ntl-10.8.16.tar.gz", "Failed to build
+  passagemath-ntl" and the mpfi.h error, e.g. job 164877751052
+  (cp314-manylinux). 10.8.17 built green with the same workflow because
+  passagemath-ntl and passagemath-modules 10.8.17 were already published
+  on RISE.
+
+  The defect is not in this package's workflow or patches. This build
+  needs the published riscv64 wheels of its sibling packages, as 10.8.17
+  did. No fix commit. No local run: the cause is clear from the CI logs.
+  No earlier "passagemath-flint: fix build" commit.
+
+  The backfill builds of both dependencies were in progress when this was
+  written: passagemath-ntl 10.8.16 run 53240595772 and passagemath-modules
+  10.8.16 run 53268137830.
+
+  Next: once both are published for all ten targets (cp311 to cp314 and
+  cp314t, manylinux and musllinux), the orchestrator returns this version
+  to backfilling and dispatches a new build. If passagemath-ntl 10.8.16's
+  own build fails on the same mpfi.h error, fix that in the passagemath-ntl
+  workflow, not here.
