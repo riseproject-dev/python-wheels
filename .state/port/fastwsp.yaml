@@ -1,45 +1,35 @@
 status: porting
 version: 0.9.24
-run: 53250225842
-worker: 53270178746
+run: null
 notes: |
-  Genuine riscv64 gap, the triage holds: fastwsp 0.9.24 (still the latest on
-  PyPI) ships cp311-abi3 wheels for x86_64/aarch64 manylinux and musllinux,
-  none for riscv64; pypi.riseproject.dev has no fastwsp (404). No runtime
-  dependencies. No pull request existed before this iteration.
+  Triage holds: fastwsp 0.9.24 ships cp311-abi3 wheels for x86_64/aarch64
+  manylinux and musllinux, none for riscv64; pypi.riseproject.dev has no
+  fastwsp. No runtime dependencies. PyPI's latest is now 0.9.25, which main
+  declares; it is built on main after the merge. PR #6743 (draft), no review
+  comments.
 
-  Port: local package/fastwsp adds .github/workflows/build-fastwsp.yml,
-  based on upstream's platforms.yml `wheels` job. Setup matrix rows for
-  0.9.24: cp311-abi3 manylinux and musllinux. maturin-action in lib/python
-  with --release --locked, in the manylinux_2_39 / musllinux_1_2 riscv64
-  images; upstream's `tools/platform.sh rust out $MUSL` runs on the runner
-  (the musl target built with +crt-static); the Python half is the wheel
-  install, `unittest discover -s tests` and tools/host.sh python (the musl
-  half in the musllinux image on cp311). Skipped: the regress/timing/memory
-  comparison against the previous release, which has no riscv64 wheel.
-  The musllinux wheel vendors libgcc_s, so a gpl_sources job (gcc) feeds
-  the publish. No patches.
+  Build 53250225842 (attempt 1) on 3d44a152a failed twice:
+  - manylinux, "The wheel, the cross-library tests and host/python": setup-uv
+    v10 with python-version only sets UV_PYTHON, so `uv python find 3.11`
+    found nothing and the script ran an empty $PYTHON. Reproduced in the
+    porting image (uv 0.14.0, same error); `uv python install 3.11` first
+    gives cpython-3.11.18-linux-riscv64gc-gnu. Fixed by commit "fastwsp:
+    install the test interpreter before looking it up". The Rust step passed
+    on manylinux (lib tests, seed sweep, identity, timing, memory).
+  - musllinux, Rust step: the static musl debug `--lib` test binary died with
+    SIGSEGV after 233 of 1051 tests (in flight: ground::lp::strict_tests and
+    ground::lp::tests). Not reproduced: the same static +crt-static musl
+    binary passed 1051/1051 in the porting image under QEMU (4 threads, 25
+    min, build 9 min), and ground::lp::strict_tests passed serially too.
+    The crate is #![forbid(unsafe_code)]. Taken as a runner flake; the new
+    head commit gets a new build, which reruns it.
 
-  Local (QEMU, porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26;
-  build images musllinux_1_2_riscv64@sha256:eba51a6a58e972a724d54b739b1b04a54f81b1b4272ae2d007d670735b118011,
-  manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21),
-  120-minute budget spent:
-  - musllinux wheel built in 33 min: fastwsp-0.9.24-cp311-abi3-musllinux_1_2_riscv64.whl,
-    fastwsp/_fastwsp.abi3.so + fastwsp.libs/libgcc_s, LICENSE and NOTICE;
-    the workflow's Check wheel step passes. Its tests/ run passed about 150
-    of 1411 tests in 75 min with no failure before it was stopped.
-  - manylinux wheel built in 40 min: ..._manylinux_2_39_riscv64.whl, check
-    passes, installs and imports on cp311. host/python: 19 of 20 passed;
-    test_the_memory_a_call_grows_stays_and_the_next_call_begins_from_it
-    saw peak RSS grow 2 MiB between calls (limit 1 MiB). It reads
-    ru_maxrss, which under qemu-user includes the emulator's translation
-    cache, so it is taken as an emulation artifact; CI on native riscv64
-    decides.
-  - A static musl `cargo test --target riscv64gc-unknown-linux-musl` with
-    +crt-static links and runs on the glibc porting image.
-  Left to CI: the Rust half (tests, seed sweep, identity, timing, memory),
-  the full tests/ suite on both platforms, and the musl host/python run.
+  Local image: ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26.
+  Earlier iteration: both wheels built locally and passed the Check wheel
+  step; host/python memory test saw 2 MiB RSS growth under qemu-user (limit
+  1 MiB), taken as an emulation artifact.
 
-  Next: if the host/python memory test fails on the riscv64 runner too,
-  look at the size of the page step there before touching anything.
+  Next: if the musl SIGSEGV recurs, compare which tests were in flight; if it
+  is the same test each time, run that test serially on the runner (debug
+  stack depth vs the 2 MiB test thread) before touching anything. If the
+  host/python memory test fails natively, look at the page step there.
