@@ -1,3 +1,22 @@
 status: backfilling
-run: 53210817870
-worker: 53222274510
+run: null
+notes: |
+  Run 53210817870 (attempt 1): all 7 build jobs (cp311 to cp315t manylinux)
+  failed in the cibuildwheel test step, e.g. job 164779088707 (cp311) after
+  about 34 minutes. `import pydivsufsort` stopped with StopIteration in
+  dll.py because the wheel had no libdivsufsort*.so.
+  Cause: before-all copied the libraries to {project}/pydivsufsort/.
+  _build-cibuildwheel.yml does not prefix a path that already starts with
+  {project}/pydivsufsort, so the copy went to the project root and not to
+  the package directory. No earlier "pydivsufsort: fix build" commit exists.
+  This package has never been published: 0.0.20, 0.0.21 and 0.0.22 share the
+  cause.
+  Fix (local commit "pydivsufsort: fix build"): the destination is now
+  {project}/pydivsufsort/pydivsufsort/.
+  Local check, in quay.io/pypa/manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21
+  under QEMU (14 minutes). The old path reproduced the missing libraries.
+  With the new path, the cp313 wheel after auditwheel contains the
+  libraries and both licences, and `pytest tests` passed 27 tests.
+  Next: the orchestrator dispatches a new build of 0.0.23. If it fails, read
+  the new run. Only cp313 was built locally: the free-threaded targets
+  (cp314t, cp315t) were not checked.
