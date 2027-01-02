@@ -1,18 +1,18 @@
 ## Pipeline
 
 **75.9 %** of packages ported\
-**12.22 %** of declared versions published
+**12.23 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1736 of 2288 packages ported
-- 1653 of 13529 declared versions published
-- 11858 versions of 1618 packages pending, which would queue 48426 riscv64 jobs
+- 1654 of 13529 declared versions published
+- 11857 versions of 1617 packages pending, which would queue 48416 riscv64 jobs
 
 State files:
 
 - **Needs you:** 14 needs-maintainer
-- **Moving:** 88 triaged, 31 backfilling, 8 porting
+- **Moving:** 88 triaged, 30 backfilling, 8 porting
 - **Waiting:** 161 blocked, 92 blocked-on-dependency
 - **Closed:** 359 parked, 242 no-gap, 18 not-applicable
 
@@ -20,6 +20,7 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
+| [robust-laplacian:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/robust-laplacian.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [blochsim:0.0.37](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blochsim.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53137570486) |  | [#6710](https://github.com/riseproject-dev/python-wheels/pull/6710) |  |
 | [bool-hybrid-array:9.13.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bool-hybrid-array.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53148262029) |  | [#6706](https://github.com/riseproject-dev/python-wheels/pull/6706) |  |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
@@ -46,17 +47,16 @@ State files:
 | [pyside6-qtads:5.1.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-qtads/5.1.1.1.yaml) | backfilling |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53218508775) |  |  | rerun waits for room |
 | [pyvalhalla:3.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyvalhalla/3.9.3.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53233451677) |  |  |  |
 | [ray:2.59.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ray/2.59.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53153712634) |  |  |  |
-| [robust-laplacian:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/robust-laplacian/1.1.0.yaml) | backfilling | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/53231880875) |  |  |  |
-| [rs1090:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/rs1090/0.9.0.yaml) | backfilling | 7 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53233789887) |  |  |  |
+| [rs1090:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/rs1090/0.9.0.yaml) | backfilling | 6 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53233789887) |  |  |  |
 | [scikit-surprise:1.1.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/scikit-surprise/1.1.5.yaml) | backfilling | 5 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53236903983) |  |  |  |
 | [shap:0.55.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/shap/0.55.0.yaml) | backfilling | 7 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53238759154) |  |  |  |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/shiboken6-generator/6.12.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53237997871) |  |  |  |
 | [stretchable:1.1.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/stretchable/1.1.8.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53238309588) |  |  |  |
-| [surrealdb:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/surrealdb/2.0.0.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53238315882) |  |  |  |
-| [tcod:21.2.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/tcod/21.2.5.yaml) | backfilling | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53238323468) |  |  |  |
+| [surrealdb:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/surrealdb/2.0.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53238315882) |  |  |  |
+| [tcod:21.2.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/tcod/21.2.5.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53238323468) |  |  |  |
 | [torchft:0.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/torchft/0.2.0.yaml) | backfilling | 3 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53238562181) |  |  |  |
 | [tower:0.3.75](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/tower/0.3.75.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53193034973) |  |  |  |
-| [zccache:1.15.29](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zccache/1.15.29.yaml) | backfilling |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53238565448) |  |  | worker launched |
+| [zccache:1.15.29](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zccache/1.15.29.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/53238565448) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/53238877450) |  |  |
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zfpy/1.0.1.post0.yaml) | backfilling | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53238568797) |  |  |  |
 | [arid:2.2.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/arid.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53238247699) |  |  |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53140057706) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
