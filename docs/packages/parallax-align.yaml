@@ -217,3 +217,8 @@ versions:
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
+- version: 2.1.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
