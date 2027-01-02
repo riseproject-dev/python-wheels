@@ -1,5 +1,6 @@
 status: porting
 version: 2.8.8.1
+worker: 53266421028
 notes: |
   Genuine gap. pynauty 2.8.8.1 (latest on PyPI, 2024-06-06) ships one binary
   wheel, cp312-cp312-manylinux_2_39_x86_64, plus an sdist. No riscv64 wheel on
