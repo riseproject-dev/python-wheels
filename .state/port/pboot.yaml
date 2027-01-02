@@ -1,5 +1,6 @@
 status: porting
 version: 7.0.7
+worker: 53273214957
 notes: |
   Genuine riscv64 gap. pboot 7.0.7 (latest on PyPI, 2026-12-25) ships compiled
   cp310-cp315/cp314t/cp315t and pp311 wheels for manylinux and musllinux on

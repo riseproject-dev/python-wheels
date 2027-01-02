@@ -1,5 +1,6 @@
 status: porting
 version: 0.5.0
+worker: 53273218406
 notes: |
   Gap: PyPI 0.5.0 (latest, 2024-12-13) ships compiled cp39-cp313 wheels for
   manylinux/musllinux x86_64 and aarch64 plus macOS, and an sdist; no
