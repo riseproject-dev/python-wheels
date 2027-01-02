@@ -76,9 +76,18 @@ jobs:
       # assertion failed: mutex->__data.__owner == 0" from rustc or with the
       # runner losing communication; this caps rustc's parallel LLVM threads
       # and peak memory (see gotcha 421 and gotcha 458).
-      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" PROTOC_INCLUDE=/usr/include CARGO_BUILD_JOBS=2 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1"
+      # CIBW_ENVIRONMENT_LINUX replaces the reusable workflow's CIBW_ENVIRONMENT,
+      # so the registry index has to be repeated here: the test step installs
+      # torch, which has riscv64 wheels only on pypi.riseproject.dev.
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" PROTOC_INCLUDE=/usr/include PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple CARGO_BUILD_JOBS=2 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1"
+      # torchft 0.2.0 asks for opentelemetry-sdk>=1.39.0 and imports
+      # opentelemetry.sdk._logs.LoggingHandler, which opentelemetry-sdk 1.46.0
+      # removed (upstream's later otel.py no longer imports it). The
+      # constraint, written before the test venv installs the wheel, keeps the
+      # test environment on the last release that has it.
+      cibw-before-test-linux: 'echo "opentelemetry-sdk<1.46" > /tmp/torchft-test-constraints.txt'
       # The integ tests run 2-3 replicas per process; one intra-op thread each keeps them within the 4-core runner.
-      cibw-test-environment-linux: "PIP_ONLY_BINARY=numpy,torch OMP_NUM_THREADS=1"
+      cibw-test-environment-linux: "PIP_ONLY_BINARY=numpy,torch PIP_CONSTRAINT=/tmp/torchft-test-constraints.txt OMP_NUM_THREADS=1"
       cibw-test-requires: "pytest==8.3.4 pytest-timeout pytest-rerunfailures parameterized numpy"
       # Mirrors upstream's own cpu-runner test leg (pytest -v --reruns 3
       # --reruns-delay 5). diloco_regression_test.py resolves its golden
