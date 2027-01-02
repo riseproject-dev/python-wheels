@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.5.0
 notes: |
   Gap: unrar2-cffi 0.5.0 (latest on PyPI, requires-python >=3.10,<3.15) ships
