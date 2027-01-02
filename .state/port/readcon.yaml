@@ -1,37 +1,30 @@
 status: porting
 version: 0.29.0
-run: 53245690661
-worker: 53262390882
+run: null
 notes: |
-  Triage holds: readcon 0.29.0 is PyPI latest (2027-01-01), no riscv64 or musllinux wheel upstream,
-  pypi.riseproject.dev/simple/readcon/ 404, no PR or package/readcon branch before this run.
-  Committed .github/workflows/build-readcon.yml on package/readcon (no patches, package YAML
-  untouched): _build-cibuildwheel.yml from the v0.29.0 checkout (fetch-depth 0 + tags, as
-  upstream's ci_python.yml), rustup 1.91.1 (upstream pin), RUSTFLAGS -fuse-ld=bfd, pyproject
-  default features python,zstd,mimalloc-allocator (matches the upstream x86_64 wheel, which has
-  mi_ and ZSTD symbols). before-all dnf installs zstd and clang (tests shell out to them).
-  Tests: upstream tests/python from the checkout with pytest numpy ase chemfiles cogapp towncrier
-  and ./ase-readcon. MDAnalysis/gemmi/h5py/zstandard/snakemake left out (riscv64 wheels missing
-  for some rows: MDAnalysis cp312-314 only, immutables no cp314+, h5py no 3.15, zstandard no t/3.15).
-
-  Local run (porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
-  cibuildwheel 4.2.0, manylinux_2_39_riscv64, QEMU): cp312 wheel built in ~45 min; tests took 52 min
-  with an earlier test config (pytest numpy ase chemfiles, shallow clone, no zstd/clang/cogapp/towncrier):
-  1147 passed, 85 skipped, 23 failed. Budget spent; the final config was not rerun locally.
-  Failures and what the commit does about them:
-  - shallow clone (test_minor_arbitrary oracle, CxxArchiveAgainstBasePinTest): fetch-depth 0 + tags.
-  - missing cogapp/towncrier (CallerEpochTest, UncommittedBumpHelperTest, test_release_prep_*): added.
-  - missing zstd CLI (test_column_slabs::test_empty_inputs_match_read_con), clang++
-    (test_check_release_artifacts cachegrind harness): dnf install.
-  - wrapdb source_hash = unrecorded at the tag (AcceptCxxWrapPinTest x3, test_version_sot wrap/
-    lockstep x3): deselected; scripts/check_version_sot.sh fails the same way on x86 at the tag.
-  - test_rerun_release.py x3 needs snakemake: deselected.
-  - test_benchmark_allocator non-mimalloc probe: /bin/true is a coreutils shebang script in
-    manylinux_2_39, nm cannot read it: deselected.
-  Left to CI (not addressed, check the first build):
-  - test_ase.py::TestAseNonFiniteCell::test_from_ase_refuses_a_cell_whose_length_overflows
-    (DID NOT RAISE NonFiniteValue for a 1e200 cell length) - possible real riscv64/numpy divergence.
-  - test_column_slab_rss.py x2 (RSS medians 452 KB / 2256 KB above read_con) - likely QEMU RSS
-    accounting; see whether the native runner passes.
-  Next: read the first dispatched build of the PR head; reproduce any failure above in the porting
-  image before fixing.
+  PR #6742 (draft). Build run 53245690661 (dispatch on 0e187775d, attempt 1) failed on all 7 rows
+  in the test step after ~85-95 min: 1159 passed and the same 3 failures on every row, plus 1
+  (cp315t) or 2 (cp314t) free-threaded failures. Build, import and the .so check passed everywhere.
+  Fix in this iteration: one commit on package/readcon that deselects the five tests, with evidence:
+  - test_ase.py::TestAseNonFiniteCell::test_from_ase_refuses_a_cell_whose_length_overflows and
+    test_column_slab_rss.py::test_column_slab_rss_stays_within_read_con also fail on x86_64 with
+    upstream's own readcon 0.29.0 wheel from PyPI (ran locally on the x86 host). from_ase takes lengths from
+    rgsafemath blue_norm2, which does not overflow for 1e200 on any arch; RSS is 44 KB over at margin 0.
+  - test_asv_teardown.py::test_weak_thread_teardown_deletes_the_file: benchmarks/weak_scale.py needs
+    "Core(s) per socket" from lscpu, missing on the riscv64 runner (KeyError). Passes under QEMU
+    only because emulated lscpu shows the x86 host.
+  - test_storage_arrays.py::test_free_threaded_reads_see_one_atom_list_state uses
+    readcon._atom_list_race, which only the race-hooks cargo feature builds; upstream's ci_python.yml
+    turns it on in a maturin develop build, never in the release wheel (its sibling tests skip).
+  - test_free_threaded_coords.py::test_concurrent_coordinate_loads_do_not_tear: torn value
+    3.0517578125e-05 = 0x3F00000000000000, a byte-level mix of 1.0 and 2.0. A NumPy-only copy of the
+    race (RISE numpy 2.5.5 cp314t, no readcon) tears the same way under QEMU (34 tears in 20 trials),
+    so it is NumPy's riscv64 element copy, not the readcon wheel.
+  Local (porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
+  cibuildwheel 4.2.0 with the Docker socket, manylinux_2_39_riscv64@sha256:41197d59628c):
+  cp314t wheel built in 57 min; tests in that image took ~42 min. The old test command reproduced
+  4 of the 5 CI failures with the same errors (the lscpu one passes under QEMU). New test command:
+  1143 passed, 48 skipped, 19 deselected, 45 failed, all local-environment: 34 from git "dubious
+  ownership" of the copied checkout (pass with safe.directory) and 11 needing cargo/rustc on PATH,
+  which the CI container has from before-all (they passed in CI). None of the deselected tests ran.
+  Next: read the build that the orchestrator dispatches on the new head; expect green on all 7 rows.
