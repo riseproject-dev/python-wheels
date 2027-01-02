@@ -1,6 +1,5 @@
 status: backfilling
 run: 53197039528
-rerun: true
 notes: |
   Run 53197039528 (attempt 1, head d40fd8ca0) tested the second
   "hifitime: fix build" (a29c2cb22: build_wheels timeout-minutes 60 ->
