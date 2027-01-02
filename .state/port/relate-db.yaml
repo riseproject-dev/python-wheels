@@ -1,6 +1,5 @@
 status: porting
 version: 1.7.0
-worker: 53215984947
 notes: |
   Genuine gap: relate-db 1.7.0 (PyPI latest) ships cp39-abi3 wheels for
   manylinux x86_64/aarch64, macOS and Windows only; no riscv64 wheel on PyPI
