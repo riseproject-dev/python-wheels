@@ -41,10 +41,32 @@ versions:
     filename: gpl-sources.tar
     description: gcc
 - version: 0.55.0
+  tag: shap-v0.55.0-20270102033954
   files:
   - python: 3.12-abi3:manylinux
+    filename: shap-0.55.0-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: e363d0c94d5a27fa019447712b7c492dddd2c54af31649519b3e48ed649c1102
+    requires-python: '>=3.12'
   - python: 3.12-abi3:musllinux
+    filename: shap-0.55.0-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: edb3d80ae8cce3eb328489b106e109f2d38eade086476b7b159233e1d3d6a521
+    requires-python: '>=3.12'
   - python: 3.14t:manylinux
+    filename: shap-0.55.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 41cd2aa6f348f5887a56a549a7b50aaf38a37d03d8811c26c4b607f2a63768a8
+    requires-python: '>=3.12'
   - python: 3.14t:musllinux
+    filename: shap-0.55.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: e44b07a3189dedf12995b31f7d161217424e6b2a7d68897a15038dc3bc3c5248
+    requires-python: '>=3.12'
   - python: 3.15t:manylinux
+    filename: shap-0.55.0-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: 045ac30a19a7ddcf10326477f1e028ddf4e24765b764bb30d385009fe4638dcb
+    requires-python: '>=3.12'
   - python: 3.15t:musllinux
+    filename: shap-0.55.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 7f09c6c0053b51712f7809589f9145e599c8470e40ee6aa8769dc195df3ee9ef
+    requires-python: '>=3.12'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
