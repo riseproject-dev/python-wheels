@@ -33,5 +33,9 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 1.7.4
+  tag: newmean-pii-v1.7.4-20270102002025
   files:
   - python: 3.11-abi3:manylinux
+    filename: newmean_pii-1.7.4-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0f0d962d21e4967471bf6e0dc3a2f8d2294f8709a1a5ba6b9273d271b3fcfd0f
+    requires-python: '>=3.9'
