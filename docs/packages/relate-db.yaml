@@ -30,5 +30,9 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 1.7.0
+  tag: relate-db-v1.7.0-20270102081851
   files:
   - python: 3.11-abi3:manylinux
+    filename: relate_db-1.7.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 71b07fafb1e7aeb05982076cbd8c6e62859f4a676fa005782ac40ec349b46986
+    requires-python: '>=3.9'
