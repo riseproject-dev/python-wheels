@@ -1,6 +1,5 @@
-status: porting
+status: needs-maintainer
 version: 0.24.2
-worker: 53285506681
 notes: |
   Genuine riscv64 gap. lychee-bin 0.24.2 (the only release on PyPI, 2026-05-01)
   ships py3-none wheels for manylinux x86_64/i686/aarch64/armv7l/ppc64le/s390x,
@@ -47,3 +46,5 @@ notes: |
   slow and memory-hungry. Keep upstream's profile rather than stripping it. The
   musllinux build needs aws-lc-sys to compile under musl, which upstream already
   does for the other architectures.
+
+  The worker session failed or left no valid state file: https://github.com/riseproject-dev/python-wheels/actions/runs/53285506681
