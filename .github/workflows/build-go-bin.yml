@@ -1,0 +1,230 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/jmelahman/go-bin/blob/v1.27.5/.github/workflows/release.yml
+name: Build go-bin wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/go-bin.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-go-bin.yml'
+      - 'docs/packages/go-bin.yaml'
+      - 'patches/go-bin/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: go-bin
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build go-bin ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+
+    env:
+      GO_BIN_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout go-bin v${{ matrix.version }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: jmelahman/go-bin
+          ref: v${{ matrix.version }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          enable-cache: false
+
+      # hatch_build.py reuses an extracted go/ tree; extracting it first is what
+      # lets license-files find go/LICENSE, which upstream's wheels leave out.
+      - name: Fetch and check the Go archive
+        run: |
+          set -euo pipefail
+          archive="go${GO_BIN_VERSION}.linux-riscv64.tar.gz"
+          expected=$(curl -fsSL --retry 5 'https://go.dev/dl/?mode=json&include=all' | python3 -c '
+          import json, sys
+          name = sys.argv[1]
+          print(next(f["sha256"] for r in json.load(sys.stdin) for f in r["files"] if f["filename"] == name))
+          ' "$archive")
+          curl -fsSL --retry 5 -o "$archive" "https://go.dev/dl/${archive}"
+          echo "${expected}  ${archive}" | sha256sum -c -
+          tar -xzf "$archive"
+
+      # hatch_build.py and src/go/_version.py take the version from the
+      # release tag in GITHUB_REF_NAME, which a dispatch here does not carry.
+      - name: Build wheel
+        run: |
+          GITHUB_REF_NAME="v${GO_BIN_VERSION}" \
+          GOOS=linux \
+          GOARCH=riscv64 \
+          uv build --wheel --build-constraints build-constraints.txt
+
+      # manygo tags riscv64 manylinux_2_27, which uv does not install (its riscv64
+      # floor is 2_31); every binary in go/ is statically linked.
+      - name: Retag the wheel manylinux_2_31_riscv64
+        run: uvx --from wheel==0.46.3 wheel tags --remove --platform-tag manylinux_2_31_riscv64 dist/*.whl
+
+      - name: Check the wheel ships the riscv64 toolchain and licenses
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import os, sys, zipfile
+          version = os.environ["GO_BIN_VERSION"]
+          wheel = sys.argv[1]
+          assert os.path.basename(wheel) == f"go_bin-{version}-py3-none-manylinux_2_31_riscv64.whl", wheel
+          with zipfile.ZipFile(wheel) as zf:
+              names = set(zf.namelist())
+              dist_info = f"go_bin-{version}.dist-info"
+              licenses = sorted(n for n in names if n.startswith(f"{dist_info}/licenses/"))
+              assert licenses == [f"{dist_info}/licenses/LICENSE", f"{dist_info}/licenses/go/LICENSE"], licenses
+              assert zf.read("go/VERSION").decode().startswith(f"go{version}\n")
+              for binary in ("go/bin/go", "go/bin/gofmt"):
+                  header = zf.read(binary)[:20]
+                  assert header[:4] == b"\x7fELF", (binary, header)
+                  assert header[18] == 0xF3, (binary, header)  # e_machine EM_RISCV
+              assert "go/__init__.py" in names
+              assert "Tag: py3-none-manylinux_2_31_riscv64" in zf.read(f"{dist_info}/WHEEL").decode()
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: go-bin-${{ env.GO_BIN_VERSION }}-py3-none-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test go-bin ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      GO_BIN_VERSION: ${{ matrix.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Checkout go-bin v${{ matrix.version }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: jmelahman/go-bin
+          ref: v${{ matrix.version }}
+          path: go-bin
+          persist-credentials: false
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: go-bin-${{ env.GO_BIN_VERSION }}-py3-none-${{ matrix.platform }}_riscv64
+          path: dist
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install --reinstall --no-index --find-links dist go-bin
+
+      - name: Run upstream tests
+        working-directory: go-bin
+        run: |
+          uv pip install 'pytest>=9.1.0'
+          python -m pytest -v tests
+
+      # Runs the installed go entry point the way the wheel is used: report the
+      # toolchain, then build, test and run a module with it.
+      - name: Test the Go toolchain
+        env:
+          GOTOOLCHAIN: local
+          GOFLAGS: -mod=mod
+        run: |
+          set -euo pipefail
+          [ "$(go version)" = "go version go${GO_BIN_VERSION} linux/riscv64" ]
+          goroot=$(go env GOROOT)
+          site=$(python -c 'import go, os; print(os.path.dirname(go.__file__))')
+          [ "$goroot" = "$site" ]
+
+          work=$(mktemp -d)
+          cd "$work"
+          go mod init example.com/hello
+          cat > hello.go <<'GO'
+          package main
+
+          import (
+          	"fmt"
+          	"runtime"
+          )
+
+          func Greeting() string { return "hello from " + runtime.GOARCH }
+
+          func main() { fmt.Println(Greeting()) }
+          GO
+          cat > hello_test.go <<'GO'
+          package main
+
+          import "testing"
+
+          func TestGreeting(t *testing.T) {
+          	if got := Greeting(); got != "hello from riscv64" {
+          		t.Fatalf("Greeting() = %q", got)
+          	}
+          }
+          GO
+          go vet ./...
+          go test -v ./...
+          go build -o hello .
+          [ "$(./hello)" = "hello from riscv64" ]
+          [ "$(go run .)" = "hello from riscv64" ]
+
+  publish:
+    name: Publish go-bin ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: go-bin
+      version: ${{ matrix.version }}
