@@ -52,6 +52,7 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "bestowinc/json-logic-rs"
       ref: "v${{ matrix.version }}"
+      patches: true
       artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 120
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
