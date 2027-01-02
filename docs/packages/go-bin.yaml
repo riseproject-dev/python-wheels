@@ -12,5 +12,10 @@ versions:
   files:
   - python: 3.11:manylinux
 - version: 1.27.5
+  tag: go-bin-v1.27.5-20270102025234
   files:
   - python: 3.11:manylinux
+    filename: go_bin-1.27.5-py3-none-manylinux_2_31_riscv64.whl
+    sha256: f5086e2a5ef59fe3e02e9889af4f4c8c4767c62dda7c5b0af271148d696dd99a
+    platform: manylinux
+    requires-python: '>=3.6'
