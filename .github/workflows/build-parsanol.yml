@@ -111,6 +111,8 @@ jobs:
             bash -c '
               set -euo pipefail
               export PATH=/opt/python/${PYTHON}-${PYTHON}/bin:$PATH
+              # The musl rustc crashes with SIGSEGV or stalls in the parsanol crate on the default thread stacks.
+              export RUST_MIN_STACK=67108864
               bash scripts/vendor_engine.sh
               cfg=$(find ext/parsanol_native/target -path "*/pyo3-ffi*" \( -name output -o -name stdout \) -type f -exec grep -lx "cargo:rustc-cfg=Py_LIMITED_API" {} + | head -n 1)
               grep "^cargo:rustc-cfg=Py_" "$cfg"
