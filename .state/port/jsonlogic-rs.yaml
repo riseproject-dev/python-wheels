@@ -1,6 +1,7 @@
 status: porting
 version: 0.5.0
 run: 53282050799
+worker: 53287098798
 notes: |
   Port of 0.5.0 (still the latest on PyPI, 2027-01-02). Nothing on
   pypi.riseproject.dev; no package/jsonlogic-rs branch or PR existed before
