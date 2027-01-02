@@ -906,3 +906,6 @@ versions:
 - version: 0.1.1560
   files:
   - python: 3.12-abi3:manylinux
+- version: 0.1.1567
+  files:
+  - python: 3.12-abi3:manylinux
