@@ -31,9 +31,9 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  # py_limited_api=0x03100000 in build_libtcod.py: the one abi3 wheel built on
-  # the floor interpreter also loads on every newer non-free-threaded CPython.
-  ABI3_FLOOR: cp310
+  # The patch sets Py_LIMITED_API=0x030B0000 in build_libtcod.py: the one abi3 wheel
+  # built on the floor interpreter also loads on every newer non-free-threaded CPython.
+  ABI3_FLOOR: cp311
 
 jobs:
   setup:
@@ -46,7 +46,7 @@ jobs:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     # No env context in jobs.<id>.name: the floor is spelled out (see ABI3_FLOOR).
-    name: Build tcod ${{ matrix.version }} cp310-abi3-manylinux_riscv64
+    name: Build tcod ${{ matrix.version }} cp311-abi3-manylinux_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
@@ -57,11 +57,11 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "libtcod/python-tcod"
       ref: "${{ matrix.version }}"
-      artifact-tag: "cp310-abi3-manylinux_riscv64"
+      artifact-tag: "cp311-abi3-manylinux_riscv64"
       timeout-minutes: 90
       checkout-submodules: "recursive"
-      checkout-fetch-depth: 0
-      cibw-build: "cp310-* cp311-* cp312-* cp313-* cp314-*"
+      patches: true
+      cibw-build: "cp311-* cp312-* cp313-* cp314-*"
       # Upstream's own before-all, minus epel-release (gotcha 51: EPEL is
       # empty on riscv64, a no-op) and minus vulkan-devel/libXScrnSaver-devel
       # (no riscv64 package; SDL's cmake auto-detects their absence and
@@ -79,7 +79,7 @@ jobs:
         cmake --build /tmp/sdl-build --config Release -j$(nproc) &&
         cmake --install /tmp/sdl-build --config Release --prefix /usr/local &&
         cp /usr/local/lib64/pkgconfig/sdl3.pc /lib64/pkgconfig/sdl3.pc
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy"
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy SETUPTOOLS_SCM_PRETEND_VERSION_FOR_TCOD=${{ matrix.version }}"
       cibw-before-test: "pip install numpy"
       cibw-test-command: "python -c \"import tcod.context\""
 
@@ -100,7 +100,7 @@ jobs:
       artifact-tag: "cp314t-manylinux_riscv64"
       timeout-minutes: 90
       checkout-submodules: "recursive"
-      checkout-fetch-depth: 0
+      patches: true
       cibw-build: "cp314t-*"
       cibw-before-all-linux: >
         dnf install -y -q
@@ -115,7 +115,7 @@ jobs:
         cmake --build /tmp/sdl-build --config Release -j$(nproc) &&
         cmake --install /tmp/sdl-build --config Release --prefix /usr/local &&
         cp /usr/local/lib64/pkgconfig/sdl3.pc /lib64/pkgconfig/sdl3.pc
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy"
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy SETUPTOOLS_SCM_PRETEND_VERSION_FOR_TCOD=${{ matrix.version }}"
       cibw-before-test: "pip install numpy"
       cibw-test-command: "python -c \"import tcod.context\""
 

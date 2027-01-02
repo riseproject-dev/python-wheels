@@ -1,0 +1,62 @@
+From 5f4e83392377d679468a798fd4ac344fd2fd9059 Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 03:27:37 +0000
+Subject: [PATCH] build against the CPython 3.11 limited API
+
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only, so the stable ABI wheel is built against the 3.11 limited API and tagged cp311-abi3]
+
+Upstream sets its stable-ABI floor to 3.10 in two places: the
+Py_LIMITED_API macro that build_libtcod.py passes to the cffi
+extension, and the bdist_wheel py_limited_api tag in setup.py.
+Raise both, and requires-python in pyproject.toml, to 3.11 so the
+riscv64 wheel is compiled against the 3.11 limited API and tagged
+cp311-abi3. The free-threaded build still drops both settings.
+---
+ build_libtcod.py | 2 +-
+ pyproject.toml   | 2 +-
+ setup.py         | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/build_libtcod.py b/build_libtcod.py
+index 51748b7..ea45e59 100755
+--- a/build_libtcod.py
++++ b/build_libtcod.py
+@@ -29,7 +29,7 @@ import build_sdl
+ if TYPE_CHECKING:
+     from collections.abc import Iterable, Iterator
+ 
+-Py_LIMITED_API: int | None = 0x03100000
++Py_LIMITED_API: int | None = 0x030B0000
+ 
+ HEADER_PARSE_PATHS = ("tcod/", "libtcod/src/libtcod/")
+ HEADER_PARSE_EXCLUDES = ("gl2_ext_.h", "renderer_gl_internal.h", "event.h")
+diff --git a/pyproject.toml b/pyproject.toml
+index bde13b7..6085886 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -21,7 +21,7 @@ dynamic = ["version"]
+ description = "The official Python port of libtcod."
+ authors = [{ name = "Kyle Benesch", email = "4b796c65+tcod@gmail.com" }]
+ readme = "README.rst"
+-requires-python = ">=3.10"
++requires-python = ">=3.11"
+ license = "BSD-2-Clause"
+ license-files = [
+     "LICENSE.txt",
+diff --git a/setup.py b/setup.py
+index 3ff9811..d88905e 100755
+--- a/setup.py
++++ b/setup.py
+@@ -42,7 +42,7 @@ if not (SETUP_DIR / "libtcod/src").exists():
+ 
+ options = {
+     "bdist_wheel": {
+-        "py_limited_api": "cp310",
++        "py_limited_api": "cp311",
+     }
+ }
+ if "free-threading build" in sys.version:
+-- 
+2.56.1
+
