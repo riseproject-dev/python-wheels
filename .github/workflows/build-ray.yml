@@ -178,8 +178,15 @@ jobs:
 
     env:
       RAY_VERSION: ${{ matrix.version }}
+      SETUP_MATRIX: ${{ needs.setup.outputs.matrix }}
 
     steps:
+      - name: Interpreters of the central setup matrix
+        run: |
+          tags=$(jq -r --arg v "$RAY_VERSION" '[.[] | select(.version == $v) | .python] | join(" ")' <<<"$SETUP_MATRIX")
+          test -n "$tags"
+          echo "PYTHON_TAGS=$tags" >> "$GITHUB_ENV"
+
       - name: Checkout ray ${{ matrix.version }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -220,6 +227,7 @@ jobs:
             -v "${GITHUB_WORKSPACE}:/work" \
             -w /work \
             -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PYTHON_TAGS \
             "${MANYLINUX_RISCV64_IMAGE}" \
             bash <<'SCRIPT' 2>&1 | tee build.log
           set -eux
@@ -248,7 +256,8 @@ jobs:
           cd /work/ray
           sed -i "s/{{RAY_COMMIT_SHA}}/$(git rev-parse HEAD)/g" python/ray/_version.py
 
-          for python in cp312-cp312 cp313-cp313 cp314-cp314; do
+          for tag in ${PYTHON_TAGS}; do
+            python="${tag}-${tag}"
             # both exclusions are staged before the loop and are untracked, so a plain
             # clean would take them: the dashboard artifact and the added rules_boost patch.
             git clean -f -f -x -d -e python/ray/dashboard/client -e thirdparty/patches/boost-riscv64-context.patch
@@ -292,6 +301,7 @@ jobs:
           docker run --rm -i --network=host \
             -v "${GITHUB_WORKSPACE}:/work" \
             -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PYTHON_TAGS \
             --shm-size=1g \
             "${MANYLINUX_RISCV64_IMAGE}" \
             bash <<'SCRIPT'
@@ -301,7 +311,8 @@ jobs:
           # namespace package and would shadow the installed wheel.
           cd /tmp
 
-          for python in cp312-cp312 cp313-cp313 cp314-cp314; do
+          for tag in ${PYTHON_TAGS}; do
+            python="${tag}-${tag}"
             "/opt/python/${python}/bin/pip" install /work/wheelhouse/ray-*-"${python%%-*}"-*.whl
             "/opt/python/${python}/bin/python" - <<'PY'
           import ray
