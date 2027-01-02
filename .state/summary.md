@@ -1,18 +1,18 @@
 ## Pipeline
 
 **75.8 %** of packages ported\
-**12.20 %** of declared versions published
+**12.21 %** of declared versions published
 
 <details><summary>Details</summary>
 
-- 1734 of 2288 packages ported
-- 1650 of 13521 declared versions published
-- 11853 versions of 1619 packages pending, which would queue 48424 riscv64 jobs
+- 1735 of 2288 packages ported
+- 1651 of 13521 declared versions published
+- 11852 versions of 1618 packages pending, which would queue 48423 riscv64 jobs
 
 State files:
 
 - **Needs you:** 14 needs-maintainer
-- **Moving:** 89 triaged, 32 backfilling, 8 porting
+- **Moving:** 89 triaged, 31 backfilling, 8 porting
 - **Waiting:** 161 blocked, 92 blocked-on-dependency
 - **Closed:** 359 parked, 242 no-gap, 18 not-applicable
 
@@ -20,6 +20,7 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
+| [ripgrep-python:0.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ripgrep-python.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [blochsim:0.0.37](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blochsim.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53137570486) |  | [#6710](https://github.com/riseproject-dev/python-wheels/pull/6710) |  |
 | [bool-hybrid-array:9.13.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bool-hybrid-array.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53148262029) |  | [#6706](https://github.com/riseproject-dev/python-wheels/pull/6706) |  |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
@@ -47,8 +48,7 @@ State files:
 | [pyside6-qtads:5.1.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-qtads/5.1.1.1.yaml) | backfilling |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53218508775) |  |  | rerun waits for room |
 | [pyvalhalla:3.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyvalhalla/3.9.3.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53233451677) |  |  |  |
 | [ray:2.59.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ray/2.59.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53153712634) |  |  |  |
-| [ripgrep-python:0.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ripgrep-python/0.1.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53233771523) |  |  |  |
-| [robust-laplacian:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/robust-laplacian/1.1.0.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53231880875) |  |  |  |
+| [robust-laplacian:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/robust-laplacian/1.1.0.yaml) | backfilling | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53231880875) |  |  |  |
 | [rs1090:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/rs1090/0.9.0.yaml) | backfilling | 12 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53233789887) |  |  |  |
 | [scikit-surprise:1.1.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/scikit-surprise/1.1.5.yaml) | backfilling | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53236903983) |  |  |  |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/shiboken6-generator/6.12.1.yaml) | backfilling |  |  |  |  | build waits for room |
