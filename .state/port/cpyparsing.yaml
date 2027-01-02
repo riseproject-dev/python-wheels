@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 2.4.7.2.6.0
 notes: |
   Gap: PyPI 2.4.7.2.6.0 (latest) ships cp39-cp315 and cp314t/cp315t wheels for
