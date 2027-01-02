@@ -19,6 +19,13 @@ versions:
   - python: 3.11-abi3:manylinux
   - python: 3.14t:manylinux
 - version: 21.2.5
+  tag: tcod-v21.2.5-20270102095653
   files:
   - python: 3.11-abi3:manylinux
+    filename: tcod-21.2.5-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 899959b6eacea494e688f36db2180d2446b0a5d3d1d4df470ff17d588849f537
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: tcod-21.2.5-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 74bfb5cf4dc91e19590c3ba22cdf55568f6c69ff5f78121dcf444ddae4876043
+    requires-python: '>=3.11'
