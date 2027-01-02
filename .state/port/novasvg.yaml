@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.12.2
 notes: |
   Genuine gap: novasvg 0.12.2 (latest on PyPI) ships cp39-cp311 and cp312-abi3 wheels for
