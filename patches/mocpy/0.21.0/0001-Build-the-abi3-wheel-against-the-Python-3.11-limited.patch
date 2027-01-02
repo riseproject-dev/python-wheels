@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 00:00:00 +0000
+Subject: [PATCH] Build the abi3 wheel against the Python 3.11 limited API
+
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only, so the abi3 floor is raised from 3.10 to 3.11]
+
+pyo3's abi3-py310 feature compiles against the Python 3.10 limited API and
+tags the wheel cp310-abi3. Compile against the 3.11 limited API so the wheel
+is tagged cp311-abi3.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ Cargo.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 077174a..d2a708b 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -47,7 +47,7 @@ features = ["rayon"]
+ 
+ [dependencies.pyo3]
+ version = "0.30.0"
+-features = ["abi3-py310", "abi3t-py315", "extension-module"]
++features = ["abi3-py311", "abi3t-py315", "extension-module"]
+ 
+ [profile.release]
+ opt-level = 3
+-- 
+2.56.1
+

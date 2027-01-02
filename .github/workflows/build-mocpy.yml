@@ -22,6 +22,7 @@ on:
     paths:
       - '.github/workflows/build-mocpy.yml'
       - 'docs/packages/mocpy.yaml'
+      - 'patches/mocpy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -51,6 +52,9 @@ jobs:
       version: ${{ matrix.version }}
       repository: cds-astro/mocpy
       ref: v${{ matrix.version }}
+      # 0.21.0 and later are abi3: their patch raises pyo3's abi3 floor from 3.10 to the 3.11 limited API.
+      patches: true
+      patches-required: ${{ matrix.version != '0.20.0' }}
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-before-all-linux: >-
