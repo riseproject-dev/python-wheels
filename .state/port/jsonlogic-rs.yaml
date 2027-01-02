@@ -1,31 +1,28 @@
 status: porting
 version: 0.5.0
-run: 53282050799
-worker: 53287098798
+run: null
 notes: |
-  Port of 0.5.0 (still the latest on PyPI, 2027-01-02). Nothing on
-  pypi.riseproject.dev; no package/jsonlogic-rs branch or PR existed before
-  this iteration.
+  Port of 0.5.0 (still the latest on PyPI, 2027-01-02). PR #6750 (draft),
+  no review comments.
 
-  Workflow: build-jsonlogic-rs.yml, _build-cibuildwheel.yml from the upstream
-  checkout at v0.5.0, mirroring upstream ci.yml build-wheels: rustup stable
-  in before-all, PATH=/root/.cargo/bin:$PATH, test command
-  `python {project}/tests/test_py.py` (275 JsonLogic cases) plus an import
-  check that jsonlogic_rs.jsonlogic is a .so. Matrix from setup: cp311-cp313
-  manylinux and musllinux. No patches. MIT, nothing vendored in the wheel
-  beyond Rust crates.
+  Build run 53282050799 (head 2fe64b8a, attempt 1): all six legs failed in
+  cibuildwheel's `python -m build`: setuptools InvalidVersion
+  'path+file:///project/jsonlogic-rs#0.5.0'. Upstream setup.py takes the
+  version from `cargo pkgid` split on '@'; cargo omits the `name@` part when
+  the directory name equals the package name, and _build-cibuildwheel.yml
+  checks out into jsonlogic-rs. The earlier local run used another directory
+  name, so it missed this.
 
-  Local validation under QEMU (binfmt F flag present):
-  - ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-    cp312 `python -m build --wheel` from the tag (rustc 1.100.1, fresh
-    lockfile resolved cpython/python3-sys 0.7.2), installed, import check
-    and test_py.py passed; ~11 min.
-  - quay.io/pypa/musllinux_1_2_riscv64@sha256:eba51a6a58e972a724d54b739b1b04a54f81b1b4272ae2d007d670735b118011
-    cp313: rustup musl host toolchain, pip wheel, auditwheel repair ->
-    cp313-cp313-musllinux_1_2_riscv64, import check and test_py.py passed;
-    ~10 min.
-  Left to CI: the full six-row matrix through cibuildwheel and publish.
+  Fix: patches/jsonlogic-rs/0.5.0/0001-setup-py-read-the-version-from-either-cargo-pkgid-form.patch
+  (split on '#' then '@'; Upstream-Status: To upstream), and `patches: true`
+  in the workflow.
 
-  Next: orchestrator dispatches the build of 0.5.0 on the PR branch. If a
-  leg fails, check the build log; the lockfile is generated at build time,
-  so a crate drift would need a pin patch.
+  Local reproduction under QEMU (binfmt F flag present) in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21
+  with the checkout at /project/jsonlogic-rs, cp311: confirmed the pkgid
+  form, then with the patch `python -m build --wheel`, auditwheel repair ->
+  cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64, import check
+  (.so) and tests/test_py.py passed; ~14 min. Left to CI: the full six-row
+  matrix through cibuildwheel and publish.
+
+  Next: orchestrator dispatches the build of 0.5.0 on the new head commit.
