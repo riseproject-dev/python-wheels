@@ -1,5 +1,6 @@
 status: porting
 version: 2.2.4
+worker: 53238247699
 notes: |
   Gap: arid 2.2.4 (latest on PyPI) publishes only platform wheels, no sdist
   and no py3-none-any wheel: py3-none-manylinux_2_17_{x86_64,aarch64},
