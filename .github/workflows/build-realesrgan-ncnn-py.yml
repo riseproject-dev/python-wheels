@@ -1,0 +1,201 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+#
+# This workflow is based on upstream's release and CI workflows:
+#   https://github.com/Tohrusky/realesrgan-ncnn-py/blob/2023-12-30/.github/workflows/Release.yml
+#   https://github.com/Tohrusky/realesrgan-ncnn-py/blob/2023-12-30/.github/workflows/CI-Linux-x64-GCC.yml
+name: Build realesrgan-ncnn-py wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/realesrgan-ncnn-py.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-realesrgan-ncnn-py.yml'
+      - 'docs/packages/realesrgan-ncnn-py.yaml'
+      - 'patches/realesrgan-ncnn-py/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+  PIP_PREFER_BINARY: 'true'
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: realesrgan-ncnn-py
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build realesrgan-ncnn-py ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      REALESRGAN_NCNN_PY_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Resolve the upstream release tag
+        id: ref
+        run: |
+          case "$REALESRGAN_NCNN_PY_VERSION" in
+            2.0.0) echo "ref=2023-12-30" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::no upstream tag known for $REALESRGAN_NCNN_PY_VERSION"; exit 1 ;;
+          esac
+
+      - name: Checkout Tohrusky/realesrgan-ncnn-py ${{ steps.ref.outputs.ref }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: Tohrusky/realesrgan-ncnn-py
+          ref: ${{ steps.ref.outputs.ref }}
+          submodules: recursive
+          path: realesrgan-ncnn-py
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Patch realesrgan-ncnn-py source
+        working-directory: realesrgan-ncnn-py
+        run: |
+          grep -qx "version = \"$REALESRGAN_NCNN_PY_VERSION\"" pyproject.toml
+          git apply -v ../python-wheels/patches/realesrgan-ncnn-py/"$REALESRGAN_NCNN_PY_VERSION"/*.patch
+
+      - name: Build the extension and the wheel
+        run: |
+          mkdir -p output
+          docker run -i --rm \
+            -v "$PWD/realesrgan-ncnn-py:/project" \
+            -v "$PWD/output:/output" \
+            -e PIP_EXTRA_INDEX_URL -e PIP_PREFER_BINARY \
+            "$MANYLINUX_RISCV64_IMAGE" bash -s <<'REALESRGAN_BUILD_EOF'
+          set -euxo pipefail
+          export PATH=/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin:$PATH
+
+          # Upstream downloads an x86_64 Vulkan SDK; the distro provides the headers, loader and glslangValidator.
+          dnf install -y --setopt=install_weak_deps=False vulkan-headers vulkan-loader-devel glslang
+          python -m pip install -U build auditwheel
+
+          cd /project/src
+          # ncnn 20220420 predates the ratified RVV intrinsics that GCC 14 accepts.
+          CMAKE_POLICY_VERSION_MINIMUM=3.5 cmake -S . -B build \
+            -DPYTHON_EXECUTABLE="$(command -v python)" \
+            -DNCNN_RVV=OFF \
+            -DOpenMP_CXX_FLAGS="-fexceptions -frtti"
+          cmake --build build -j "$(nproc)"
+          cp build/realesrgan_ncnn_vulkan_wrapper.*.so realesrgan_ncnn_py/
+
+          cd /project
+          cp src/Real-ESRGAN-ncnn-vulkan/LICENSE LICENSE.Real-ESRGAN-ncnn-vulkan
+          cp src/Real-ESRGAN-ncnn-vulkan/src/ncnn/LICENSE.txt LICENSE.ncnn
+          cp src/Real-ESRGAN-ncnn-vulkan/src/ncnn/glslang/LICENSE.txt LICENSE.glslang
+          cp src/pybind11/LICENSE LICENSE.pybind11
+          cp /usr/share/licenses/vulkan-loader/LICENSE.txt LICENSE.vulkan-loader
+          cp /usr/share/licenses/gcc/COPYING3 LICENSE.libgomp
+          cp /usr/share/licenses/gcc/COPYING.RUNTIME LICENSE.libgomp-runtime-exception
+          python -m build --wheel --outdir /tmp/dist
+
+          auditwheel repair --strip /tmp/dist/realesrgan_ncnn_py-*.whl -w /output
+          ls -la /output
+          REALESRGAN_BUILD_EOF
+
+      - name: Verify the wheel tag and payload
+        run: |
+          whl=$(ls output/*.whl)
+          case "$(basename "$whl")" in
+            realesrgan_ncnn_py-"$REALESRGAN_NCNN_PY_VERSION"-${{ matrix.wheel-tag }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *) echo "::error::unexpected wheel $whl"; exit 1 ;;
+          esac
+          unzip -l "$whl"
+          unzip -l "$whl" | grep -E 'realesrgan_ncnn_py/realesrgan_ncnn_vulkan_wrapper\.cpython-[0-9]+-riscv64-linux-gnu\.so$'
+          unzip -l "$whl" | grep -E 'licenses/LICENSE\.ncnn$'
+          unzip -l "$whl" | grep -E 'licenses/LICENSE\.libgomp-runtime-exception$'
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: realesrgan-ncnn-py-${{ env.REALESRGAN_NCNN_PY_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: output/*.whl
+          if-no-files-found: error
+
+      - name: Test realesrgan-ncnn-py wheel
+        run: |
+          docker run -i --rm \
+            -v "$PWD/output:/output:ro" \
+            -v "$PWD/realesrgan-ncnn-py/tests:/tests-src:ro" \
+            -e PIP_EXTRA_INDEX_URL -e PIP_PREFER_BINARY \
+            -e GITHUB_ACTIONS=true \
+            "$MANYLINUX_RISCV64_IMAGE" bash -s <<'REALESRGAN_TEST_EOF'
+          set -euxo pipefail
+          python=/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin/python
+          "$python" -m venv /tmp/venv
+          . /tmp/venv/bin/activate
+
+          pip install /output/realesrgan_ncnn_py-*.whl pytest scikit-image
+          cp -r /tests-src /tmp/tests
+          cd /tmp
+          python -c "import realesrgan_ncnn_py.realesrgan_ncnn_vulkan_wrapper as w; print(w.__file__)"
+          python -m pytest -v -ra tests
+          REALESRGAN_TEST_EOF
+
+  gpl_sources:
+    name: Collect GPL sources for realesrgan-ncnn-py ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: realesrgan-ncnn-py
+      version: ${{ matrix.version }}
+      # auditwheel vendors the image's libgomp into the wheel.
+      packages: gcc
+
+  publish:
+    name: Publish realesrgan-ncnn-py ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: realesrgan-ncnn-py
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: realesrgan-ncnn-py-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
