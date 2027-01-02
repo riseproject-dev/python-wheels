@@ -165,7 +165,9 @@ jobs:
           enable-cache: false
 
       - name: Install wheel
-        run: uv pip install --reinstall --no-index --find-links . fbuild
+        run: |
+          ls "fbuild-${FBUILD_VERSION}-${{ matrix.wheel-tag }}-${{ matrix.platform }}"_*_riscv64.whl
+          uv pip install --reinstall --no-index --find-links . fbuild
 
       - name: Test wheel
         run: |

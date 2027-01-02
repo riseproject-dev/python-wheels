@@ -1,0 +1,48 @@
+Upstream-Status: Inappropriate [RISE distribution floor is CPython 3.11]
+
+fbuild builds its PyO3 _native extension with pyo3's `abi3-py310` feature,
+and ci/publish.py hard-codes the `cp310-abi3` wheel tag. RISE builds and
+publishes nothing below CPython 3.11, so compile the extension against the
+CPython 3.11 limited API (`abi3-py311`), tag the wheel `cp311-abi3` to
+match, and raise `requires-python` to the same floor.
+diff --git a/Cargo.toml b/Cargo.toml
+index 6df297c..3e8c5ab 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -85,7 +85,7 @@ semver = "1"
+ # `MI_xx` index), used by fbuild-serial's Windows enumerator to disambiguate
+ # multi-function devices (e.g. Teensy Serial vs Serial+MIDI). FastLED/fbuild#962.
+ serialport = { version = "4", default-features = false, features = ["usbportinfo-interface"] }
+-pyo3 = { version = "0.29", features = ["abi3-py310"] }
++pyo3 = { version = "0.29", features = ["abi3-py311"] }
+ tempfile = "3"
+ filetime = "0.2"
+ sha2 = "0.10"
+diff --git a/ci/publish.py b/ci/publish.py
+index 3f7c873..4f02d22 100644
+--- a/ci/publish.py
++++ b/ci/publish.py
+@@ -167,8 +167,8 @@ def build_wheel(  # noqa: C901
+ 
+     # abi3 tag when extension is present, generic py3 otherwise
+     if has_extension:
+-        tag_prefix = "cp310-abi3"
+-        wheel_filename = f"{name_norm}-{version}-cp310-abi3-{tag_plat}.whl"
++        tag_prefix = "cp311-abi3"
++        wheel_filename = f"{name_norm}-{version}-cp311-abi3-{tag_plat}.whl"
+     else:
+         tag_prefix = "py3-none"
+         wheel_filename = f"{name_norm}-{version}-py3-none-{tag_plat}.whl"
+diff --git a/pyproject.toml b/pyproject.toml
+index a88779f..2ee4486 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -4,7 +4,7 @@ version = "2.5.61"
+ description = "PlatformIO-compatible embedded build tool (Rust implementation)"
+ readme = "README.md"
+ license = "AGPL-3.0-only"
+-requires-python = ">=3.10"
++requires-python = ">=3.11"
+ # FastLED/fbuild#800: fbuild's daemon hosts an in-process zccache
+ # service (see `crates/fbuild-build/src/zccache_embedded.rs`). The
+ # library dep is pinned in `crates/fbuild-build/Cargo.toml`, NOT here
