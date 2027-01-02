@@ -61,7 +61,7 @@ jobs:
       timeout-minutes: 90
       checkout-submodules: "recursive"
       patches: true
-      cibw-build: "cp311-* cp312-* cp313-* cp314-*"
+      cibw-build: "cp311-manylinux_riscv64 cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64"
       # Upstream's own before-all, minus epel-release (gotcha 51: EPEL is
       # empty on riscv64, a no-op) and minus vulkan-devel/libXScrnSaver-devel
       # (no riscv64 package; SDL's cmake auto-detects their absence and
@@ -101,7 +101,7 @@ jobs:
       timeout-minutes: 90
       checkout-submodules: "recursive"
       patches: true
-      cibw-build: "cp314t-*"
+      cibw-build: "cp314t-manylinux_riscv64"
       cibw-before-all-linux: >
         dnf install -y -q
         gcc git cmake make pkgconfig
