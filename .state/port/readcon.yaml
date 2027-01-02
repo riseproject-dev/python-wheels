@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.29.0
 notes: |
   Genuine gap. readcon 0.29.0 (PyPI latest, 2027-01-01) ships cp310-cp315/cp314t/cp315t
