@@ -3,5 +3,8 @@ source-code: https://github.com/pdobsan/pynauty
 license: GPL-3.0-or-later AND Apache-2.0
 versions:
 - version: 2.8.8.1
+  tag: pynauty-v2.8.8.1-20270102093120
   files:
   - python: 3.12:manylinux
+    filename: pynauty-2.8.8.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1bf1e3e1522a25e66b049a44635efc3fea4ad5d4dc0d9e133631e871aa826745
