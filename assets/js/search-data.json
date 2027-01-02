@@ -5356,7 +5356,7 @@
   },"765": {
     "doc": "ez-a-sync",
     "title": "ez-a-sync",
-    "content": "Source code: https://github.com/BobTheBuidler/ez-a-sync . Select version: 0.34.2 (latest) pip install ez-a-sync --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: ez-a-sync-v0.34.2-20270102015337 . ",
+    "content": "Source code: https://github.com/BobTheBuidler/ez-a-sync . Select version: 0.34.2 (latest) 0.33.10 pip install ez-a-sync --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: ez-a-sync-v0.34.2-20270102015337 . pip install ez-a-sync==0.33.10 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: ez-a-sync-v0.33.10-20270102024912 . ",
     "url": "/project/ez-a-sync/#ez-a-sync",
     
     "relUrl": "/project/ez-a-sync/#ez-a-sync"
