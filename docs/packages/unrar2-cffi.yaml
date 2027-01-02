@@ -3,14 +3,45 @@ source-code: https://github.com/noaione/unrar2-cffi
 license: Apache-2.0 AND LicenseRef-UnRAR
 versions:
 - version: 0.5.0
+  tag: unrar2-cffi-v0.5.0-20270102020852
   files:
   - python: 3.11:manylinux
+    filename: unrar2_cffi-0.5.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5956d5fa59833d645cabb17fdde813f93e17a3c126a6e19152ccac2678e8fd36
+    requires-python: <3.15,>=3.10
   - python: 3.11:musllinux
+    filename: unrar2_cffi-0.5.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: be5b24526ba194b41406e4f027138d42f551cb074be3ff23e7de0ebe35120f2d
+    requires-python: <3.15,>=3.10
   - python: 3.12:manylinux
+    filename: unrar2_cffi-0.5.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: da6e99fce20226eb020503430557305ea1468208f888ebc9815d758fb81c7797
+    requires-python: <3.15,>=3.10
   - python: 3.12:musllinux
+    filename: unrar2_cffi-0.5.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 310a8841f0a92af6fc39a99bf356cacb38b4a798ff30e7c5db489068c3696f90
+    requires-python: <3.15,>=3.10
   - python: 3.13:manylinux
+    filename: unrar2_cffi-0.5.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 075b8935ac358775e355d5cec526f85b910d38d2c76e5511abc0aea8260e1f3f
+    requires-python: <3.15,>=3.10
   - python: 3.13:musllinux
+    filename: unrar2_cffi-0.5.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 8bba1f9581b988bd8cbddf729a4a1f0fe5e95c7625e786f816a343cf9f373ace
+    requires-python: <3.15,>=3.10
   - python: 3.14:manylinux
+    filename: unrar2_cffi-0.5.0-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 72e4f364a03f271cd4222bf4a84bc31cff0dfb0b20f122f0640a45d1183b7276
+    requires-python: <3.15,>=3.10
   - python: 3.14:musllinux
+    filename: unrar2_cffi-0.5.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 5ec0c956426fe28eb0d0d1d545749be5ee56b6174f0c81ca757b2a987f4c00dd
+    requires-python: <3.15,>=3.10
   - python: 3.14t:manylinux
+    filename: unrar2_cffi-0.5.0-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6c821ea6fe5865f1908c10a9c9626930bcefd51fc151f741ed47d9383404a4c4
+    requires-python: <3.15,>=3.10
   - python: 3.14t:musllinux
+    filename: unrar2_cffi-0.5.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 5e7078ed813d77c6fab732dba4cc1b071bf11f3208d3edc13e5c77ef97c969f8
+    requires-python: <3.15,>=3.10
