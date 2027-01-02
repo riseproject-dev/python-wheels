@@ -74,7 +74,7 @@ jobs:
       cibw-test-requires: numpy matplotlib
       cibw-test-sources: src/tests images
       cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
-      cibw-test-command: flip -h && cd src/tests && python test.py --python | tee test.log && test "$(grep -c 'PASSED mean test' test.log)" = 2
+      cibw-test-command: flip -h && cd flip-evaluator/src/tests && python test.py --python | tee test.log && test "$(grep -c 'PASSED mean test' test.log)" = 2
       post-build: |-
         python3 - "${GITHUB_WORKSPACE}"/wheelhouse/*.whl <<'EOF'
         import sys, zipfile
