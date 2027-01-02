@@ -1674,3 +1674,6 @@ versions:
 - version: 37.61.0
   files:
   - python: 3.11-abi3:manylinux
+- version: 37.61.1
+  files:
+  - python: 3.11-abi3:manylinux
