@@ -1,7 +1,6 @@
 status: porting
 version: 1.5.0
 run: 53256506717
-rerun: true
 notes: |
   PR #6745 (draft) carries build-xlspy.yml on package/xlspy (head 75527b68f),
   no patches, package file unchanged. It mirrors upstream's publish.yml at
