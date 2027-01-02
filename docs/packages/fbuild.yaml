@@ -118,5 +118,9 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 2.5.61
+  tag: fbuild-v2.5.61-20270102050001
   files:
   - python: 3.11-abi3:manylinux
+    filename: fbuild-2.5.61-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 6aaf7553edac98f071ec897d65070967ff33f7b33c442564fbb50aae79a4a4f6
+    requires-python: '>=3.11'
