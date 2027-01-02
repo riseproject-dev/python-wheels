@@ -1,3 +1,28 @@
-status: backfilling
+status: blocked-on-dependency
 run: 53266111252
-worker: 53268001906
+blocked_on:
+- navigator-auth==1.1.1
+notes: |
+  Run 53266111252 (attempt 1): cp311-manylinux built and passed (its tests are
+  skipped by cibw-test-skip: cp311-*). cp312-manylinux (job 164955913366) and
+  cp313-manylinux (job 164955913390) built and repaired the wheel, then failed
+  in "Testing wheel" at `uv pip install <wheel>`:
+    Because navigator-auth>=1.1.1 has no usable wheels and ai-parrot==3.1.5
+    depends on navigator-auth>=1.1.1 ...
+  ai-parrot 3.1.5 requires navigator-auth<2,>=1.1.1. PyPI ships navigator-auth
+  for x86_64/arm64 only. pypi.riseproject.dev has riscv64 wheels up to 1.1.0
+  (cp311-cp314). docs/packages/navigator-auth.yaml on main declares 1.1.1,
+  1.1.2, 1.1.3 and 1.1.4 with cp311-cp314 manylinux slots, all pending and
+  unpublished. Its last build (run 52642785236, 2026-12-30) succeeded and
+  published 1.1.0.
+  Not a defect of the ai-parrot workflow: there is no fix commit.
+  Checked with uv 0.14.0 on the host: `uv pip compile` of the 3.1.5
+  requirements, with --python-platform riscv64-unknown-linux, --only-binary
+  :all:, --no-binary watchdog, the RISE extra index and unsafe-best-match, for
+  Python 3.12 and 3.13. It fails only on navigator-auth>=1.1.1 and resolves
+  completely when navigator-auth is pinned to 1.1.0. So navigator-auth is the
+  only missing dependency.
+  Next: once navigator-auth 1.1.1 (or any later 1.x) is published for
+  cp312/cp313 riscv64, rerun the failed cp312/cp313 jobs of this run
+  (rerun: true), or set run: null for a new build. No workflow change is
+  needed.
