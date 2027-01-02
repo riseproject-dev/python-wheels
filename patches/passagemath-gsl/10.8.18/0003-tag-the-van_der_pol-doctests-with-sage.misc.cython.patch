@@ -1,0 +1,35 @@
+From b8249a0a6d62551351d4e1e07be940e425eba2a5 Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 00:00:00 +0000
+Subject: [PATCH 3/3] tag the van_der_pol doctests with sage.misc.cython
+
+Upstream-Status: To upstream [not yet submitted]
+
+The ode_solver docstring defines van_der_pol in a block tagged
+"# needs sage.misc.cython", then uses it in the next block, which has no
+tag. Without a working sage.misc.cython the definition is skipped and
+the four examples that follow fail with NameError: name 'van_der_pol'
+is not defined. Give the second block the same tag. Reproduces on every
+architecture.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ sage/calculus/ode.pyx | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/sage/calculus/ode.pyx b/sage/calculus/ode.pyx
+index f16df18..7b15b3c 100644
+--- a/sage/calculus/ode.pyx
++++ b/sage/calculus/ode.pyx
+@@ -332,6 +332,7 @@ class ode_solver():
+     After executing the above block of code you can do the
+     following::
+ 
++        sage: # needs sage.misc.cython
+         sage: T = ode_solver()
+         sage: T.algorithm = "bsimp"
+         sage: vander = van_der_pol()
+-- 
+2.56.1
+
