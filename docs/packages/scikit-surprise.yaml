@@ -3,9 +3,25 @@ source-code: https://github.com/NicolasHug/Surprise
 license: BSD-3-Clause
 versions:
 - version: 1.1.5
+  tag: scikit-surprise-v1.1.5-20270102031909
   files:
   - python: 3.11:manylinux
+    filename: scikit_surprise-1.1.5-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ee3c7d5f792d48ac6cefdded1c669a647742ab3edc2c7306695d11f5276e7244
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: scikit_surprise-1.1.5-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a399af372f7529dbaf7f37c591cf3e115595e778facc220c92b0ab334c3e2537
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: scikit_surprise-1.1.5-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 834101371351146bb54fc9f23737eb055b7f84a59d36418195cd94d56b16cdd0
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: scikit_surprise-1.1.5-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 74ce502dc6b7087b230fecd95097ff65462ccb75cc10fef79a65da37da3a044d
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
+    filename: scikit_surprise-1.1.5-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b4b560dbbd53a9441e275f18d9b440336da186aac872a664b48bdd8b74ae2efc
+    requires-python: '>=3.10'
