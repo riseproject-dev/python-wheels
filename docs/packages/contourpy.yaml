@@ -39,33 +39,48 @@ versions:
     requires-python: '>=3.10'
   - python: 3.13:musllinux
 - version: 1.3.3
-  tag: contourpy-v1.3.3-20260902125649
+  tag: contourpy-v1.3.3-20270102004313
   files:
   - python: 3.11:manylinux
     filename: contourpy-1.3.3-cp311-cp311-manylinux_2_39_riscv64.whl
-    sha256: dfc431dfa6b4a7872932d7247b13be58d6e4acd5854f4317aef983cecf208ddf
+    sha256: a4bfeebcdd179e36ec64e10abe4b5858f42798123a9b58353d2fafc291c7945d
     requires-python: '>=3.11'
   - python: 3.11:musllinux
+    filename: contourpy-1.3.3-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: adf0fee90670bd675308a0fe9e553327152ff6d0d8d073b011dd06af4811e209
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
     filename: contourpy-1.3.3-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 508615db72e520b224940bfe37a357c3118ed404b625b2d74fcbc13ac02a1504
+    sha256: 1be2eb6a80badb4e4b34a85eb11ab7b1f570868aaedab2102d4ca4d1f103e469
     requires-python: '>=3.11'
   - python: 3.12:musllinux
+    filename: contourpy-1.3.3-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: db429cb934b83d9db6f081614fb7393c4c69460bbb69e914430715bbf0a556ad
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
     filename: contourpy-1.3.3-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 00810c7c9c614d170496a85f68bcaada22b9125024363ff2c12920c1653bc00d
+    sha256: fcd23b67a87050c12047e38a83e855a4e0531e68550da41474813ea932645f14
     requires-python: '>=3.11'
   - python: 3.13:musllinux
+    filename: contourpy-1.3.3-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: cf89220f1c2c76e714a7e2c33a3c1da3e0511ad787a6fce043cd428bc849dadb
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
     filename: contourpy-1.3.3-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: f199a10e924ace53fc32108f51afd785b015866066ae79df51dfeb183a1349eb
+    sha256: f1ff5af38fdf045e67d3c6630b21d7d9a8be78cdfb803f80281d2fefc839c8a9
     requires-python: '>=3.11'
   - python: 3.14:musllinux
+    filename: contourpy-1.3.3-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 97a88367e254348cb8c43bc2a0692c889a17781aee62166b362bd9b0002167c4
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
     filename: contourpy-1.3.3-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: a18f9bdafbd1f363465a6af7312acb6c8fea28387c7484f636b901df577e1750
+    sha256: 7f117671ea8881841615a07a5c7c585d81e313c6fc2feee62387943ad0c3e485
     requires-python: '>=3.11'
   - python: 3.14t:musllinux
+    filename: contourpy-1.3.3-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 98430b7169f7e4770973d66455921615e12d7f6d4ea4d3b7676dffc1569eabf1
+    requires-python: '>=3.11'
 - version: 1.4.0
   tag: contourpy-v1.4.0-20261228073051
   files:
