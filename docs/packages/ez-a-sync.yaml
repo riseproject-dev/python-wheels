@@ -3,13 +3,32 @@ source-code: https://github.com/BobTheBuidler/ez-a-sync
 license: MIT
 versions:
 - version: 0.33.10
+  tag: ez-a-sync-v0.33.10-20270102024912
   files:
   - python: 3.11:manylinux
+    filename: ez_a_sync-0.33.10-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 54ff90b87d965f62c40ae5e18482b5afb501443f7d6ff41376baeab0392b25b9
+    requires-python: '>=3.10,<3.15'
   - python: 3.11:musllinux
+    filename: ez_a_sync-0.33.10-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 787b7d9cd7c92c7bc17dbbf73d718f4c1b63d611110ee4bb54a26305295cd2ba
+    requires-python: '>=3.10,<3.15'
   - python: 3.12:manylinux
+    filename: ez_a_sync-0.33.10-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3268404e02a2ac278b386c2b7b5ae4b6b46ee03e2227dbec87e7b70e574afbef
+    requires-python: '>=3.10,<3.15'
   - python: 3.12:musllinux
+    filename: ez_a_sync-0.33.10-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 4e4b847bca8a3ab19677f0a1f5cef3bf939ccf26f48f59575748157c50a619fd
+    requires-python: '>=3.10,<3.15'
   - python: 3.13:manylinux
+    filename: ez_a_sync-0.33.10-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7d0f1e8d055b3b8aedaf7714ebc26563c825e4fa1d255ce389911a715afaa73a
+    requires-python: '>=3.10,<3.15'
   - python: 3.13:musllinux
+    filename: ez_a_sync-0.33.10-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 9f33adddfcb7863eff416e542eafdf2ea04d1c4d911b0f0ea74ff2a039f47dc4
+    requires-python: '>=3.10,<3.15'
 - version: 0.34.2
   tag: ez-a-sync-v0.34.2-20270102015337
   files:
