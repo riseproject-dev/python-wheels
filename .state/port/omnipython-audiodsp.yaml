@@ -1,56 +1,41 @@
 status: porting
 version: 0.7.0
-worker: 53241767198
+run: null
 notes: |
-  Genuine gap. omnipython-audiodsp 0.7.0 (latest on PyPI, 2026-12-28) ships
-  compiled CPython extensions (_audiodsp, _picotts) for manylinux x86_64 and
-  aarch64 cp311-cp315 plus cp315t; no riscv64 wheel on PyPI, nothing on
-  pypi.riseproject.dev (simple page 404), no PR on package/omnipython-audiodsp,
-  no workflow on main. Upstream skips musllinux, so the targets are
-  3.11-3.15 and 3.15t manylinux (check_versions.py --python-targets).
+  Genuine gap (triage holds): 0.7.0, the latest on PyPI, ships compiled
+  _audiodsp and _picotts extensions for manylinux x86_64/aarch64 cp311-cp315
+  and cp315t; no riscv64 wheel on PyPI or pypi.riseproject.dev (404), no PR
+  or branch before this run. The package file on main also declares
+  0.6.16-0.6.20 (declared by the orchestrator); the port builds 0.7.0 only.
 
-  Source: https://github.com/PyDevices/audiodsp, tag v0.7.0 (tags are
-  v<version>; later v0.7.1.devN tags exist). Active, not archived.
-  License: MIT (LICENSE at v0.7.0) for the project; the extension also compiles
-  Tremor and kissfft (BSD-3-Clause), TFLite Micro microfrontend, msfa and the
-  SVOX Pico engine plus its en-US voice (Apache-2.0), and the Helix MP3 decoder
-  (RPSL-1.0, stated in its source files). pyproject declares
-  "MIT AND BSD-3-Clause AND Apache-2.0 AND RPSL-1.0" with license-files; the
-  picotts LICENSE/NOTICE are installed in the picotts package by setup.py.
+  Local branch package/omnipython-audiodsp, one commit: build-omnipython-
+  audiodsp.yml via _build-cibuildwheel.yml, checkout of PyDevices/audiodsp
+  v<version> (pre-build asserts VERSION), upstream's [tool.cibuildwheel]
+  config (build/skip/test-command) with the setup matrix, cp311-cp315 and
+  cp315t manylinux, timeout 120 min. setup.py fetches the DEPENDENCIES.lock
+  pins with git and the picotts voice by URL (sha256-checked) during the
+  build; this worked in the container. Test: the pyproject test-command of
+  the version (read with tomllib, since it differs between 0.6.x and 0.7.0),
+  then `python -m unittest discover -s tests -p "test_*.py"` from {project},
+  as upstream's test-cpython.yml does on an installed wheel. numpy from RISE
+  (2.5.5 cp312-cp315/cp315t, 2.4.3 cp311) with PIP_PREFER_BINARY.
+  No patches. Licences: the wheel carries LICENSE, NOTICE and the tremor,
+  kissfft, microfrontend and msfa files in dist-info/licenses, picotts
+  LICENSE/NOTICE in the package; Helix (RPSL-1.0) is stated in its
+  sources, as in upstream's wheels. No GPL component.
 
-  Build system: setuptools>=77 (setup.py, pyproject, VERSION file), plain C,
-  no arch-specific code: the MP3 decoder is built with MP3DEC_GENERIC, and the
-  only platform flag is -ffp-contract=off on macOS. Upstream builds with
-  cibuildwheel v4.4.0, config in [tool.cibuildwheel] of pyproject.toml
-  (build "cp311-* ... cp315t-*", skip musllinux, manylinux_2_28 images,
-  archs auto64). Release wheels are built by the org reusable workflow
-  PyDevices/.github reusable-build-native-and-wasm-wheels.yml (publishing-v8),
-  called from publish-release-packages.yml; the Linux aarch64 cibuildwheel
-  job in test-cpython.yml (linux-arm-wheels) is the closest template.
+  Local run, porting image ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab
+  82c1e62e7a681c89f83b62894a54e4c5c59ad02f26 under QEMU: `python -m build
+  --wheel` of 0.7.0 on cp312 took 8 min (two riscv64 .so); the pyproject
+  smoke test passed; the unit suite took 20.5 min: 1004 run, 4 skipped,
+  1 failed: test_cpython_audiosampler test_s23 (128 voices real-time
+  budget, 5363 us vs 5333 us, wall clock under emulation). Kept as is:
+  judge it from the riscv64 runner logs. If it fails there across
+  interpreters, patch the budget (Upstream-Status: Inappropriate) or
+  deselect that one test with the evidence. The cibuildwheel container
+  path itself (manylinux_2_39 image) was left to CI. Note: the image's
+  stock pip 24.0 cannot install riscv64 manylinux wheels; cibuildwheel's
+  test venv has a current pip.
 
-  Build from a checkout: setup.py fetches at build time with git the pins in
-  DEPENDENCIES.lock (Adafruit_MP3 aac02afd..., patched with
-  patches/adafruit_mp3/; PyDevices/omnipython-builds 07e45b0c... for picotts)
-  and downloads the picotts voice files by URL, checked against sha256 in
-  setup.py. The PyPI sdist already carries .deps/ (mp3, picotts,
-  picotts_voice). So the build needs git and network in the container, or
-  build the sdist first (build-sdist.yml) and the wheels from it.
-  AUDIODSP_OPTIONAL_DEPS=1 would drop mp3 and picotts: do not set it.
-
-  Dependencies: no runtime dependencies. Extra [render] = numpy; the tests use
-  numpy too (test-cpython.yml installs "build numpy twine"). numpy has no
-  riscv64 wheel on PyPI, but RISE has numpy 2.5.5 for cp311-cp315 and cp315t
-  manylinux: use PIP_EXTRA_INDEX_URL + PIP_PREFER_BINARY for the tests.
-
-  Tests: cibuildwheel test-command in pyproject (imports audiocore, synthio,
-  audioutility, audiopump, _picotts, picotts and checks buffers). Upstream
-  also runs `python -m unittest discover -s tests -p "test_*.py"` and
-  tests/parity/verify_*.py on an installed wheel.
-
-  Risks: the parity gates hash PCM bit-exactly against a CircuitPython oracle;
-  upstream found FMA contraction broke them on macOS arm64. GCC on riscv64
-  fuses multiply-adds by default (-ffp-contract=fast), so the parity verify
-  scripts may diverge in last-ulp; they are not part of the cibuildwheel
-  test-command. Free-threaded cp315t is declared upstream (classifier and
-  tests/test_cpython_free_threading.py). A local sdist build was not run in
-  triage.
+  Next: the orchestrator dispatches the build of 0.7.0 on the PR branch;
+  repair from its logs if red.
