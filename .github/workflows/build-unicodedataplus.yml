@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://github.com/iwsfutcmd/unicodedataplus/blob/v16.0.0-1/.github/workflows/test.yml
+name: Build unicodedataplus wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/unicodedataplus.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-unicodedataplus.yml'
+      - 'docs/packages/unicodedataplus.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: unicodedataplus
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build unicodedataplus ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: unicodedataplus
+      version: ${{ matrix.version }}
+      repository: iwsfutcmd/unicodedataplus
+      # Upstream tags a .postN release as v<release>-N
+      ref: >-
+        ${{ fromJSON('{"16.0.0.post1": "v16.0.0-1"}')[matrix.version] || format('v{0}', matrix.version) }}
+      pre-build: |-
+        python3 - '${{ matrix.version }}' <<'PY'
+        import re
+        import sys
+        from pathlib import Path
+
+        source = "\n".join(Path(name).read_text() for name in ("setup.py", "pyproject.toml") if Path(name).exists())
+        declared = re.search(r'^\s*version\s*=\s*"([^"]+)"', source, re.M)[1]
+        assert declared.replace("-", ".post") == sys.argv[1], declared
+        PY
+      patches: true
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-test-requires: pytest
+      cibw-test-command: pytest {project}/tests
+      post-build: |-
+        python3 - ../wheelhouse/*.whl <<'PY'
+        import sys
+        import zipfile
+
+        (wheel,) = sys.argv[1:]
+        names = zipfile.ZipFile(wheel).namelist()
+        assert any(n.startswith("unicodedataplus.") and n.endswith(".so") for n in names), names
+        for notice in ("LICENSE", "LICENSE.cpython", "LICENSE.unicode"):
+            assert any(n.endswith(f".dist-info/licenses/{notice}") for n in names), (notice, names)
+        PY
+
+  publish:
+    name: Publish unicodedataplus ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: unicodedataplus
+      version: ${{ matrix.version }}
