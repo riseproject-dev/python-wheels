@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.7.19
 notes: |
   Genuine gap: pic-scale 0.7.19 (PyPI latest, 2026-12) ships compiled
