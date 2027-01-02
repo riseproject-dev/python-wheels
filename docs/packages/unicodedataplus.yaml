@@ -4,10 +4,23 @@ license: Apache-2.0
 versions:
 - version: 16.0.0.post1
   patched: true
+  tag: unicodedataplus-v16.0.0.post1-20270102010349
   files:
   - python: 3.11:manylinux
+    filename: unicodedataplus-16.0.0.post1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 53345010199428c741dfaa623675544ab9c99717d0f1f6cf5957ded7403c3915
   - python: 3.11:musllinux
+    filename: unicodedataplus-16.0.0.post1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: e6675f424b2d887c57662367348043023f0ee34842c06917dbfca39555e67b49
   - python: 3.12:manylinux
+    filename: unicodedataplus-16.0.0.post1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 34c402bbd80ead3e906db8418ef02d6dc6b02c8698f810610a6c440f17ddd455
   - python: 3.12:musllinux
+    filename: unicodedataplus-16.0.0.post1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 9eb36296846db1afdd766948c48185563c8f2454ff4c3854126a60a0f3cd4602
   - python: 3.13:manylinux
+    filename: unicodedataplus-16.0.0.post1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 103f08091845d18a7a328ae907823bf3de39e7568413bb75a1f658fc43122bdc
   - python: 3.13:musllinux
+    filename: unicodedataplus-16.0.0.post1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: cb6b72555d8556e0eabc64dcdf7c7dc64d3afe69cc3c4f268e0bfbf361c7b88e
