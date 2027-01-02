@@ -1,3 +1,16 @@
 status: backfilling
-run: 53218713102
-worker: 53221745943
+run: null
+notes: |
+  Run 53218713102 (attempt 1): all five build jobs (cp311-cp315 manylinux)
+  failed in the test step with "file or directory not found:
+  /project/tests/unittests.py" (pytest exit 4). Cause: the reusable
+  cibuildwheel workflow builds from package-dir roaringbitmap, so upstream's
+  {project}/tests/unittests.py points at the parent directory (gotcha 5).
+  First fix of this problem: the local "roaringbitmap: fix build" commit
+  passes cibw-test-command 'python -m pytest {package}/tests/unittests.py'.
+  Local check under QEMU with cibuildwheel 4.2.0 and
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21,
+  cp313: reproduced the CI error, then with the fix the wheel built and
+  84 tests passed (about 8 minutes).
+  Next: the orchestrator dispatches the build of 0.7.4 on main; if it fails
+  again, read the new run.
