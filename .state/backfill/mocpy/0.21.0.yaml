@@ -1,3 +1,49 @@
-status: backfilling
-run: 53113583484
-worker: 53276079540
+status: needs-maintainer
+run: null
+notes: |
+  Run 53113583484 (https://github.com/riseproject-dev/python-wheels/actions/runs/53113583484):
+  cp311-manylinux built, 312 tests passed. cp311-musllinux (job 164472795286)
+  was cancelled at its 1440-minute limit. It was not slow, it was hung: the
+  last log line is at 09:42, 38 min into "Build wheels", while pip was
+  building the test requirement cdshealpix from sdist. Nothing was printed for
+  the next 23 h.
+
+  The same silent hang, always in a musl-hosted rustc, stopped every musllinux
+  leg that got past setup, except two:
+  - 51830575816, 0.20.0 cp312-musllinux: hung compiling mocpy's own crates,
+    cancelled at 360 min.
+  - 51874732496, 0.20.0 cp311-musllinux: hung in the cdshealpix build,
+    cancelled at 720 min. cp312-musllinux was green in 92 min.
+  - 51968723701, 0.20.0 cp312-musllinux: hung in the cdshealpix build,
+    cancelled at 1440 min. cp311-musllinux was green in 85 min.
+  - 53113583484, 0.21.0 cp311-musllinux: hung in the cdshealpix build,
+    cancelled at 1440 min.
+  A green musllinux leg takes about 1.5 h. This matches gotcha 639: the riscv64
+  musl-hosted rustc segfaults or hangs at random. The timeout raises to 360,
+  720 and 1440 (f27945ce2, 4abfc7991, b45423a03) did not help. Raising the
+  limit to 2880 would hold a runner for 48 h on a hang, so I did not. Every
+  manylinux leg of 0.20.0 and 0.21.0 is green.
+
+  This iteration also fixed a second defect. Upstream 0.21.0 enables pyo3's
+  abi3-py310, so the wheel was tagged cp310-abi3, which is below the floor.
+  The fix commit adds patches/mocpy/0.21.0/0001 (abi3-py310 -> abi3-py311) and
+  sets `patches: true` in build-mocpy.yml, with the patch required for every
+  version except 0.20.0. Local check: ubuntu-24.04-riscv linux/riscv64
+  @sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  under QEMU. `maturin build --release --compatibility off` of the patched
+  v0.21.0 tree reports "pyo3 bindings with abi3-py3.11 support".
+
+  Question for the maintainer: how should the musllinux targets of mocpy
+  (0.20.0 cp311/cp312, 0.21.0 cp311-abi3) be handled?
+  (a) Drop musllinux for mocpy, as gotcha 639 recommends. Slots are removed
+      from docs/packages/mocpy.yaml and a one-line reason goes in the
+      workflow. Workers may not remove targets, so only you can do this.
+      Then set `backfilling` with `run: null`.
+  (b) Keep musllinux and set `backfilling` with `run: null` to retry. Each
+      leg is green about 2 times in 5, and a hung leg holds a runner until
+      the 1440-minute limit. Lowering timeout-minutes to 360 would bound the
+      waste, but it would also make the reruns a gamble.
+  (c) Port cdshealpix musllinux riscv64 wheels separately. That removes the
+      test-dependency build, but mocpy's own crate still runs through the
+      same rustc, and that hung once (51830575816).
+  While this is needs-maintainer, no other mocpy version starts.
