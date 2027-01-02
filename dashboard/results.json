@@ -14155,10 +14155,10 @@
   {
    "downloads": 126570,
    "name": "unrar2-cffi",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 126533,
@@ -14995,8 +14995,8 @@
   {
    "downloads": 112178,
    "name": "fermion-research",
-   "css_class": "pure-py",
-   "icon": "\ud83d\udc0d",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
    "rise_registry": false
   },
@@ -18305,5 +18305,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Saturday, 02 January 2027, 02:06:41 UTC"
+ "last_update": "Saturday, 02 January 2027, 02:15:41 UTC"
 }
