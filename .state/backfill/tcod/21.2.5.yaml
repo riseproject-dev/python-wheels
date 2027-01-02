@@ -1,3 +1,25 @@
 status: backfilling
-run: 53238323468
-worker: 53241763340
+run: null
+notes: |
+  Run 53238323468 (attempt 1): both legs built the wheel, then failed in the
+  test step at `pip install numpy` ("No matching distribution found for
+  numpy"). cibw-environment-linux (PIP_ONLY_BINARY=numpy) is
+  CIBW_ENVIRONMENT_LINUX, which replaces the CIBW_ENVIRONMENT that carries the
+  RISE index, so pip only looked at PyPI. The abi3 leg also built
+  cp310-abi3 on CPython 3.10, below the floor, while the package file
+  declares 3.11-abi3.
+  Fix (local "tcod: fix build" commit, the first for tcod): the RISE index is
+  added to cibw-environment-linux. patches/tcod/<v>/0001 for 21.2.1 to 21.2.5
+  raises Py_LIMITED_API, py_limited_api and requires-python to 3.11, and the
+  abi3 leg builds on cp311 (cp311-* to cp314-*). SETUPTOOLS_SCM_PRETEND_VERSION_FOR_TCOD
+  pins the version of the patched tree (gotcha 31), so checkout-fetch-depth: 0
+  is dropped.
+  Local check: porting-agent ubuntu-24.04-riscv@sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5,
+  cibuildwheel 4.2.0 on 21.2.5 with the workflow's settings, in
+  manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21.
+  It produced cp311-abi3 (abi3audit baseline 3.11) and cp314t wheels, and
+  `import tcod.context` passed on cp311, cp312, cp313, cp314 and cp314t with
+  RISE numpy. It exited 0 after about an hour under QEMU.
+  Next: the orchestrator dispatches 21.2.5 on main. If it fails, read the
+  test step first. The other pending versions (21.2.1 to 21.2.4) use the same
+  workflow and their own copy of the patch.
