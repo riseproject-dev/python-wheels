@@ -1,6 +1,5 @@
 status: backfilling
 run: 53193034973
-rerun: true
 notes: |
   Run 53193034973 (attempt 1, on c3a4cfa02 with timeout-minutes 2880): the
   four cp312/cp313/cp314 manylinux jobs and cp313-musllinux passed. Two jobs
