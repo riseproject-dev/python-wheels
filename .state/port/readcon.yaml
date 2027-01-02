@@ -1,44 +1,36 @@
 status: porting
 version: 0.29.0
-worker: 53233190737
+run: null
 notes: |
-  Genuine gap. readcon 0.29.0 (PyPI latest, 2027-01-01) ships cp310-cp315/cp314t/cp315t
-  manylinux2014 x86_64+aarch64 wheels, macOS and Windows, no musllinux and no riscv64;
-  pypi.riseproject.dev/simple/readcon/ is 404. No PR on package/readcon, no workflow on main.
-  Compiled pyo3 extension (Rust), not a universal wheel.
+  Triage holds: readcon 0.29.0 is PyPI latest (2027-01-01), no riscv64 or musllinux wheel upstream,
+  pypi.riseproject.dev/simple/readcon/ 404, no PR or package/readcon branch before this run.
+  Committed .github/workflows/build-readcon.yml on package/readcon (no patches, package YAML
+  untouched): _build-cibuildwheel.yml from the v0.29.0 checkout (fetch-depth 0 + tags, as
+  upstream's ci_python.yml), rustup 1.91.1 (upstream pin), RUSTFLAGS -fuse-ld=bfd, pyproject
+  default features python,zstd,mimalloc-allocator (matches the upstream x86_64 wheel, which has
+  mi_ and ZSTD symbols). before-all dnf installs zstd and clang (tests shell out to them).
+  Tests: upstream tests/python from the checkout with pytest numpy ase chemfiles cogapp towncrier
+  and ./ase-readcon. MDAnalysis/gemmi/h5py/zstandard/snakemake left out (riscv64 wheels missing
+  for some rows: MDAnalysis cp312-314 only, immutables no cp314+, h5py no 3.15, zstandard no t/3.15).
 
-  Source: https://github.com/lode-org/readcon-core, tag v0.29.0 (sdist readcon-0.29.0.tar.gz).
-  License MIT (LICENSE at the tag, Cargo.toml and pyproject `license = "MIT"`).
-  Build system: maturin (>=1.5,<2.0), module-name `readcon`, Cargo edition 2024,
-  rust-version 1.91.1 (upstream pins toolchain 1.91.1). pyproject features:
-  python, zstd, mimalloc-allocator (python implies parallel/rayon + mimalloc local_dynamic_tls).
-  Upstream recipe: .github/workflows/python_wheels.yml at v0.29.0, "default" variant:
-  PyO3/maturin-action `--release --out dist --features python,zstd --find-interpreter`,
-  manylinux: auto, RUSTFLAGS `-C link-arg=-fuse-ld=bfd` on Linux, plus
-  scripts/release-rustflags.sh (path remapping) and CMAKE_POLICY_VERSION_MINIMUM=3.5.
-  Ignore the "chemfiles" variant: it is the separate PyPI project readcon-chemfiles
-  (pyproject.chemfiles.toml, same import name), not this package.
-  Upstream wheel smoke test (Linux): install the cp314t wheel with numpy and
-  `import readcon; assert len(readcon.read_con("tests/fixtures/survey_frame.con")) == 1`,
-  checking Py_GIL_DISABLED. Full suite (ci_python.yml): `python -m pytest tests/python/ -q --tb=short`
-  with pytest numpy ase chemfiles MDAnalysis==2.11.0 gemmi h5py snakemake cogapp towncrier
-  and `pip install -e ase-readcon`; tests/ is not in the sdist, use the git checkout at the tag.
-  Heavy optional test deps (ase, chemfiles, MDAnalysis, gemmi, h5py, snakemake) may lack
-  riscv64 wheels: audit them in the port and skip/deselect what cannot install rather than
-  source-build (pytest.importorskip is used upstream).
-
-  Dependency audit: Requires-Dist is only the `chemfiles` extra (readcon-chemfiles==0.29.0,
-  no riscv64 wheel, optional, not needed). numpy is imported at runtime by the rust-numpy
-  crate but not declared; RISE has numpy riscv64 wheels for cp311 (2.4.3) and cp312-cp315,
-  cp314t, cp315t (2.5.5), manylinux and musllinux: use PIP_EXTRA_INDEX_URL=
-  https://pypi.riseproject.dev/simple + PIP_PREFER_BINARY=true for tests.
-  Crates (Cargo.lock, 282 pkgs): pyo3 0.29.3, numpy 0.29, mimalloc/libmimalloc-sys 3.7.3,
-  zstd-sys 2.2.1 (C, via cc), rayon. All portable. x86_64-only code in src/fast_dec.rs etc.
-  is cfg-gated with generic fallbacks (aarch64 builds already). Optional features
-  metatensor (vendored third_party/metatensor-sys tarball), chemfiles, cuda, mpi, rpc are
-  off in the wheel. Free-threaded: pyo3-ffi 0.29 supports 3.14t+; upstream ships cp314t/cp315t.
-
-  Targets (check_versions.py --python-targets): 3.11-3.15 + 3.14t, 3.15t manylinux only
-  (upstream ships no musllinux). cp310 dropped by the floor.
-  Sibling: build-readcon-db.yml (lode-org/readcon-db) is a cibuildwheel+rustup precedent,
-  and its test deselects test_append_trajectory_frames because readcon had no riscv64 wheel.
+  Local run (porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
+  cibuildwheel 4.2.0, manylinux_2_39_riscv64, QEMU): cp312 wheel built in ~45 min; tests took 52 min
+  with an earlier test config (pytest numpy ase chemfiles, shallow clone, no zstd/clang/cogapp/towncrier):
+  1147 passed, 85 skipped, 23 failed. Budget spent; the final config was not rerun locally.
+  Failures and what the commit does about them:
+  - shallow clone (test_minor_arbitrary oracle, CxxArchiveAgainstBasePinTest): fetch-depth 0 + tags.
+  - missing cogapp/towncrier (CallerEpochTest, UncommittedBumpHelperTest, test_release_prep_*): added.
+  - missing zstd CLI (test_column_slabs::test_empty_inputs_match_read_con), clang++
+    (test_check_release_artifacts cachegrind harness): dnf install.
+  - wrapdb source_hash = unrecorded at the tag (AcceptCxxWrapPinTest x3, test_version_sot wrap/
+    lockstep x3): deselected; scripts/check_version_sot.sh fails the same way on x86 at the tag.
+  - test_rerun_release.py x3 needs snakemake: deselected.
+  - test_benchmark_allocator non-mimalloc probe: /bin/true is a coreutils shebang script in
+    manylinux_2_39, nm cannot read it: deselected.
+  Left to CI (not addressed, check the first build):
+  - test_ase.py::TestAseNonFiniteCell::test_from_ase_refuses_a_cell_whose_length_overflows
+    (DID NOT RAISE NonFiniteValue for a 1e200 cell length) - possible real riscv64/numpy divergence.
+  - test_column_slab_rss.py x2 (RSS medians 452 KB / 2256 KB above read_con) - likely QEMU RSS
+    accounting; see whether the native runner passes.
+  Next: read the first dispatched build of the PR head; reproduce any failure above in the porting
+  image before fixing.
