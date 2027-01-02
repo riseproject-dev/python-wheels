@@ -1,3 +1,22 @@
 status: backfilling
-run: 53218948997
-worker: 53224963838
+run: null
+notes: |
+  Run 53218948997 (attempt 1): all ten build jobs compiled the wheel, then
+  failed in the cibuildwheel test step ("pip install <wheel>": no numpy,
+  "from versions: none"). Cause: cibw-environment-linux (CIBW_ENVIRONMENT_LINUX)
+  replaces the CIBW_ENVIRONMENT of _build-cibuildwheel.yml, which dropped
+  PIP_EXTRA_INDEX_URL. With PIP_ONLY_BINARY=numpy and no riscv64 numpy on
+  PyPI, nothing was installable. This was the first real build of the
+  workflow: earlier green runs built nothing.
+  Fix (commit "robust-laplacian: fix build", the first for this package):
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple added to
+  cibw-environment-linux. RISE has numpy 2.5.5 and scipy 1.18.1 riscv64
+  wheels for cp311 to cp314t, manylinux and musllinux.
+  Local check under QEMU: reproduced the pip error in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21;
+  cibuildwheel 4.2.0 cp312-manylinux_riscv64 with the fixed environment
+  built, installed and passed test/robust_laplacian_test.py (3 OK) in 31
+  minutes, and the verify job's contents check passed. musllinux and
+  cp314t were not built locally.
+  Next: the orchestrator dispatches the build on main. If a musllinux or
+  cp314t job fails differently, repair that job.
