@@ -1,3 +1,32 @@
 status: backfilling
-run: 53262531552
-worker: 53266232001
+run: null
+notes: |
+  Run 53262531552 (attempt 1): all ten build jobs failed after about 40 s in
+  the patch step, "patch pattern matched no files:
+  patches/passagemath-modules/10.8.16/*.patch". The workflow sets
+  patches: true, and the tick commit c67375116 that declared 10.8.12 to
+  10.8.16 copied no patches, because no version before 10.8.17 had any. No
+  build ran. No earlier "passagemath-modules: fix build" commit.
+
+  Fix (one local "passagemath-modules: fix build" commit): the licence patch
+  of 10.8.17 (identical to 10.8.18's), unchanged, in
+  patches/passagemath-modules/<v>/ for 10.8.12, 10.8.13, 10.8.14, 10.8.15
+  and 10.8.16, since all five have the same gap and would fail the same way.
+  Their sdists ship no LICENSE, like 10.8.17's, and 10.8.16 differs from
+  10.8.17 only in its version pins and a few .py/.pyx sources.
+
+  Local check, ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv
+  @sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  (linux/riscv64 under QEMU, binfmt flags POCF), a few seconds each: the
+  workflow's patch step on the 10.8.16 PyPI sdist failed with the CI error
+  on main and passed with the fix. It also passed on the 10.8.12 to 10.8.15
+  sdists, and each LICENSE it added matched the patched 10.8.17 one.
+  The wheel build itself was not run locally: it takes 1.5 to 2 h per job
+  on the riscv64 runners (green 10.8.17 run 52349051987). Build deps at
+  these versions have riscv64 wheels: passagemath-categories on RISE for all
+  ten targets, passagemath-environment and passagemath-setup as
+  py3-none-any, passagemath-conf as an sdist only, like 10.8.17.
+
+  Next: the orchestrator dispatches a new build of 10.8.16 on main. If it
+  fails, check the wheel build and the post-build assertions (these steps
+  last passed on 10.8.17).
