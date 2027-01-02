@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-run: 53266111252
-blocked_on:
-- navigator-auth==1.1.1
+status: backfilling
 notes: |
   Run 53266111252 (attempt 1): cp311-manylinux built and passed (its tests are
   skipped by cibw-test-skip: cp311-*). cp312-manylinux (job 164955913366) and
@@ -26,3 +23,5 @@ notes: |
   cp312/cp313 riscv64, rerun the failed cp312/cp313 jobs of this run
   (rerun: true), or set run: null for a new build. No workflow change is
   needed.
+
+  Unblocked by the orchestrator: navigator-auth==1.1.1 now available.
