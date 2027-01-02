@@ -1,38 +1,46 @@
 status: porting
 version: '1.7'
-worker: 53264355176
+run: null
 notes: |
-  Gap: PyPI 1.7 (latest, 2025-11) ships Linux wheels only for x86_64 and i686
-  (manylinux2014 + musllinux_1_2, cp38-cp313), plus macOS arm64 and Windows.
-  No riscv64 or aarch64 wheel; not on pypi.riseproject.dev. It is a real
-  compiled extension (nbflip), so a riscv64 gap exists.
+  Port of 1.7 committed on package/flip-evaluator:
+  .github/workflows/build-flip-evaluator.yml (the _build-cibuildwheel.yml
+  setup matrix, cp311/cp312/cp313 x manylinux/musllinux, per-interpreter cpXY
+  wheels; a gpl_sources job for libgomp; publish). No patches; the package file
+  is unchanged. PyPI latest is still 1.7.
 
-  Source: https://github.com/NVlabs/flip, BSD-3-Clause (LICENSE and SPDX
-  headers). Upstream has NO git tags and NO GitHub releases. 1.7 matches commit
-  b475eb4bf394ab877c42166c9eb0a84a02cc5b14 ("Update to FLIP v1.7 (#44)",
-  2025-11-07), the last commit touching pyproject.toml before 7546761a
-  (2026-10-13, raises requires-python to >=3.10 and makes cp312 abi3, not
-  released). Map version 1.7 to that commit, not to main.
+  Source: NVlabs/flip has no tags. The workflow checks out
+  b475eb4bf394ab877c42166c9eb0a84a02cc5b14 ("Update to FLIP v1.7"). Every
+  file of the 1.7 PyPI sdist except PKG-INFO is byte-identical to that commit
+  (checked). A later version needs a new SHA in `ref:`.
 
-  Build: scikit-build-core + nanobind (pure Python build deps), CMake with a
-  single nanobind_add_module(nbflip STABLE_ABI src/nanobindFLIP.cpp).
-  Header-only C++ (FLIP.h, stb_image, tinyexr) with -fopenmp on Linux, so
-  libgomp is bundled by auditwheel. CUDA is behind #ifdef FLIP_ENABLE_CUDA, not
-  used by the Python build. stb/tinyexr SIMD paths are guarded and fall back to
-  scalar. No runtime deps are declared; the released 1.7 wheels are per-interpreter
-  (wheel.py-api = "cp312" sits under a hatch table in the 1.7 pyproject and
-  has no effect), so targets are cp311/cp312/cp313 on manylinux and musllinux.
-  A local x86_64 `pip wheel` of the PyPI sdist built
-  flip_evaluator-1.7-cp312-cp312-linux_x86_64.whl with no extra toolchain,
-  and `flip -h` ran.
+  Licence: the wheel compiles in tinyexr with OpenEXR code (BSD-3-Clause),
+  nanobind (BSD-3-Clause), robin_map (MIT) and stb (MIT/public domain). The
+  pre-build step stages LICENSE.tinyexr, LICENSE.stb (from the headers),
+  LICENSE.nanobind and LICENSE.robin-map (from the latest nanobind wheel). The
+  scikit-build-core default glob picks them up, and post-build asserts the set.
+  auditwheel vendors libgomp on both libcs, as in upstream's x86_64 wheels, so
+  gpl_sources collects gcc.
 
-  Upstream recipe: .github/workflows/flip-deploy.yml (cibuildwheel 2.20.0,
-  CIBW_BUILD per python, sdist via `pipx run build --sdist`). Wheel test in
-  pyproject [tool.cibuildwheel]: test-command = "flip -h". src/tests/test.py
-  (numpy, matplotlib, images/ from the repo) compares against reference PNGs;
-  it is excluded from the sdist. numpy and matplotlib have RISE riscv64 wheels
-  for cp311-cp313 manylinux and musllinux, and cmake/ninja have riscv64 wheels on PyPI.
+  Tests: upstream's CI runs `flip -h`. The workflow also runs
+  src/tests/test.py --python, which sets no exit status, and requires its two
+  "PASSED mean test" lines. Its per-pixel checks fail with upstream's own PyPI
+  x86_64 wheel too (1 pixel, 2/255). On riscv64 they fail with 100 LDR and 134
+  HDR pixels off by at most 3/255, which is FMA contraction: an x86 build with
+  -march=haswell gives the same 100 LDR pixels at 3/255 (gotcha 504). The means
+  match exactly. numpy, matplotlib and their dependencies resolve to riscv64
+  wheels on RISE or PyPI for cp311-cp313 on both libcs.
 
-  Risks: no upstream tag (check out by commit SHA); the wheel tests must use the
-  installed wheel, not the checkout (src/flip_evaluator shadowing); -fopenmp
-  under musl needs libgomp in the image.
+  Local validation: porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  (linux/riscv64), cibuildwheel 4.2.0 under QEMU. cp312-manylinux built,
+  repaired and passed the final test command in 19 minutes:
+  flip_evaluator-1.7-cp312-cp312-manylinux_2_39_riscv64.whl, with
+  nbflip.abi3.so, libgomp and 5 licence files. The post-build check passed on
+  that wheel. cp311-musllinux built and repaired. Its tests ran under the
+  earlier command and both mean checks passed. About 50 minutes of local
+  build and test in total. CI builds the rest of the matrix and runs
+  gpl_sources.
+
+  Next: the orchestrator dispatches the build of 1.7 on the pull request. If
+  a musllinux leg fails the licence or libgomp expectations, check the
+  musllinux wheel contents first.
