@@ -3,9 +3,20 @@ source-code: https://github.com/andreasvc/roaringbitmap
 license: GPL-2.0-or-later
 versions:
 - version: 0.7.4
+  tag: roaringbitmap-v0.7.4-20270102014833
   files:
   - python: 3.11:manylinux
+    filename: roaringbitmap-0.7.4-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ff53421d04dee4790c51b9159ad4ec29795872f5d1c2804602551e1bcc605635
   - python: 3.12:manylinux
+    filename: roaringbitmap-0.7.4-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6446c840a0e3d9c826fc4ea41a9be3cc075f9f7d0c586687e57ccd35f4a9deff
   - python: 3.13:manylinux
+    filename: roaringbitmap-0.7.4-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c0e1be1a791cc5b1ec3af5a22821e599ef7f5503db64a8f1f76da127c5ea9fc7
   - python: 3.14:manylinux
+    filename: roaringbitmap-0.7.4-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fb1a772a893b710c622445f4a444fc4641b2fcbb97588660fb3e0993866b2a1a
   - python: 3.15:manylinux
+    filename: roaringbitmap-0.7.4-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 61db9438b73fa7471ab0cad8eacf202affb680b12b2b2c22a2b21c2004a656a7
