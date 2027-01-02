@@ -1,44 +1,30 @@
 status: porting
 version: 0.5.0
-worker: 53273218406
+run: null
 notes: |
-  Gap: PyPI 0.5.0 (latest, 2024-12-13) ships compiled cp39-cp313 wheels for
-  manylinux/musllinux x86_64 and aarch64 plus macOS, and an sdist; no
-  riscv64 wheel. Each wheel holds a real Rust extension
-  (jsonlogic_rs/jsonlogic.cpython-3XX-<arch>-linux-gnu.so). Nothing on
-  pypi.riseproject.dev. No package/jsonlogic-rs PR in any state.
+  Port of 0.5.0 (still the latest on PyPI, 2027-01-02). Nothing on
+  pypi.riseproject.dev; no package/jsonlogic-rs branch or PR existed before
+  this iteration.
 
-  Source: https://github.com/bestowinc/json-logic-rs, tag v0.5.0
-  (98d7e571). License MIT (LICENSE at the tag, Cargo.toml license = "MIT").
-  Upstream has been quiet since the 0.5.0 release.
+  Workflow: build-jsonlogic-rs.yml, _build-cibuildwheel.yml from the upstream
+  checkout at v0.5.0, mirroring upstream ci.yml build-wheels: rustup stable
+  in before-all, PATH=/root/.cargo/bin:$PATH, test command
+  `python {project}/tests/test_py.py` (275 JsonLogic cases) plus an import
+  check that jsonlogic_rs.jsonlogic is a .so. Matrix from setup: cp311-cp313
+  manylinux and musllinux. No patches. MIT, nothing vendored in the wheel
+  beyond Rust crates.
 
-  Build system: setuptools + setuptools-rust (pyproject requires setuptools,
-  wheel, setuptools-rust>=1.2.0). setup.py uses RustExtension
-  "jsonlogic_rs.jsonlogic" with features=["python"] and
-  Binding.RustCPython. It binds through the rust-cpython crate (cpython 0.7.2 /
-  python3-sys 0.7.2), not pyo3. setup.py shells out to `cargo
-  generate-lockfile` and `cargo pkgid` to get the version, so cargo must be
-  on PATH when the sdist or wheel is built. Neither the repo nor the sdist
-  ships a Cargo.lock; it is generated at build time.
+  Local validation under QEMU (binfmt F flag present):
+  - ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+    cp312 `python -m build --wheel` from the tag (rustc 1.100.1, fresh
+    lockfile resolved cpython/python3-sys 0.7.2), installed, import check
+    and test_py.py passed; ~11 min.
+  - quay.io/pypa/musllinux_1_2_riscv64@sha256:eba51a6a58e972a724d54b739b1b04a54f81b1b4272ae2d007d670735b118011
+    cp313: rustup musl host toolchain, pip wheel, auditwheel repair ->
+    cp313-cp313-musllinux_1_2_riscv64, import check and test_py.py passed;
+    ~10 min.
+  Left to CI: the full six-row matrix through cibuildwheel and publish.
 
-  Upstream wheel recipe: .github/workflows/ci.yml job build-wheels,
-  pypa/cibuildwheel@v2.22.0, CIBW_BUILD=<py>-<manylinux|musllinux>_*,
-  CIBW_BEFORE_ALL_LINUX installs rustup stable,
-  CIBW_ENVIRONMENT_LINUX PATH=/root/.cargo/bin:$PATH, and
-  CIBW_TEST_COMMAND "python {project}/tests/test_py.py". Builds from the
-  checkout, not from the sdist. The PyPI sdist leaves out tests/data/tests.json,
-  which test_py.py reads, so tests have to run from the checkout.
-
-  Dependency audit: there are no Python runtime dependencies (Requires-Dist is
-  empty). The test uses only the stdlib. Build deps setuptools, wheel and
-  setuptools-rust are pure Python. Crates: phf 0.8, serde_json, thiserror 1,
-  cpython 0.7.2. `cargo check --release --target riscv64gc-unknown-linux-gnu
-  --features python` on a freshly generated lockfile passed on x86_64.
-
-  Targets: cp311-cp313 manylinux and musllinux (check_versions.py). Upstream
-  builds neither cp314 nor free-threaded wheels.
-  Risks: rust-cpython is unmaintained, and python3-sys 0.7.2 may not know
-  newer interpreters, which does not matter for cp311-cp313. The cargo check
-  passed with the host interpreter, so the real link on riscv64 is still
-  unproven. A lockfile generated at build time can float to newer crates. If
-  one breaks, pin it with a patch.
+  Next: orchestrator dispatches the build of 0.5.0 on the PR branch. If a
+  leg fails, check the build log; the lockfile is generated at build time,
+  so a crate drift would need a pin patch.
