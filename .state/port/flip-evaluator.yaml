@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: '1.7'
 notes: |
   Gap: PyPI 1.7 (latest, 2025-11) ships Linux wheels only for x86_64 and i686
