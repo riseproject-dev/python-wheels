@@ -57,7 +57,9 @@ jobs:
       ref: "v${{ matrix.version }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy,matplotlib,pillow,contourpy,kiwisolver"
+      # CIBW_ENVIRONMENT_LINUX replaces CIBW_ENVIRONMENT (gotcha 107/331), so the
+      # registry index has to be repeated here.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy,matplotlib,pillow,contourpy,kiwisolver"
   gpl_sources:
     name: Collect GPL sources for pykvfinder ${{ matrix.version }}
     needs: [setup]
