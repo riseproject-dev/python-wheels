@@ -1,3 +1,22 @@
 status: backfilling
 run: 53218508775
-worker: 53222278313
+rerun: true
+notes: |
+  Run 53218508775 (attempt 1, workflow_dispatch on main, head 22e2caa1) has
+  conclusion failure, but no job failed. setup passed. The build job
+  164803447252 (cp311-abi3-manylinux_riscv64) passed in about 21 minutes:
+  the wheel pyside6_qtads-5.1.1.1-cp311-abi3-manylinux_2_39_riscv64.whl
+  passed the abi3 audit (baseline 3.11), the 5 unittest tests passed, and
+  the artifact pyside6-qtads-5.1.1.1-cp311-abi3-manylinux_riscv64 was
+  uploaded. GitHub never created the publish job: the jobs API lists only
+  setup and the build, with no annotation. The run ended at 00:19:35Z.
+  The publish job of python-lzo run 53218709256 entered the same
+  `publish-wheel` concurrency group (queue: max) at 00:19:40Z and
+  succeeded. Both runs used the same _publish-wheel.yml (blob 83addff3),
+  which is also the one on main now. The publish job of this workflow has
+  the same shape as the other build workflows. So nothing in the package's
+  files fails: this is a GitHub-side failure to schedule the publish job,
+  handled as a runner flake, with no fix commit.
+  Next: the tick reruns the failed jobs of the run. If that rerun does not
+  create and run the publish job (the run has no failed job), a maintainer
+  should set `run: null` to get a fresh build, which passed here.
