@@ -1,5 +1,6 @@
 status: porting
 version: 0.12.2
+worker: 53288802732
 notes: |
   Genuine gap: novasvg 0.12.2 (latest on PyPI) ships cp39-cp311 and cp312-abi3 wheels for
   manylinux_2_28 and musllinux_1_2 on x86_64/aarch64, with none for riscv64. main does not
