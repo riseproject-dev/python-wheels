@@ -136,5 +136,10 @@ versions:
   files:
   - python: 3.11:manylinux
 - version: 1.15.29
+  tag: zccache-v1.15.29-20270102100638
   files:
   - python: 3.11:manylinux
+    filename: zccache-1.15.29-py3-none-manylinux_2_39_riscv64.whl
+    sha256: f05478fda76e2f50822115b61b52d3ed4fa36202b4dbfd63319de9c37908ad99
+    platform: manylinux
+    requires-python: '>=3.10'
