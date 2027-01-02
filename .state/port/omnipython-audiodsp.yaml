@@ -1,5 +1,6 @@
 status: porting
 version: 0.7.0
+worker: 53241767198
 notes: |
   Genuine gap. omnipython-audiodsp 0.7.0 (latest on PyPI, 2026-12-28) ships
   compiled CPython extensions (_audiodsp, _picotts) for manylinux x86_64 and
