@@ -36,5 +36,10 @@ versions:
   files:
   - python: 3.11:manylinux
 - version: 0.53.0
+  tag: agentsview-v0.53.0-20270102103356
   files:
   - python: 3.11:manylinux
+    filename: agentsview-0.53.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: d0789e9d3f00e35ee0565bfa5d5b557d1efce1cce627c7fcb6522055f9eac842
+    platform: manylinux
+    requires-python: '>=3.9'
