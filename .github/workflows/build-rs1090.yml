@@ -47,7 +47,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build rs1090 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
@@ -112,12 +112,42 @@ jobs:
       # otherwise try to build. The tests run from a copy of python/tests, so
       # that the checkout's python/rs1090, which has no compiled module, does
       # not shadow the installed wheel. They read ../../crates/rs1090/data.
+      #
+      # riscv64 musllinux CPython 3.15 is built without
+      # _Py_HAVE_UNRELIABLE_PTHREAD_GETATTR_NP, so it takes the ~128 KiB of
+      # main-thread stack musl reports as its limit and `import pandas`
+      # raises RecursionError. Restore the rlimit-sized stack for the tests.
       - name: Test wheel
         run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          cat > "$RUNNER_TEMP/site/sitecustomize.py" <<'EOF'
+          import sys, sysconfig
+
+          if sys.version_info[:2] == (3, 15) and not sysconfig.get_config_var("_Py_HAVE_UNRELIABLE_PTHREAD_GETATTR_NP"):
+              import ctypes, resource
+
+              libc, api = ctypes.CDLL(None), ctypes.pythonapi
+              libc.pthread_self.restype = api.PyThreadState_Get.restype = ctypes.c_void_p
+              attr = ctypes.create_string_buffer(256)
+              addr, size = ctypes.c_void_p(), ctypes.c_size_t()
+              libc.pthread_getattr_np(ctypes.c_void_p(libc.pthread_self()), attr)
+              libc.pthread_attr_getstack(attr, ctypes.byref(addr), ctypes.byref(size))
+              limit = resource.getrlimit(resource.RLIMIT_STACK)[0]
+              if not 0 < limit <= 1 << 30:
+                  limit = 8 << 20
+              top = addr.value + size.value
+              api.PyUnstable_ThreadState_SetStackProtection(
+                  ctypes.c_void_p(api.PyThreadState_Get()), ctypes.c_void_p(top - limit), ctypes.c_size_t(limit)
+              )
+          EOF
           docker run --rm -e PREFIX="${{ steps.interp.outputs.prefix }}" \
             -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -v "$RUNNER_TEMP/site:/site:ro" \
             -v "$PWD/python/dist:/dist:ro" -v "$PWD:/src:ro" "$IMAGE" sh -ec '
             "$PREFIX/bin/python" -m venv /venv
+            if [ -f /etc/alpine-release ]; then
+              cp /site/sitecustomize.py "$(/venv/bin/python -c "import sysconfig; print(sysconfig.get_path(\"purelib\"))")/"
+            fi
             /venv/bin/python -m pip install --only-binary :all: /dist/*.whl pytest typing_extensions pandas
             /venv/bin/python -c "import rs1090._rust as m; assert m.__file__.endswith(\".so\") and \"/venv/\" in m.__file__, m.__file__"
             mkdir -p /work/python
