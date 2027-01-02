@@ -122,7 +122,8 @@ jobs:
               "xoscar/collective/xoscar_pygloo",
           }
           assert exts == expected, exts
-          licences = {n.rsplit("/", 1)[-1] for n in names if ".dist-info/licenses/" in n} - {""}
+          # setuptools<70 (upstream's pin for 3.11) writes licence files at the root of dist-info, not in licenses/.
+          licences = {n.rsplit("/", 1)[-1] for n in names if ".dist-info/" in n and n.rsplit("/", 1)[-1].startswith("LICENSE")}
           assert licences == {
               "LICENSE", "LICENSE.pygloo", "LICENSE.rendezvous",
               "LICENSE.gloo", "LICENSE.fmt", "LICENSE.pybind11",
