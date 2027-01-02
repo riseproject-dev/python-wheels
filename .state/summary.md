@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1733 of 2288 packages ported
-- 1649 of 13517 declared versions published
-- 11850 versions of 1619 packages pending, which would queue 48429 riscv64 jobs
+- 1649 of 13518 declared versions published
+- 11851 versions of 1619 packages pending, which would queue 48430 riscv64 jobs
 
 State files:
 
@@ -20,7 +20,6 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [pydivsufsort:0.0.23](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pydivsufsort.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [blochsim:0.0.37](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blochsim.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53137570486) |  | [#6710](https://github.com/riseproject-dev/python-wheels/pull/6710) |  |
 | [bool-hybrid-array:9.13.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bool-hybrid-array.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53148262029) |  | [#6706](https://github.com/riseproject-dev/python-wheels/pull/6706) |  |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
@@ -29,11 +28,11 @@ State files:
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | needs-maintainer |  |  |  | [#6636](https://github.com/riseproject-dev/python-wheels/pull/6636) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52468285537) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/bpy/5.3.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53118025354) |  |  |  |
-| [ddtrace-native:0.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ddtrace-native/0.5.0.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53225051333) |  |  |  |
+| [ddtrace-native:0.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ddtrace-native/0.5.0.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53225051333) |  |  |  |
 | [ez-a-sync:0.33.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ez-a-sync/0.33.10.yaml) | backfilling | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53232412960) |  |  |  |
 | [fbuild:2.5.61](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fbuild/2.5.61.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53233786764) |  |  |  |
-| [go-bin:1.27.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/go-bin/1.27.5.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53233767695) |  |  |  |
-| [matplotlib:3.10.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/matplotlib/3.10.9.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53232807818) |  |  |  |
+| [go-bin:1.27.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/go-bin/1.27.5.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53233767695) |  |  |  |
+| [matplotlib:3.10.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/matplotlib/3.10.9.yaml) | backfilling | 11 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53232807818) |  |  |  |
 | [mini-racer:0.14.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mini-racer/0.14.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53159289777) |  |  |  |
 | [mocpy:0.21.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mocpy/0.21.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53113583484) |  |  |  |
 | [opendp:0.17.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opendp/0.17.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53154907810) |  |  |  |
@@ -165,4 +164,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [stl-driver](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/stl-driver.yaml) |  |  |  |  |  | pushed: stl-driver: declare v37.61.0 |
