@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 1 Jan 2027 00:00:00 +0000
+Subject: [PATCH] pyproject: ship the licences of the vendored libraries
+
+auditwheel vendors about fifty shared libraries into the wheel
+(prime_server, czmq, zeromq, spatialite, librttopo, GEOS, PROJ, curl and
+its closure, ...), but license-files names COPYING alone, so none of
+their notices reach dist-info/licenses. The riscv64 build image stages
+one COPYING.<library> file per vendored library at the project root;
+widening the pattern to COPYING* ships them, and still matches COPYING
+alone when the sdist is built.
+
+Upstream-Status: Inappropriate [ships the licence files the riscv64 build image stages at the project root]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -6,7 +6,7 @@ authors = [{ name = "Nils Nolde" }, {name = "Kevin Kreiser"}]
+ description = "High-level bindings to the Valhalla C++ library"
+ readme = "src/bindings/python/README.md"
+ license = "MIT"
+-license-files = ["COPYING"]
++license-files = ["COPYING*"]
+ 
+ [project.optional-dependencies]
+ typing = ["numpy>=2.0.0,<3.0.0"]  # only needed for .pyi typing

@@ -1,0 +1,964 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build_sdist`, `build_python_wheels_linux` and
+# `verify_wheels_linux` jobs of
+# https://github.com/valhalla/valhalla/blob/3.9.3/.github/workflows/python-wheels-release.yml
+name: Build pyvalhalla wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pyvalhalla.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyvalhalla.yml'
+      - 'docs/packages/pyvalhalla.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  BASEIMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  VALHALLA_IMAGE: manylinux_2_39_riscv64_valhalla
+  LUA_VERSION: '5.1.5'
+  LUA_BITOP_VERSION: '1.0.3'
+  ZEROMQ_VERSION: '4.3.5'
+  CZMQ_VERSION: '4.2.1'
+  PRIME_SERVER_VERSION: '0.7.2'
+  GEOTIFF_VERSION: '1.7.4'
+  READOSM_VERSION: '1.1.0a'
+  ZLIB_VERSION: '1.3.1'
+  FREEXL_VERSION: '2.0.0'
+  RTTOPO_VERSION: '1.1.0'
+  SPATIALITE_VERSION: '5.1.0'
+  SPATIALITE_TOOLS_VERSION: '5.1.0'
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pyvalhalla
+      version: ${{ inputs.version }}
+
+  build_sdist:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build pyvalhalla ${{ matrix.version }} sdist
+    runs-on: ubuntu-latest
+
+    env:
+      PYVALHALLA_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout valhalla ${{ env.PYVALHALLA_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: valhalla/valhalla
+          ref: ${{ env.PYVALHALLA_VERSION }}
+          submodules: recursive
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Build sdist
+        run: |
+          uv pip install build
+          python -m build --sdist
+          test -f "dist/pyvalhalla-${PYVALHALLA_VERSION}.tar.gz"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pyvalhalla-${{ env.PYVALHALLA_VERSION }}-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  build_image:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build the valhalla build image
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 600
+
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e  # v4.3.0
+        with:
+          install: true
+
+      - name: Write the valhalla build image context
+        run: |
+          mkdir -p "$RUNNER_TEMP/valhalla-ctx"
+          cat > "$RUNNER_TEMP/valhalla-ctx/collect-licenses.sh" <<'COLLECT_EOF'
+          #!/bin/bash
+          # SPDX-FileCopyrightText: 2026 The RISE Project
+          # SPDX-License-Identifier: MIT
+          #
+          # auditwheel vendors the shared-library closure of what valhalla links, and
+          # valhalla's own auditwheel_patch.py has it vendor libexpat and libz too, so
+          # collect the licence of every rpm in that closure; the from-source libraries
+          # copied theirs into /opt/licenses when they were built.
+          set -euo pipefail
+
+          out=/opt/licenses
+          mkdir -p "${out}"
+
+          roots=(
+              /usr/local/lib/libprime_server.so /usr/local/lib/libczmq.so /usr/local/lib/libzmq.so
+              /usr/local/lib/liblua-5.1.so /usr/local/lib/libgeotiff.so /usr/local/lib/libspatialite.so
+              /usr/lib64/libcurl.so /usr/lib64/libprotobuf.so /usr/lib64/libgeos_c.so
+              /usr/lib64/libproj.so /usr/lib64/libtiff.so /usr/lib64/liblz4.so /usr/lib64/libsqlite3.so
+              /usr/lib64/libexpat.so /usr/lib64/libz.so /usr/lib64/libssl.so /usr/lib64/libcrypto.so
+              /usr/lib64/libxml2.so
+          )
+          for r in "${roots[@]}"; do [ -e "${r}" ] || { echo "missing ${r}" >&2; exit 1; }; done
+          mapfile -t libs < <({ for r in "${roots[@]}"; do readlink -f "${r}"; ldd "${r}"; done; } \
+              | tr ' ' '\n' | grep '^/' | xargs -n1 readlink -f | sort -u)
+          mapfile -t pkgs < <(rpm -qf --qf '%{NAME}\n' "${libs[@]}" 2>/dev/null \
+              | grep -E '^[A-Za-z0-9._+-]+$' | sort -u \
+              | grep -vE '^(glibc|libgcc|libstdc\+\+|gcc)$')
+
+          for pkg in "${pkgs[@]}"; do
+              mapfile -t files < <(rpm -q --licensefiles "${pkg}")
+
+              # A subpackage may carry no licence of its own (pcre2 leaves it to
+              # pcre2-syntax), so fall back to its siblings from the same source rpm.
+              if [ "${#files[@]}" -eq 0 ]; then
+                  srpm=$(rpm -q --qf '%{SOURCERPM}' "${pkg}")
+                  mapfile -t siblings < <(rpm -qa --qf '%{SOURCERPM} %{NAME}\n' \
+                      | awk -v srpm="${srpm}" '$1 == srpm { print $2 }')
+                  mapfile -t files < <(rpm -q --licensefiles "${siblings[@]}")
+              fi
+
+              # And the image installs rpms with tsflags=nodocs, which drops the licence
+              # of a package that marks it %doc rather than %license.
+              if [ "${#files[@]}" -eq 0 ]; then
+                  dnf -y reinstall --setopt=tsflags= "${pkg}"
+                  mapfile -t files < <(rpm -qd "${pkg}" \
+                      | grep -iE '/(LICEN[CS]E|COPYING|COPYRIGHT)[^/]*$' || true)
+              fi
+
+              for file in "${files[@]}"; do
+                  [ -f "${file}" ] || { echo "missing ${file} from rpm ${pkg}" >&2; exit 1; }
+                  cat "${file}" >> "${out}/COPYING.${pkg}"
+              done
+
+              # Packages under a licence that needs no notice ship no file at all
+              # (sqlite-libs is public domain); record what the rpm declares instead.
+              if [ ! -s "${out}/COPYING.${pkg}" ]; then
+                  rpm -q --qf '%{NAME} %{VERSION} is distributed under: %{LICENSE}\nIts package ships no licence file.\n' \
+                      "${pkg}" > "${out}/COPYING.${pkg}"
+              fi
+          done
+
+          printf '%s\n' "${pkgs[@]}" > /opt/licenses.rpms
+          ls -l "${out}"
+          COLLECT_EOF
+          chmod +x "$RUNNER_TEMP/valhalla-ctx/collect-licenses.sh"
+          cat > "$RUNNER_TEMP/valhalla-ctx/Dockerfile" <<'DOCKER_EOF'
+          # SPDX-FileCopyrightText: 2026 The RISE Project
+          # SPDX-License-Identifier: MIT
+          #
+          # manylinux_riscv64 stand-in for ghcr.io/valhalla/manylinux:2_28_valhalla_python
+          # (github.com/valhalla/manylinux, branch valhalla_python), which has no riscv64
+          # build. Rocky 10 packages what that AlmaLinux 8 image compiled only for being
+          # too old (sqlite, geos, protobuf, boost, curl); the rest, and what it took from
+          # EPEL, which riscv64 Rocky 10 lacks, is compiled here.
+          ARG BASEIMAGE=quay.io/pypa/manylinux_2_39_riscv64:latest
+          FROM ${BASEIMAGE}
+
+          ARG LUA_VERSION
+          ARG LUA_BITOP_VERSION
+          ARG ZEROMQ_VERSION
+          ARG CZMQ_VERSION
+          ARG PRIME_SERVER_VERSION
+          ARG GEOTIFF_VERSION
+          ARG READOSM_VERSION
+          ARG ZLIB_VERSION
+          ARG FREEXL_VERSION
+          ARG RTTOPO_VERSION
+          ARG SPATIALITE_VERSION
+          ARG SPATIALITE_TOOLS_VERSION
+
+          SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
+
+          ENV PREFIX=/usr/local
+          ENV PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+          ENV CMAKE_POLICY_VERSION_MINIMUM=3.5
+
+          RUN dnf -y install ninja-build lz4-devel openssl-devel libcurl-devel libtiff-devel \
+                  proj-devel libxml2-devel sqlite sqlite-devel geos-devel boost-devel \
+                  protobuf-devel protobuf-compiler expat-devel libuuid-devel \
+              && dnf clean all \
+              && echo "${PREFIX}/lib" > /etc/ld.so.conf.d/valhalla-local.conf \
+              && mkdir -p /opt/licenses /src
+
+          RUN mkdir -p /opt/gnu-config \
+              && cp /usr/share/automake-*/config.guess /usr/share/automake-*/config.sub /opt/gnu-config/
+
+          # LuaJIT has no riscv64 backend. valhalla uses the Lua 5.1 C API and, in its
+          # scripts, LuaJIT's built-in bit module, so PUC Lua 5.1 with Lua BitOp (the same
+          # module, from LuaJIT's author) opened by luaL_openlibs stands in for it.
+          RUN cd /src \
+              && curl -fsSLo lua.tar.gz "https://www.lua.org/ftp/lua-${LUA_VERSION}.tar.gz" \
+              && curl -fsSLo bitop.tar.gz "https://bitop.luajit.org/download/LuaBitOp-${LUA_BITOP_VERSION}.tar.gz" \
+              && tar xf lua.tar.gz \
+              && tar xf bitop.tar.gz \
+              && cd "lua-${LUA_VERSION}" \
+              && cp COPYRIGHT /opt/licenses/COPYING.lua \
+              && sed -n '1,/\*\//p' "../LuaBitOp-${LUA_BITOP_VERSION}/bit.c" >> /opt/licenses/COPYING.lua \
+              && cp "../LuaBitOp-${LUA_BITOP_VERSION}/bit.c" src/lbitop.c \
+              && sed -i 's/^  {LUA_DBLIBNAME, luaopen_debug},$/&\n  {"bit", luaopen_bit},/' src/linit.c \
+              && sed -i 's/^#include "lauxlib.h"$/&\nint luaopen_bit(lua_State *L);/' src/linit.c \
+              && grep -q luaopen_bit src/linit.c \
+              && sed -i 's/^LIB_O=\t*/&lbitop.o /' src/Makefile \
+              && grep -q 'lbitop.o' src/Makefile \
+              && make -C src liblua.a MYCFLAGS="-fPIC -DLUA_USE_POSIX -DLUA_USE_DLOPEN" \
+              && gcc -shared -o "${PREFIX}/lib/liblua-5.1.so.${LUA_VERSION}" -Wl,-soname,liblua-5.1.so.5.1 \
+                  -Wl,--whole-archive src/liblua.a -Wl,--no-whole-archive -lm -ldl \
+              && ln -s "liblua-5.1.so.${LUA_VERSION}" "${PREFIX}/lib/liblua-5.1.so.5.1" \
+              && ln -s "liblua-5.1.so.${LUA_VERSION}" "${PREFIX}/lib/liblua-5.1.so" \
+              && mkdir -p "${PREFIX}/include/lua5.1" "${PREFIX}/lib/pkgconfig" \
+              && cp src/lua.h src/luaconf.h src/lualib.h src/lauxlib.h etc/lua.hpp "${PREFIX}/include/lua5.1/" \
+              && printf '%s\n' "prefix=${PREFIX}" 'libdir=${prefix}/lib' 'includedir=${prefix}/include/lua5.1' \
+                  '' 'Name: luajit' "Description: PUC Lua ${LUA_VERSION} with Lua BitOp, in place of LuaJIT" \
+                  "Version: ${LUA_VERSION}" 'Libs: -L${libdir} -llua-5.1' 'Libs.private: -lm -ldl' \
+                  'Cflags: -I${includedir}' > "${PREFIX}/lib/pkgconfig/luajit.pc" \
+              && make -C src lua MYCFLAGS="-fPIC -DLUA_USE_POSIX -DLUA_USE_DLOPEN" MYLIBS="-Wl,-E -ldl" \
+              && src/lua -e 'assert(bit.bor(1, 2, 4) == 7 and bit.band(0xff, 0x0f) == 15)' \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo zeromq.tar.gz "https://github.com/zeromq/libzmq/releases/download/v${ZEROMQ_VERSION}/zeromq-${ZEROMQ_VERSION}.tar.gz" \
+              && tar xf zeromq.tar.gz \
+              && cd "zeromq-${ZEROMQ_VERSION}" \
+              && cp LICENSE /opt/licenses/COPYING.zeromq \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static \
+                  --without-docs --disable-Werror --disable-libunwind \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo czmq.tar.gz "https://github.com/zeromq/czmq/releases/download/v${CZMQ_VERSION}/czmq-${CZMQ_VERSION}.tar.gz" \
+              && tar xf czmq.tar.gz \
+              && cd "czmq-${CZMQ_VERSION}" \
+              && cp LICENSE /opt/licenses/COPYING.czmq \
+              && find . -name config.guess -exec cp /opt/gnu-config/config.guess {} \; \
+              && find . -name config.sub -exec cp /opt/gnu-config/config.sub {} \; \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static \
+                  --with-docs=no --enable-drafts=no \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && git clone --depth 1 --branch "${PRIME_SERVER_VERSION}" --recurse-submodules --shallow-submodules \
+                  https://github.com/kevinkreiser/prime_server \
+              && cd prime_server \
+              && cp COPYING /opt/licenses/COPYING.prime_server \
+              && cmake -S . -B build -G Ninja \
+                  -DCMAKE_BUILD_TYPE=Release \
+                  -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
+                  -DCMAKE_INSTALL_LIBDIR=lib \
+                  -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+                  -DENABLE_WALL=OFF -DENABLE_WERROR=OFF \
+              && cmake --build build \
+              && cmake --install build \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo geotiff.tar.gz "https://github.com/OSGeo/libgeotiff/releases/download/${GEOTIFF_VERSION}/libgeotiff-${GEOTIFF_VERSION}.tar.gz" \
+              && tar xf geotiff.tar.gz \
+              && cd "libgeotiff-${GEOTIFF_VERSION}" \
+              && cp LICENSE /opt/licenses/COPYING.libgeotiff \
+              && cmake -S . -B build -G Ninja \
+                  -DCMAKE_BUILD_TYPE=Release \
+                  -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
+                  -DCMAKE_INSTALL_LIBDIR=lib \
+                  -DBUILD_SHARED_LIBS=ON \
+                  -DWITH_UTILITIES=OFF \
+              && cmake --build build \
+              && cmake --install build \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo readosm.tar.gz "https://www.gaia-gis.it/gaia-sins/readosm-sources/readosm-${READOSM_VERSION}.tar.gz" \
+              && tar xf readosm.tar.gz \
+              && cd "readosm-${READOSM_VERSION}" \
+              && find . -name config.guess -exec cp /opt/gnu-config/config.guess {} \; \
+              && find . -name config.sub -exec cp /opt/gnu-config/config.sub {} \; \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          # minizip was the minizip package of AlmaLinux 8, which Rocky 10 no longer has.
+          RUN cd /src \
+              && curl -fsSLo zlib.tar.gz "https://github.com/madler/zlib/releases/download/v${ZLIB_VERSION}/zlib-${ZLIB_VERSION}.tar.gz" \
+              && tar xf zlib.tar.gz \
+              && cd "zlib-${ZLIB_VERSION}/contrib/minizip" \
+              && sed -n '1,/\*\//p' unzip.h > /opt/licenses/COPYING.minizip \
+              && autoreconf -fi \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo freexl.tar.gz "https://www.gaia-gis.it/gaia-sins/freexl-${FREEXL_VERSION}.tar.gz" \
+              && tar xf freexl.tar.gz \
+              && cd "freexl-${FREEXL_VERSION}" \
+              && cp COPYING /opt/licenses/COPYING.freexl \
+              && find . -name config.guess -exec cp /opt/gnu-config/config.guess {} \; \
+              && find . -name config.sub -exec cp /opt/gnu-config/config.sub {} \; \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo rttopo.tar.gz "https://github.com/CGX-GROUP/librttopo/archive/refs/tags/librttopo-${RTTOPO_VERSION}.tar.gz" \
+              && tar xf rttopo.tar.gz \
+              && cd "librttopo-librttopo-${RTTOPO_VERSION}" \
+              && cp COPYING /opt/licenses/COPYING.librttopo \
+              && ./autogen.sh \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo spatialite.tar.gz "https://www.gaia-gis.it/gaia-sins/libspatialite-sources/libspatialite-${SPATIALITE_VERSION}.tar.gz" \
+              && tar xf spatialite.tar.gz \
+              && cd "libspatialite-${SPATIALITE_VERSION}" \
+              && cp COPYING /opt/licenses/COPYING.libspatialite \
+              && find . -name config.guess -exec cp /opt/gnu-config/config.guess {} \; \
+              && find . -name config.sub -exec cp /opt/gnu-config/config.sub {} \; \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static --disable-examples \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo spatialite-tools.tar.gz "https://www.gaia-gis.it/gaia-sins/spatialite-tools-sources/spatialite-tools-${SPATIALITE_TOOLS_VERSION}.tar.gz" \
+              && tar xf spatialite-tools.tar.gz \
+              && cd "spatialite-tools-${SPATIALITE_TOOLS_VERSION}" \
+              && find . -name config.guess -exec cp /opt/gnu-config/config.guess {} \; \
+              && find . -name config.sub -exec cp /opt/gnu-config/config.sub {} \; \
+              && ./configure --prefix="${PREFIX}" --disable-static \
+              && make -j"$(nproc)" \
+              && make install \
+              && spatialite -version \
+              && command -v spatialite_tool \
+              && rm -rf /src/*
+
+          COPY collect-licenses.sh /usr/local/bin/collect-licenses.sh
+          RUN collect-licenses.sh && dnf clean all
+
+          # upstream's image keeps the libpython*.a that manylinux compresses away:
+          # valhalla's find_package(Python ... Development) needs it to build the stable-ABI bindings.
+          RUN tar -xJf /opt/_internal/static-libs-for-embedding-only.tar.xz -C /opt/_internal \
+              && ls /opt/_internal/cpython-3.12*/lib/libpython3.12.a
+          DOCKER_EOF
+      # The wheel jobs load the image from this job's cache instead of each compiling it.
+      - name: Build the valhalla build image
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a  # v7.3.0
+        with:
+          context: ${{ runner.temp }}/valhalla-ctx
+          file: ${{ runner.temp }}/valhalla-ctx/Dockerfile
+          platforms: linux/riscv64
+          build-args: |
+            BASEIMAGE=${{ env.BASEIMAGE }}
+            LUA_VERSION=${{ env.LUA_VERSION }}
+            LUA_BITOP_VERSION=${{ env.LUA_BITOP_VERSION }}
+            ZEROMQ_VERSION=${{ env.ZEROMQ_VERSION }}
+            CZMQ_VERSION=${{ env.CZMQ_VERSION }}
+            PRIME_SERVER_VERSION=${{ env.PRIME_SERVER_VERSION }}
+            GEOTIFF_VERSION=${{ env.GEOTIFF_VERSION }}
+            READOSM_VERSION=${{ env.READOSM_VERSION }}
+            ZLIB_VERSION=${{ env.ZLIB_VERSION }}
+            FREEXL_VERSION=${{ env.FREEXL_VERSION }}
+            RTTOPO_VERSION=${{ env.RTTOPO_VERSION }}
+            SPATIALITE_VERSION=${{ env.SPATIALITE_VERSION }}
+            SPATIALITE_TOOLS_VERSION=${{ env.SPATIALITE_TOOLS_VERSION }}
+          push: false
+          cache-from: type=gha,scope=${{ env.VALHALLA_IMAGE }}
+          cache-to: type=gha,mode=max,scope=${{ env.VALHALLA_IMAGE }}
+        env:
+          BUILDKIT_PROGRESS: plain
+
+  build_wheels:
+    name: Build pyvalhalla ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_sdist, build_image]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 600
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      PYVALHALLA_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: pyvalhalla-${{ env.PYVALHALLA_VERSION }}-sdist
+          path: dist
+
+      - name: Extract and patch the sdist
+        run: |
+          tar xf "dist/pyvalhalla-${PYVALHALLA_VERSION}.tar.gz"
+          cd "pyvalhalla-${PYVALHALLA_VERSION}"
+          for patch in "$GITHUB_WORKSPACE/python-wheels/patches/pyvalhalla/${PYVALHALLA_VERSION}"/*.patch; do
+            git apply -v "$patch"
+          done
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e  # v4.3.0
+        with:
+          install: true
+
+      - name: Write the valhalla build image context
+        run: |
+          mkdir -p "$RUNNER_TEMP/valhalla-ctx"
+          cat > "$RUNNER_TEMP/valhalla-ctx/collect-licenses.sh" <<'COLLECT_EOF'
+          #!/bin/bash
+          # SPDX-FileCopyrightText: 2026 The RISE Project
+          # SPDX-License-Identifier: MIT
+          #
+          # auditwheel vendors the shared-library closure of what valhalla links, and
+          # valhalla's own auditwheel_patch.py has it vendor libexpat and libz too, so
+          # collect the licence of every rpm in that closure; the from-source libraries
+          # copied theirs into /opt/licenses when they were built.
+          set -euo pipefail
+
+          out=/opt/licenses
+          mkdir -p "${out}"
+
+          roots=(
+              /usr/local/lib/libprime_server.so /usr/local/lib/libczmq.so /usr/local/lib/libzmq.so
+              /usr/local/lib/liblua-5.1.so /usr/local/lib/libgeotiff.so /usr/local/lib/libspatialite.so
+              /usr/lib64/libcurl.so /usr/lib64/libprotobuf.so /usr/lib64/libgeos_c.so
+              /usr/lib64/libproj.so /usr/lib64/libtiff.so /usr/lib64/liblz4.so /usr/lib64/libsqlite3.so
+              /usr/lib64/libexpat.so /usr/lib64/libz.so /usr/lib64/libssl.so /usr/lib64/libcrypto.so
+              /usr/lib64/libxml2.so
+          )
+          for r in "${roots[@]}"; do [ -e "${r}" ] || { echo "missing ${r}" >&2; exit 1; }; done
+          mapfile -t libs < <({ for r in "${roots[@]}"; do readlink -f "${r}"; ldd "${r}"; done; } \
+              | tr ' ' '\n' | grep '^/' | xargs -n1 readlink -f | sort -u)
+          mapfile -t pkgs < <(rpm -qf --qf '%{NAME}\n' "${libs[@]}" 2>/dev/null \
+              | grep -E '^[A-Za-z0-9._+-]+$' | sort -u \
+              | grep -vE '^(glibc|libgcc|libstdc\+\+|gcc)$')
+
+          for pkg in "${pkgs[@]}"; do
+              mapfile -t files < <(rpm -q --licensefiles "${pkg}")
+
+              # A subpackage may carry no licence of its own (pcre2 leaves it to
+              # pcre2-syntax), so fall back to its siblings from the same source rpm.
+              if [ "${#files[@]}" -eq 0 ]; then
+                  srpm=$(rpm -q --qf '%{SOURCERPM}' "${pkg}")
+                  mapfile -t siblings < <(rpm -qa --qf '%{SOURCERPM} %{NAME}\n' \
+                      | awk -v srpm="${srpm}" '$1 == srpm { print $2 }')
+                  mapfile -t files < <(rpm -q --licensefiles "${siblings[@]}")
+              fi
+
+              # And the image installs rpms with tsflags=nodocs, which drops the licence
+              # of a package that marks it %doc rather than %license.
+              if [ "${#files[@]}" -eq 0 ]; then
+                  dnf -y reinstall --setopt=tsflags= "${pkg}"
+                  mapfile -t files < <(rpm -qd "${pkg}" \
+                      | grep -iE '/(LICEN[CS]E|COPYING|COPYRIGHT)[^/]*$' || true)
+              fi
+
+              for file in "${files[@]}"; do
+                  [ -f "${file}" ] || { echo "missing ${file} from rpm ${pkg}" >&2; exit 1; }
+                  cat "${file}" >> "${out}/COPYING.${pkg}"
+              done
+
+              # Packages under a licence that needs no notice ship no file at all
+              # (sqlite-libs is public domain); record what the rpm declares instead.
+              if [ ! -s "${out}/COPYING.${pkg}" ]; then
+                  rpm -q --qf '%{NAME} %{VERSION} is distributed under: %{LICENSE}\nIts package ships no licence file.\n' \
+                      "${pkg}" > "${out}/COPYING.${pkg}"
+              fi
+          done
+
+          printf '%s\n' "${pkgs[@]}" > /opt/licenses.rpms
+          ls -l "${out}"
+          COLLECT_EOF
+          chmod +x "$RUNNER_TEMP/valhalla-ctx/collect-licenses.sh"
+          cat > "$RUNNER_TEMP/valhalla-ctx/Dockerfile" <<'DOCKER_EOF'
+          # SPDX-FileCopyrightText: 2026 The RISE Project
+          # SPDX-License-Identifier: MIT
+          #
+          # manylinux_riscv64 stand-in for ghcr.io/valhalla/manylinux:2_28_valhalla_python
+          # (github.com/valhalla/manylinux, branch valhalla_python), which has no riscv64
+          # build. Rocky 10 packages what that AlmaLinux 8 image compiled only for being
+          # too old (sqlite, geos, protobuf, boost, curl); the rest, and what it took from
+          # EPEL, which riscv64 Rocky 10 lacks, is compiled here.
+          ARG BASEIMAGE=quay.io/pypa/manylinux_2_39_riscv64:latest
+          FROM ${BASEIMAGE}
+
+          ARG LUA_VERSION
+          ARG LUA_BITOP_VERSION
+          ARG ZEROMQ_VERSION
+          ARG CZMQ_VERSION
+          ARG PRIME_SERVER_VERSION
+          ARG GEOTIFF_VERSION
+          ARG READOSM_VERSION
+          ARG ZLIB_VERSION
+          ARG FREEXL_VERSION
+          ARG RTTOPO_VERSION
+          ARG SPATIALITE_VERSION
+          ARG SPATIALITE_TOOLS_VERSION
+
+          SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
+
+          ENV PREFIX=/usr/local
+          ENV PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+          ENV CMAKE_POLICY_VERSION_MINIMUM=3.5
+
+          RUN dnf -y install ninja-build lz4-devel openssl-devel libcurl-devel libtiff-devel \
+                  proj-devel libxml2-devel sqlite sqlite-devel geos-devel boost-devel \
+                  protobuf-devel protobuf-compiler expat-devel libuuid-devel \
+              && dnf clean all \
+              && echo "${PREFIX}/lib" > /etc/ld.so.conf.d/valhalla-local.conf \
+              && mkdir -p /opt/licenses /src
+
+          RUN mkdir -p /opt/gnu-config \
+              && cp /usr/share/automake-*/config.guess /usr/share/automake-*/config.sub /opt/gnu-config/
+
+          # LuaJIT has no riscv64 backend. valhalla uses the Lua 5.1 C API and, in its
+          # scripts, LuaJIT's built-in bit module, so PUC Lua 5.1 with Lua BitOp (the same
+          # module, from LuaJIT's author) opened by luaL_openlibs stands in for it.
+          RUN cd /src \
+              && curl -fsSLo lua.tar.gz "https://www.lua.org/ftp/lua-${LUA_VERSION}.tar.gz" \
+              && curl -fsSLo bitop.tar.gz "https://bitop.luajit.org/download/LuaBitOp-${LUA_BITOP_VERSION}.tar.gz" \
+              && tar xf lua.tar.gz \
+              && tar xf bitop.tar.gz \
+              && cd "lua-${LUA_VERSION}" \
+              && cp COPYRIGHT /opt/licenses/COPYING.lua \
+              && sed -n '1,/\*\//p' "../LuaBitOp-${LUA_BITOP_VERSION}/bit.c" >> /opt/licenses/COPYING.lua \
+              && cp "../LuaBitOp-${LUA_BITOP_VERSION}/bit.c" src/lbitop.c \
+              && sed -i 's/^  {LUA_DBLIBNAME, luaopen_debug},$/&\n  {"bit", luaopen_bit},/' src/linit.c \
+              && sed -i 's/^#include "lauxlib.h"$/&\nint luaopen_bit(lua_State *L);/' src/linit.c \
+              && grep -q luaopen_bit src/linit.c \
+              && sed -i 's/^LIB_O=\t*/&lbitop.o /' src/Makefile \
+              && grep -q 'lbitop.o' src/Makefile \
+              && make -C src liblua.a MYCFLAGS="-fPIC -DLUA_USE_POSIX -DLUA_USE_DLOPEN" \
+              && gcc -shared -o "${PREFIX}/lib/liblua-5.1.so.${LUA_VERSION}" -Wl,-soname,liblua-5.1.so.5.1 \
+                  -Wl,--whole-archive src/liblua.a -Wl,--no-whole-archive -lm -ldl \
+              && ln -s "liblua-5.1.so.${LUA_VERSION}" "${PREFIX}/lib/liblua-5.1.so.5.1" \
+              && ln -s "liblua-5.1.so.${LUA_VERSION}" "${PREFIX}/lib/liblua-5.1.so" \
+              && mkdir -p "${PREFIX}/include/lua5.1" "${PREFIX}/lib/pkgconfig" \
+              && cp src/lua.h src/luaconf.h src/lualib.h src/lauxlib.h etc/lua.hpp "${PREFIX}/include/lua5.1/" \
+              && printf '%s\n' "prefix=${PREFIX}" 'libdir=${prefix}/lib' 'includedir=${prefix}/include/lua5.1' \
+                  '' 'Name: luajit' "Description: PUC Lua ${LUA_VERSION} with Lua BitOp, in place of LuaJIT" \
+                  "Version: ${LUA_VERSION}" 'Libs: -L${libdir} -llua-5.1' 'Libs.private: -lm -ldl' \
+                  'Cflags: -I${includedir}' > "${PREFIX}/lib/pkgconfig/luajit.pc" \
+              && make -C src lua MYCFLAGS="-fPIC -DLUA_USE_POSIX -DLUA_USE_DLOPEN" MYLIBS="-Wl,-E -ldl" \
+              && src/lua -e 'assert(bit.bor(1, 2, 4) == 7 and bit.band(0xff, 0x0f) == 15)' \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo zeromq.tar.gz "https://github.com/zeromq/libzmq/releases/download/v${ZEROMQ_VERSION}/zeromq-${ZEROMQ_VERSION}.tar.gz" \
+              && tar xf zeromq.tar.gz \
+              && cd "zeromq-${ZEROMQ_VERSION}" \
+              && cp LICENSE /opt/licenses/COPYING.zeromq \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static \
+                  --without-docs --disable-Werror --disable-libunwind \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo czmq.tar.gz "https://github.com/zeromq/czmq/releases/download/v${CZMQ_VERSION}/czmq-${CZMQ_VERSION}.tar.gz" \
+              && tar xf czmq.tar.gz \
+              && cd "czmq-${CZMQ_VERSION}" \
+              && cp LICENSE /opt/licenses/COPYING.czmq \
+              && find . -name config.guess -exec cp /opt/gnu-config/config.guess {} \; \
+              && find . -name config.sub -exec cp /opt/gnu-config/config.sub {} \; \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static \
+                  --with-docs=no --enable-drafts=no \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && git clone --depth 1 --branch "${PRIME_SERVER_VERSION}" --recurse-submodules --shallow-submodules \
+                  https://github.com/kevinkreiser/prime_server \
+              && cd prime_server \
+              && cp COPYING /opt/licenses/COPYING.prime_server \
+              && cmake -S . -B build -G Ninja \
+                  -DCMAKE_BUILD_TYPE=Release \
+                  -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
+                  -DCMAKE_INSTALL_LIBDIR=lib \
+                  -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+                  -DENABLE_WALL=OFF -DENABLE_WERROR=OFF \
+              && cmake --build build \
+              && cmake --install build \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo geotiff.tar.gz "https://github.com/OSGeo/libgeotiff/releases/download/${GEOTIFF_VERSION}/libgeotiff-${GEOTIFF_VERSION}.tar.gz" \
+              && tar xf geotiff.tar.gz \
+              && cd "libgeotiff-${GEOTIFF_VERSION}" \
+              && cp LICENSE /opt/licenses/COPYING.libgeotiff \
+              && cmake -S . -B build -G Ninja \
+                  -DCMAKE_BUILD_TYPE=Release \
+                  -DCMAKE_INSTALL_PREFIX="${PREFIX}" \
+                  -DCMAKE_INSTALL_LIBDIR=lib \
+                  -DBUILD_SHARED_LIBS=ON \
+                  -DWITH_UTILITIES=OFF \
+              && cmake --build build \
+              && cmake --install build \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo readosm.tar.gz "https://www.gaia-gis.it/gaia-sins/readosm-sources/readosm-${READOSM_VERSION}.tar.gz" \
+              && tar xf readosm.tar.gz \
+              && cd "readosm-${READOSM_VERSION}" \
+              && find . -name config.guess -exec cp /opt/gnu-config/config.guess {} \; \
+              && find . -name config.sub -exec cp /opt/gnu-config/config.sub {} \; \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          # minizip was the minizip package of AlmaLinux 8, which Rocky 10 no longer has.
+          RUN cd /src \
+              && curl -fsSLo zlib.tar.gz "https://github.com/madler/zlib/releases/download/v${ZLIB_VERSION}/zlib-${ZLIB_VERSION}.tar.gz" \
+              && tar xf zlib.tar.gz \
+              && cd "zlib-${ZLIB_VERSION}/contrib/minizip" \
+              && sed -n '1,/\*\//p' unzip.h > /opt/licenses/COPYING.minizip \
+              && autoreconf -fi \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo freexl.tar.gz "https://www.gaia-gis.it/gaia-sins/freexl-${FREEXL_VERSION}.tar.gz" \
+              && tar xf freexl.tar.gz \
+              && cd "freexl-${FREEXL_VERSION}" \
+              && cp COPYING /opt/licenses/COPYING.freexl \
+              && find . -name config.guess -exec cp /opt/gnu-config/config.guess {} \; \
+              && find . -name config.sub -exec cp /opt/gnu-config/config.sub {} \; \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo rttopo.tar.gz "https://github.com/CGX-GROUP/librttopo/archive/refs/tags/librttopo-${RTTOPO_VERSION}.tar.gz" \
+              && tar xf rttopo.tar.gz \
+              && cd "librttopo-librttopo-${RTTOPO_VERSION}" \
+              && cp COPYING /opt/licenses/COPYING.librttopo \
+              && ./autogen.sh \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo spatialite.tar.gz "https://www.gaia-gis.it/gaia-sins/libspatialite-sources/libspatialite-${SPATIALITE_VERSION}.tar.gz" \
+              && tar xf spatialite.tar.gz \
+              && cd "libspatialite-${SPATIALITE_VERSION}" \
+              && cp COPYING /opt/licenses/COPYING.libspatialite \
+              && find . -name config.guess -exec cp /opt/gnu-config/config.guess {} \; \
+              && find . -name config.sub -exec cp /opt/gnu-config/config.sub {} \; \
+              && ./configure --prefix="${PREFIX}" --libdir="${PREFIX}/lib" --disable-static --disable-examples \
+              && make -j"$(nproc)" \
+              && make install \
+              && ldconfig \
+              && rm -rf /src/*
+
+          RUN cd /src \
+              && curl -fsSLo spatialite-tools.tar.gz "https://www.gaia-gis.it/gaia-sins/spatialite-tools-sources/spatialite-tools-${SPATIALITE_TOOLS_VERSION}.tar.gz" \
+              && tar xf spatialite-tools.tar.gz \
+              && cd "spatialite-tools-${SPATIALITE_TOOLS_VERSION}" \
+              && find . -name config.guess -exec cp /opt/gnu-config/config.guess {} \; \
+              && find . -name config.sub -exec cp /opt/gnu-config/config.sub {} \; \
+              && ./configure --prefix="${PREFIX}" --disable-static \
+              && make -j"$(nproc)" \
+              && make install \
+              && spatialite -version \
+              && command -v spatialite_tool \
+              && rm -rf /src/*
+
+          COPY collect-licenses.sh /usr/local/bin/collect-licenses.sh
+          RUN collect-licenses.sh && dnf clean all
+
+          # upstream's image keeps the libpython*.a that manylinux compresses away:
+          # valhalla's find_package(Python ... Development) needs it to build the stable-ABI bindings.
+          RUN tar -xJf /opt/_internal/static-libs-for-embedding-only.tar.xz -C /opt/_internal \
+              && ls /opt/_internal/cpython-3.12*/lib/libpython3.12.a
+          DOCKER_EOF
+      - name: Load the valhalla build image from the cache
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a  # v7.3.0
+        with:
+          context: ${{ runner.temp }}/valhalla-ctx
+          file: ${{ runner.temp }}/valhalla-ctx/Dockerfile
+          platforms: linux/riscv64
+          build-args: |
+            BASEIMAGE=${{ env.BASEIMAGE }}
+            LUA_VERSION=${{ env.LUA_VERSION }}
+            LUA_BITOP_VERSION=${{ env.LUA_BITOP_VERSION }}
+            ZEROMQ_VERSION=${{ env.ZEROMQ_VERSION }}
+            CZMQ_VERSION=${{ env.CZMQ_VERSION }}
+            PRIME_SERVER_VERSION=${{ env.PRIME_SERVER_VERSION }}
+            GEOTIFF_VERSION=${{ env.GEOTIFF_VERSION }}
+            READOSM_VERSION=${{ env.READOSM_VERSION }}
+            ZLIB_VERSION=${{ env.ZLIB_VERSION }}
+            FREEXL_VERSION=${{ env.FREEXL_VERSION }}
+            RTTOPO_VERSION=${{ env.RTTOPO_VERSION }}
+            SPATIALITE_VERSION=${{ env.SPATIALITE_VERSION }}
+            SPATIALITE_TOOLS_VERSION=${{ env.SPATIALITE_TOOLS_VERSION }}
+          tags: ${{ env.VALHALLA_IMAGE }}:latest
+          push: false
+          load: true
+          cache-from: type=gha,scope=${{ env.VALHALLA_IMAGE }}
+        env:
+          BUILDKIT_PROGRESS: plain
+
+      - name: Build wheels
+        uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
+        with:
+          package-dir: pyvalhalla-${{ env.PYVALHALLA_VERSION }}
+          output-dir: wheelhouse/
+          only: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+        env:
+          CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.VALHALLA_IMAGE }}:latest
+          # riscv64 ld links non-PIE executables at 0x10000 (= mmap_min_addr); auditwheel's patchelf
+          # prepends a segment below it and the bundled tools die at exec, so raise the base (gotcha 595).
+          CIBW_ENVIRONMENT: >-
+            LD_LIBRARY_PATH="/usr/local/lib:/usr/local/lib64"
+            LDFLAGS="-Wl,-Ttext-segment=0x200000"
+          # upstream's before-build, after staging the image's licences for what auditwheel vendors
+          CIBW_BEFORE_BUILD: >-
+            cp /opt/licenses/COPYING.* {package}/ &&
+            python -m pip install -r {package}/src/bindings/python/requirements-build.txt &&
+            python {package}/src/bindings/python/scripts/auditwheel_patch.py libexpat.so.1 libz.so.1
+
+      - name: Check the wheel
+        run: |
+          python3 - "${{ matrix.wheel-tag }}-${{ matrix.platform }}" wheelhouse/*.whl <<'EOF'
+          import re, struct, sys, zipfile
+          tag, wheels = sys.argv[1], sys.argv[2:]
+          assert len(wheels) == 1, wheels
+          whl = wheels[0]
+          assert re.search(rf"-{re.escape(tag)}_2_\d+_riscv64\.whl$", whl), whl
+          names = zipfile.ZipFile(whl).namelist()
+          assert "valhalla/_valhalla.abi3.so" in names, whl
+          bins = sorted(n for n in names if n.startswith("valhalla/bin/"))
+          assert "valhalla/bin/valhalla_service" in bins and "valhalla/bin/valhalla_build_tiles" in bins, bins
+          for b in (b for b in bins if not b.endswith("/")):
+              elf = zipfile.ZipFile(whl).read(b)
+              phoff, = struct.unpack_from("<Q", elf, 0x20)
+              phentsize, phnum = struct.unpack_from("<HH", elf, 0x36)
+              loads = [struct.unpack_from("<Q", elf, phoff + i * phentsize + 16)[0]
+                       for i in range(phnum) if struct.unpack_from("<I", elf, phoff + i * phentsize)[0] == 1]
+              etype, = struct.unpack_from("<H", elf, 0x10)
+              assert etype == 3 or min(loads) >= 0x10000, (b, etype, hex(min(loads)))
+          libs = sorted(n for n in names if n.startswith("pyvalhalla.libs/"))
+          lic = sorted(n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n)
+          for want in ["COPYING", "COPYING.prime_server", "COPYING.czmq", "COPYING.zeromq", "COPYING.lua",
+                       "COPYING.libspatialite", "COPYING.librttopo", "COPYING.freexl", "COPYING.minizip",
+                       "COPYING.libgeotiff", "COPYING.geos", "COPYING.proj", "COPYING.libcurl"]:
+              assert want in lic, (want, lic)
+          print(whl, *bins, *libs, *lic, sep="\n  ")
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pyvalhalla-${{ env.PYVALHALLA_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  test_wheels:
+    name: Test pyvalhalla ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    container: python:${{ matrix.python-version }}-slim-trixie
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      PYVALHALLA_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout valhalla ${{ env.PYVALHALLA_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: valhalla/valhalla
+          ref: ${{ env.PYVALHALLA_VERSION }}
+          sparse-checkout: |
+            src/bindings/python/test/
+            test/bindings/python/
+            test/data/utrecht_netherlands.osm.pbf
+            test/data/netherlands_admin.sqlite
+            test/data/traffic_tiles/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: pyvalhalla-${{ env.PYVALHALLA_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist
+
+      - name: Install the wheel
+        env:
+          # numpy, for the typing extra, has no riscv64 wheel on PyPI
+          PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+          PIP_PREFER_BINARY: 'true'
+        run: |
+          apt-get update -y
+          apt-get install -y file
+          wheel=$(ls dist/*-${{ matrix.wheel-tag }}-${{ matrix.platform }}_*_riscv64.whl)
+          python -m pip install "${wheel}[typing]"
+
+      - name: Run test
+        run: |
+          python -c "from valhalla.baldr import GraphId; g = GraphId(); assert g.is_valid() == False"
+          ./src/bindings/python/test/test_pyvalhalla_package.sh
+
+      # the utrecht_tiles and run-python_valhalla targets of upstream's test/CMakeLists.txt,
+      # run with the wheel's own executables
+      - name: Build the Utrecht tiles
+        run: |
+          mkdir -p test/configs test/data/utrecht_tiles
+          echo '{"mjolnir":{"id_table_size":1000,"tile_dir":"test/data/utrecht_tiles","admin":"test/data/netherlands_admin.sqlite","include_construction":true,"hierarchy":true,"shortcuts":true,"concurrency":1,"data_processing":{"grid_divisions_within_tile":32}}}' > test/configs/utrecht_tiles_initial.json
+          echo '{"mjolnir":{"id_table_size":1000,"tile_dir":"test/data/utrecht_tiles","admin":"test/data/netherlands_admin.sqlite","include_construction":true,"hierarchy":true,"shortcuts":true,"concurrency":1}}' > test/configs/utrecht_tiles_main.json
+          echo '{"logging":{"type":""},"mjolnir":{"tile_dir":"test/data/utrecht_tiles","concurrency":1}}' > test/configs/utrecht_tiles_traffic.json
+          echo '{"logging":{"type":""},"mjolnir":{"tile_dir":"test/data/utrecht_tiles","tile_extract":"test/data/utrecht_tiles/tiles.tar","traffic_extract":"test/data/utrecht_tiles/traffic.tar","concurrency":1}}' > test/configs/utrecht_tiles_extract.json
+          pbf=test/data/utrecht_netherlands.osm.pbf
+          valhalla_build_tiles --config test/configs/utrecht_tiles_initial.json -s initialize -e parseways "$pbf" 2>&1 | tee build_tiles.log
+          valhalla_build_tiles --config test/configs/utrecht_tiles_main.json -s parserelations -e parserelations "$pbf" 2>&1 | tee -a build_tiles.log
+          valhalla_build_tiles --config test/configs/utrecht_tiles_main.json -s parsenodes -e parsenodes "$pbf" 2>&1 | tee -a build_tiles.log
+          valhalla_build_tiles --config test/configs/utrecht_tiles_main.json -s build -e cleanup "$pbf" 2>&1 | tee -a build_tiles.log
+          valhalla_add_predicted_traffic --config test/configs/utrecht_tiles_traffic.json -t test/data/traffic_tiles/
+          valhalla_build_extract --config test/configs/utrecht_tiles_extract.json --with-traffic --overwrite
+          # a failing Lua tag transform is only logged, and the build carries on without its tags
+          if grep -F 'Exception in Lua' build_tiles.log; then exit 1; fi
+
+      - name: Run the Python binding tests
+        run: python -m unittest discover -s test/bindings/python -v
+
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect GPL sources for pyvalhalla ${{ matrix.version }}
+    runs-on: ubuntu-24.04-riscv
+
+    env:
+      PYVALHALLA_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: ${{ env.BASEIMAGE }}
+          packages: geos jbigkit-libs keyutils-libs libcap libidn2 libssh libunistring libxcrypt libzstd lz4-libs pcre2 systemd-libs
+          output: rpm-gpl-sources.tar
+
+      - name: Combine GPL sources into one archive
+        run: |
+          set -euo pipefail
+          mkdir gpl-sources
+          tar xf rpm-gpl-sources.tar -C gpl-sources
+          cd gpl-sources
+          curl -fsSLO --retry 5 "https://github.com/zeromq/libzmq/releases/download/v${ZEROMQ_VERSION}/zeromq-${ZEROMQ_VERSION}.tar.gz"
+          curl -fsSLO --retry 5 "https://github.com/zeromq/czmq/releases/download/v${CZMQ_VERSION}/czmq-${CZMQ_VERSION}.tar.gz"
+          curl -fsSLO --retry 5 "https://www.gaia-gis.it/gaia-sins/freexl-${FREEXL_VERSION}.tar.gz"
+          curl -fsSL --retry 5 -o "librttopo-${RTTOPO_VERSION}.tar.gz" "https://github.com/CGX-GROUP/librttopo/archive/refs/tags/librttopo-${RTTOPO_VERSION}.tar.gz"
+          curl -fsSLO --retry 5 "https://www.gaia-gis.it/gaia-sins/libspatialite-sources/libspatialite-${SPATIALITE_VERSION}.tar.gz"
+          cd ..
+          tar cf gpl-sources.tar -C gpl-sources .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pyvalhalla-${{ env.PYVALHALLA_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  publish:
+    name: Publish pyvalhalla ${{ matrix.version }}
+    needs: [setup, build_wheels, test_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: pyvalhalla
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: pyvalhalla-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: geos, jbigkit, keyutils, libcap, libidn2, libssh, libunistring, libxcrypt, zstd, lz4, pcre2, systemd, zeromq, czmq, freexl, librttopo, libspatialite

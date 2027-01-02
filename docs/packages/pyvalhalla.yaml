@@ -3,11 +3,14 @@ source-code: https://github.com/valhalla/valhalla
 license: MIT
 versions:
 - version: 3.9.0
+  patched: true
   files:
   - python: 3.12-abi3:manylinux
 - version: 3.9.1
+  patched: true
   files:
   - python: 3.12-abi3:manylinux
 - version: 3.9.3
+  patched: true
   files:
   - python: 3.12-abi3:manylinux
