@@ -112,7 +112,7 @@ jobs:
               set -euo pipefail
               export PATH=/opt/python/${PYTHON}-${PYTHON}/bin:$PATH
               bash scripts/vendor_engine.sh
-              cfg=$(grep -rlx --include=output --include=stdout "cargo:rustc-cfg=Py_LIMITED_API" ext/parsanol_native/target | grep /pyo3-ffi | head -n 1)
+              cfg=$(find ext/parsanol_native/target -path "*/pyo3-ffi*" \( -name output -o -name stdout \) -type f -exec grep -lx "cargo:rustc-cfg=Py_LIMITED_API" {} + | head -n 1)
               grep "^cargo:rustc-cfg=Py_" "$cfg"
               grep -qx "cargo:rustc-cfg=Py_3_${ABI3_FLOOR#3.}" "$cfg"
               if grep -qx "cargo:rustc-cfg=Py_3_$((${ABI3_FLOOR#3.} + 1))" "$cfg"; then exit 1; fi
