@@ -46,9 +46,25 @@ versions:
   - python: 3.14:manylinux
   - python: 3.14t:manylinux
 - version: 4.11.0
+  tag: phono3py-v4.11.0-20270102064813
   files:
   - python: 3.11:manylinux
+    filename: phono3py-4.11.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 8b5fa35009603f1d132ad3738e83bd257e308daaa0bda5160e0bc1db11cb409d
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: phono3py-4.11.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 696dea539c6bdb989a0aa278da54b1f545de18ade25f0dc5927802a36afafb32
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: phono3py-4.11.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 69445d79ee104a908e9ab9e93e5f780d3a412f637895ead7ee7b8648477663da
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: phono3py-4.11.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 9ea8ff9452200ecff73847f2c7ca9e3fe5e238a3f5da60abb17eab5ca9464450
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: phono3py-4.11.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: c5ff2f938fc2dba67a025d31af79c827f028733792eb66411333987fb193228e
+    requires-python: '>=3.11'
