@@ -63,6 +63,7 @@ jobs:
       cibw-test-requires: "pytest"
       cibw-test-sources: "src/module-test.py src/pynauty/tests"
       cibw-test-command: >-
+        cd pynauty &&
         python src/module-test.py pytest &&
         python src/pynauty/tests/test_minimal.py &&
         python -m pytest src/pynauty/tests &&
