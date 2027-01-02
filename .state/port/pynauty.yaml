@@ -1,6 +1,7 @@
 status: porting
 version: 2.8.8.1
 run: 53268128340
+worker: 53270175246
 notes: |
   Genuine gap, triage confirmed 2027-01-02: pynauty 2.8.8.1 is still the
   latest on PyPI (only cp312 manylinux x86_64 wheel + sdist), no riscv64 wheel
