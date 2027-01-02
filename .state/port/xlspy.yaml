@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 1.5.0
 notes: |
   Genuine gap: xlspy 1.5.0 (latest on PyPI, requires-python >=3.11) ships
