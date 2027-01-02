@@ -1,0 +1,22 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] zlib: build zlib-ng without its RVV kernels
+
+zlib-ng 2.2.1 enables WITH_RVV by default on riscv64. Its RVV inflate
+kernels raise SIGILL on the riscv64 CI runners as soon as OpenGeode-IO
+inflates a compressed VTK file (test-py-vtp.py, test-py-pvd.py), although
+the kernel reports V in AT_HWCAP. The portable C kernels are used instead.
+
+Upstream-Status: Inappropriate [riscv64 runner hardware does not execute zlib-ng's RVV kernels]
+---
+diff --git a/cmake/ConfigureZlib.cmake b/cmake/ConfigureZlib.cmake
+index 0f0c3cd..17b99d2 100644
+--- a/cmake/ConfigureZlib.cmake
++++ b/cmake/ConfigureZlib.cmake
+@@ -42,6 +42,7 @@ ExternalProject_Add(zlib
+         -DZLIB_ENABLE_TESTS:BOOL=OFF
+         -DZLIB_COMPAT:BOOL=ON
+         -DWITH_NEW_STRATEGIES:BOOL=OFF
++        -DWITH_RVV:BOOL=OFF
+         -DCMAKE_INSTALL_PREFIX:PATH=${ZLIB_INSTALL_PREFIX}
+         -DCMAKE_POSITION_INDEPENDENT_CODE:BOOL=ON
+ )
