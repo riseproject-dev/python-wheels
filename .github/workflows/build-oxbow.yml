@@ -82,8 +82,11 @@ jobs:
       cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy,arro3-core,duckdb,pandas,pyarrow,polars-runtime-32"
       cibw-test-requires: "pytest pytest-manifest cloudpickle debugpy dask[dataframe] duckdb"
       cibw-test-sources: "py-oxbow/tests fixtures"
+      # _build-cibuildwheel.yml checks the source out under oxbow/ and prefixes
+      # each test source with it, so cibuildwheel stages them at
+      # test_cwd/oxbow/py-oxbow/tests and test_cwd/oxbow/fixtures (gotchas 36, 104).
       # tests/data links to ../../fixtures; PYTHONPATH=.. serves `from tests.utils` as upstream's editable install does.
-      cibw-test-command: "cd py-oxbow/tests && PYTHONPATH=.. python -m pytest -v"
+      cibw-test-command: "cd oxbow/py-oxbow/tests && PYTHONPATH=.. python -m pytest -v"
 
   verify_wheels:
     name: Test oxbow ${{ matrix.version }} cp311-abi3-manylinux_riscv64
