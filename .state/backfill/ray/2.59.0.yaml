@@ -1,3 +1,24 @@
 status: backfilling
-run: 53153712634
-worker: 53240516729
+run: null
+notes: |
+  Run 53153712634 (attempt 1): bazel, dashboard and the build job
+  (164636151300, 10h43m) were green, but publish (job 164873353910)
+  failed with "release is incomplete; no wheel was built for:
+  3.11:manylinux". The 3.11 slot was added to docs/packages/ray.yaml by
+  the target refresh e763b804c, while build-ray.yml still hard-coded
+  cp312/cp313/cp314 in its build and test loops. The same gap holds
+  for 2.58.0 and every other declared version.
+  Fix (local commit "ray: fix build", first fix for this problem): both
+  loops take their interpreters from the setup matrix of the version
+  (jq over needs.setup.outputs.matrix, as build-openvino.yml does).
+  Checked locally: pipeline publish --validate-only reproduces the error
+  with cp312-cp314 and validates with cp311-cp314; in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21
+  under QEMU the cp311 loop preamble works, ray 2.59.0 supports 3.11,
+  and its runtime requirements resolve to riscv64 or pure wheels on
+  cp311. Porting image digest
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571.
+  The full bazel build was not run locally (about 10 h on the runners).
+  Next: the dispatched run should build cp311 first (it carries the core
+  build, ~10 h), then cp312-cp314 at ~21 min each. If cp311 fails in
+  the bazel or the test step, repair from that log.
