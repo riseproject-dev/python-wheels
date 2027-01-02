@@ -3,6 +3,16 @@ source-code: https://github.com/surrealdb/surrealdb.py
 license: Apache-2.0
 versions:
 - version: 2.0.0
+  tag: surrealdb-v2.0.0-20270102084014
   files:
   - python: 3.11-abi3:manylinux
+    filename: surrealdb-2.0.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 12cd251f982224d04f3d86474b9ce74b0398fb80df680bf165b07afc6c24a409
+    requires-python: '>=3.10'
   - python: 3.11-abi3:musllinux
+    filename: surrealdb-2.0.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 567194149f2bf06a8c484a65a4e762cd124ebf80f119627568eb7d5641d2167c
+    requires-python: '>=3.10'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
