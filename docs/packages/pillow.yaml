@@ -466,3 +466,19 @@ versions:
     filename: pillow-13.0.0-cp315-cp315t-musllinux_1_2_riscv64.whl
     sha256: b9e4f2db0bb67cbecf241c868ea76193c1eb227f63ba3c956e34a9d11438ac3c
     requires-python: '>=3.11'
+- version: 13.1.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
