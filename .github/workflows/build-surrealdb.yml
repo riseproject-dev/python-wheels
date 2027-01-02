@@ -24,6 +24,7 @@ on:
     paths:
       - '.github/workflows/build-surrealdb.yml'
       - 'docs/packages/surrealdb.yaml'
+      - 'patches/surrealdb/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -46,16 +47,18 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build surrealdb ${{ matrix.version }} cp39-abi3-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build surrealdb ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: "surrealdb"
       version: "${{ matrix.version }}"
       repository: "surrealdb/surrealdb.py"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "cp39-abi3-manylinux_riscv64"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 480
+      # Raises pyo3's abi3-py39 to abi3-py311, the RISE CPython floor.
+      patches: true
       pre-build: |-
         cat > test_surrealdb_embedded.py <<'EOF'
         import surrealdb._surrealdb_ext as ext
@@ -70,25 +73,46 @@ jobs:
             people = db.select("person")
             assert len(people) == 1 and people[0]["age"] == 30, people
         EOF
-      # pyo3 carries `abi3-py39` workspace-wide (Cargo.toml), so every interpreter
-      # yields the same cp39-abi3 wheel: cibuildwheel compiles once on cp312 and
-      # reuses it for cp313/cp314 while still running the test suite on each.
-      # cp314t is skipped: the stable ABI a wheel like this ships has no
-      # free-threaded build.
-      cibw-build: "cp312-* cp313-* cp314-*"
-      # rustup.rs ships no riscv64 musl toolchain.
-      cibw-skip: "*-musllinux_*"
+      # The abi3 wheel is compiled once on its cp311 floor and tested on every newer interpreter.
+      cibw-build: >-
+        ${{ matrix.python }}-${{ matrix.platform }}_riscv64 cp312-${{ matrix.platform }}_riscv64
+        cp313-${{ matrix.platform }}_riscv64 cp314-${{ matrix.platform }}_riscv64
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       cibw-environment-linux: >
         PATH="$PATH:$HOME/.cargo/bin"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
         PIP_ONLY_BINARY=aiohttp,pydantic-core,websockets
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import os, sys
+        wheels = sys.argv[1:]
+        assert len(wheels) == 1, wheels
+        assert "-${{ matrix.wheel-tag }}-" in os.path.basename(wheels[0]), wheels[0]
+        EOF
       cibw-test-sources: "test_surrealdb_embedded.py"
-      cibw-test-command: "python test_surrealdb_embedded.py"
+      # cibuildwheel stages the test sources under surrealdb/, as they sit in the checkout.
+      cibw-test-command: "python surrealdb/test_surrealdb_embedded.py"
+
+  # The musllinux wheel vendors libgcc_s.
+  gpl_sources:
+    name: Collect GPL sources for surrealdb ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: surrealdb
+      version: ${{ matrix.version }}
+      packages: gcc
 
   publish:
     name: Publish surrealdb ${{ matrix.version }}
-    needs: [setup, build_wheels]
+    needs: [setup, build_wheels, gpl_sources]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: false
@@ -104,3 +128,5 @@ jobs:
       matrix: ${{ needs.setup.outputs.matrix }}
       package: surrealdb
       version: ${{ matrix.version }}
+      gpl-sources-artifact: surrealdb-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc

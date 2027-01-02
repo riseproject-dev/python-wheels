@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 2 Jan 2027 00:00:00 +0000
+Subject: [PATCH] Cargo: build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py39 feature, so maturin emits a cp39-abi3
+wheel. RISE supports CPython 3.11 and newer, so its abi3 wheel must not
+promise installation on CPython 3.9 or 3.10.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.9 or 3.10 compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/Cargo.toml b/Cargo.toml
+index 0000000..0000000 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -10,7 +10,7 @@ crate-type = ["cdylib"]
+ 
+ [dependencies]
+ arc-swap = "1.7"
+-pyo3 = { version = "0.27.1", features = ["extension-module", "abi3-py39"] }
++pyo3 = { version = "0.27.1", features = ["extension-module", "abi3-py311"] }
+ pyo3-async-runtimes = { version = "0.27.0", features = ["tokio-runtime"] }
+ surrealdb = { version = "2", default-features = false, features = ["kv-mem", "kv-surrealkv"] }
+ tokio = { version = "1", features = ["full"] }
+-- 
+2.43.0
+
