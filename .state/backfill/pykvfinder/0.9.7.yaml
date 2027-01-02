@@ -1,3 +1,32 @@
-status: backfilling
-run: 53215784813
-worker: 53218872296
+status: blocked-on-dependency
+run: null
+blocked_on:
+- matplotlib==3.10.9
+- contourpy==1.3.3
+notes: |
+  Run 53215784813 (attempt 1): all 8 build jobs failed in cibuildwheel's
+  build step with "No matching distribution found for numpy>=2.0.0".
+  Cause: cibw-environment-linux (PIP_ONLY_BINARY=...) becomes
+  CIBW_ENVIRONMENT_LINUX, which replaces CIBW_ENVIRONMENT (gotchas 107/331)
+  and dropped PIP_EXTRA_INDEX_URL. Fix commit "pykvfinder: fix build" (first
+  fix for this problem) repeats the index in cibw-environment-linux.
+  Checked under QEMU in quay.io/pypa/manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21
+  on cp311, running cibuildwheel's steps by hand: without the index, same
+  error; with it, the wheel builds and repairs, and 53 integration tests pass
+  (about 15 minutes under emulation, including 8.5 minutes of tests).
+
+  The musllinux jobs are still blocked: upstream's test-command runs on
+  riscv64 and pykvfinder 0.9.7 requires matplotlib>=3.10.0,<3.11.0, with
+  PIP_ONLY_BINARY=matplotlib,contourpy. Neither PyPI nor the RISE index has
+  a musllinux riscv64 matplotlib 3.10.x wheel: docs/packages/matplotlib.yaml
+  declares 3.10.9 with empty 3.11-3.14 musllinux slots (pending). There is
+  no cp311 musllinux riscv64 contourpy either: contourpy 1.4.0 needs
+  Python >=3.12, and docs/packages/contourpy.yaml declares 1.3.3 with an
+  empty 3.11:musllinux slot. Checked with pip download
+  --platform musllinux_1_2_riscv64 --only-binary=:all: against both indexes.
+  Every manylinux dependency exists (numpy 2.4.3/2.5.5, matplotlib 3.10.9,
+  contourpy 1.3.3/1.4.0, pillow 13.0.0, kiwisolver 1.5.1).
+
+  Next: once matplotlib 3.10.9 musllinux and contourpy 1.3.3 cp311
+  musllinux are published, the build of 0.9.7 with the fix is its first CI
+  test. 0.9.5 and 0.9.6 have the same workflow and the same dependencies.
