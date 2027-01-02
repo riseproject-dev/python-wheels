@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.24.2
 notes: |
   Genuine riscv64 gap. lychee-bin 0.24.2 (the only release on PyPI, 2026-05-01)
