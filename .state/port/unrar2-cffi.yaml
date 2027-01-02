@@ -1,5 +1,6 @@
 status: porting
 version: 0.5.0
+worker: 53220786295
 notes: |
   Gap: unrar2-cffi 0.5.0 (latest on PyPI, requires-python >=3.10,<3.15) ships
   Linux wheels for x86_64 only (manylinux_2_24/2_28 and musllinux_1_2, cp310-cp314
