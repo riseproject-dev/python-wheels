@@ -1,36 +1,24 @@
 status: porting
 version: 2.8.8.1
-run: 53268128340
-worker: 53270175246
+run: null
 notes: |
-  Genuine gap, triage confirmed 2027-01-02: pynauty 2.8.8.1 is still the
-  latest on PyPI (only cp312 manylinux x86_64 wheel + sdist), no riscv64 wheel
-  on PyPI, pypi.riseproject.dev/simple/pynauty/ is 404, no earlier
-  package/pynauty branch or PR. No runtime deps; build needs only
-  setuptools/wheel, tests only pytest (both pure).
+  Genuine gap (triage 2027-01-02): 2.8.8.1 is the latest on PyPI, which has
+  only a cp312 manylinux x86_64 wheel and the sdist; no riscv64 wheel on PyPI
+  or pypi.riseproject.dev. No runtime deps; build needs setuptools/wheel,
+  tests pytest (pure).
 
-  Port (one commit on package/pynauty): build-pynauty.yml uses
-  _build-cibuildwheel.yml on the upstream tag 2.8.8.1 with setup matrix rows
-  (one row: cp312 manylinux). CIBW_BEFORE_BUILD pre-runs nauty's configure
-  with upstream's CFLAGS plus --enable-generic, so setup.py's `make
-  nauty-objects` skips its own configure and no -march=native is baked in.
-  Tests mirror upstream build-and-test.yml (module-test.py, test_minimal.py,
-  pytest src/pynauty/tests) plus an assertion of the dist-info licence set.
-  Patch 0001-ship-nauty-license.patch (To upstream) adds license_files =
-  COPYING + nauty COPYRIGHT + LICENSE-2.0.txt. No gpl_sources job: the wheel
-  grafts no library (auditwheel repair added no .libs), the GPL code is
-  pynauty's own, public upstream.
+  PR #6747 (draft). Build run 53268128340 on 777144141 went red in "Testing
+  wheel" after a good build and repair: python could not open
+  test_cwd/src/module-test.py, because _build-cibuildwheel.yml stages
+  CIBW_TEST_SOURCES under pynauty/ in the test dir. Repair commit on
+  package/pynauty: the test command now starts with `cd pynauty &&`.
 
-  Local validation: built in quay.io/pypa/manylinux_2_39_riscv64
-  @sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21
-  under QEMU (configure + pip wheel + auditwheel repair, 2m40s) ->
-  pynauty-2.8.8.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-  with nautywrap .so and the three licence files. Tested in the porting
-  image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv
-  @sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  (riscv64 manifest sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5),
-  CPython 3.12: the workflow's test command, 33 passed, licence check OK
-  (4m). Not run locally: cibuildwheel itself; left to CI.
+  Local validation: cibuildwheel 4.2.0 on the host with the workflow's
+  env (CIBW_BUILD=cp312-manylinux_riscv64, test sources prefixed pynauty/ as
+  the wrapper does), under QEMU, image quay.io/pypa/manylinux_2_39_riscv64
+  @sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866.
+  Old command reproduced the CI error (3m42s). Fixed command: wheel
+  pynauty-2.8.8.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl,
+  module-test + test_minimal OK, pytest 33 passed, licence check OK (4m).
 
-  Next: orchestrator dispatches the PR build; a repair worker looks at it
-  only if it is red.
+  Next: orchestrator dispatches the build of the new head commit.
