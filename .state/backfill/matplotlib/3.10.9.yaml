@@ -1,29 +1,34 @@
 status: backfilling
-run: 53232807818
-worker: 53243076170
+run: null
 notes: |
-  Run 53221049581 (attempt 1): every build_wheels job passed (the
-  musllinux slots are the pending targets); the test job
-  "Test matplotlib 3.10.9 - Python 3.12 on ubuntu-24.04-riscv"
-  (job 164811605050) stopped at --maxfail=50 after 38 minutes. Each
-  failure was "DeprecationWarning: Version scheme 'release-branch-semver'
-  has been renamed to 'semver-pep440-release-branch'", raised by
-  setuptools-scm 10.3.4 when the editable install computes
-  matplotlib.__version__; filterwarnings = error makes it a failure.
-  Cause: the install list for releases before 3.11 in the test job took
-  an unbounded setuptools-scm, while 3.10.9 declares
-  setuptools_scm>=7,<10. 3.11+ install their dependency groups, which
-  carry that bound.
-  Fix: local commit "matplotlib: fix build" bounds it to
-  'setuptools_scm>=7,<10' in that list (first fix for this problem; the
-  earlier fix eb26fb1d2 was for an unrelated 3.11.2 webagg test).
-  Checked under QEMU in porting-agent/ubuntu-24.04-riscv (linux/riscv64
-  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571),
-  uv 0.14.0, Python 3.12.3, the job's dependency and editable install
-  steps (no OS test packages or GUI toolkits), then pytest of
-  test_arrow_patches.py, test_artist.py and test_animation.py, about
-  35 minutes per variant: unbounded (10.3.4) gave 23 failed, 60 passed;
-  bounded (9.2.2) gave 83 passed, 28 skipped. The full suite was not run
-  locally.
-  Next: the orchestrator rebuilds 3.10.9 on main. If the test job then
-  fails on something else, that is a new problem.
+  Run 53232807818 (attempt 1) tested the first fix (ed07c3936, the
+  setuptools_scm>=7,<10 bound): every build_wheels job passed and the
+  setuptools-scm warning is gone. The test job "Test matplotlib 3.10.9 -
+  Python 3.12 on ubuntu-24.04-riscv" (job 164849676729) stopped at
+  --maxfail=50 after 93 minutes on new causes:
+  - 49 date/unit tests: numpy 2.5.2 DeprecationWarning "The 'generic'
+    unit for NumPy timedelta is deprecated" (or a ConversionError around
+    it), made an error by filterwarnings = error. The pre-3.11 install
+    list took an unbounded numpy. 3.11.2 passes with numpy 2.5.2.
+  - test_backend_ps.py::test_multi_font_type42: 300 s pytest timeout;
+    3.10.9 draws every glyph of wqy-zenhei to compute the Type 42 bbox.
+  Fix (local commit "matplotlib: fix build", second fix, different
+  problem from the first): 'numpy<2.5' in the pre-3.11 install list of
+  the test job; new patches/matplotlib/3.10.9/: 0001 fontcache thread
+  timeout (same as 3.11.x), 0002 backport of matplotlib#31780
+  (test_auto_date_locator_intmult_tz fails with the 2026 Canada/Pacific
+  tzdata), 0003 @pytest.mark.timeout(1200) on test_multi_font_type42;
+  comment and patched: true on the 3.10.9 entry.
+  Checked: x86_64 ubuntu:24.04, full suite with numpy 2.4.6: without
+  patches 1 failed (the tz test), with 0001-0003 9437 passed, 0 failed.
+  riscv64 under QEMU in porting-agent/ubuntu-24.04-riscv (linux/riscv64
+  sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5),
+  uv 0.14.0, numpy 2.4.3: test_dates.py plus the failing axes/svg/
+  category/collections/contour date tests and the two timeout tests:
+  103 passed; test_multi_font_type42 passed in 575 s;
+  test_fontcache_thread_safe exceeded its 20 s subprocess limit under
+  emulation only (it passed at 20 s natively in 3.11.2 run 52236094602).
+  The full riscv64 suite was not run locally (about 2.5 h natively).
+  Next: the orchestrator rebuilds 3.10.9 on main. If
+  test_fontcache_thread_safe fails natively, raise the timeout in patch
+  0001; any other failure is a new problem.
