@@ -164,12 +164,28 @@ versions:
   - python: 3.14:manylinux
   - python: 3.15:manylinux
 - version: 8.8.0
+  tag: opengeode-io-v8.8.0-20270102104836
   files:
   - python: 3.11:manylinux
+    filename: opengeode_io-8.8.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 248f650464a58c0ad82d30942e8a7f79d2e49b42af9539b5f5770a6c2498e6bd
+    requires-python: <3.16,>=3.11
   - python: 3.12:manylinux
+    filename: opengeode_io-8.8.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 8679293076790966ba7860b7e19dc662ac760ac7d93f478514633ae62507c945
+    requires-python: <3.16,>=3.11
   - python: 3.13:manylinux
+    filename: opengeode_io-8.8.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 89c1185b01c3dcedf2dc8f34b782d49e8ed9186044163e57cdad2089bb3d5712
+    requires-python: <3.16,>=3.11
   - python: 3.14:manylinux
+    filename: opengeode_io-8.8.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: cbf456d1b6836a8a94804c84c226303cedd90b503e367049710ac1204809c761
+    requires-python: <3.16,>=3.11
   - python: 3.15:manylinux
+    filename: opengeode_io-8.8.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: da680578a6abb45a5f9f75dafefd39f9202bbf1cd29fda512c82a5a09f3e6b03
+    requires-python: <3.16,>=3.11
 - version: 8.9.0
   tag: opengeode-io-v8.9.0-20261230164254
   files:
