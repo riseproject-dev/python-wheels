@@ -1,35 +1,28 @@
 status: backfilling
-run: 53260926709
-worker: 53281128386
+run: null
 notes: |
-  Run 53232807818 (attempt 1) tested the first fix (ed07c3936, the
-  setuptools_scm>=7,<10 bound): every build_wheels job passed and the
-  setuptools-scm warning is gone. The test job "Test matplotlib 3.10.9 -
-  Python 3.12 on ubuntu-24.04-riscv" (job 164849676729) stopped at
-  --maxfail=50 after 93 minutes on new causes:
-  - 49 date/unit tests: numpy 2.5.2 DeprecationWarning "The 'generic'
-    unit for NumPy timedelta is deprecated" (or a ConversionError around
-    it), made an error by filterwarnings = error. The pre-3.11 install
-    list took an unbounded numpy. 3.11.2 passes with numpy 2.5.2.
-  - test_backend_ps.py::test_multi_font_type42: 300 s pytest timeout;
-    3.10.9 draws every glyph of wqy-zenhei to compute the Type 42 bbox.
-  Fix (local commit "matplotlib: fix build", second fix, different
-  problem from the first): 'numpy<2.5' in the pre-3.11 install list of
-  the test job; new patches/matplotlib/3.10.9/: 0001 fontcache thread
-  timeout (same as 3.11.x), 0002 backport of matplotlib#31780
-  (test_auto_date_locator_intmult_tz fails with the 2026 Canada/Pacific
-  tzdata), 0003 @pytest.mark.timeout(1200) on test_multi_font_type42;
-  comment and patched: true on the 3.10.9 entry.
-  Checked: x86_64 ubuntu:24.04, full suite with numpy 2.4.6: without
-  patches 1 failed (the tz test), with 0001-0003 9437 passed, 0 failed.
-  riscv64 under QEMU in porting-agent/ubuntu-24.04-riscv (linux/riscv64
+  Run 53260926709 (attempt 1) tested the second fix (7381db9de: numpy<2.5
+  for pre-3.11 tests, patches 0001-0003). The numpy and timeout failures
+  are gone: the test job (164939595721, 3 h 4 min, pytest 2 h 31 min)
+  ended with 1 failed, 9547 passed.
+  - test_texmanager.py::test_openin_any_paranoid: stderr not empty, with
+    libEGL/Gtk warnings from plt.show() on an interactive backend. This
+    is a new problem, not the one of the earlier fixes.
+  - The cp311-manylinux and cp313-musllinux build jobs failed on the
+    runner (image pull "unexpected EOF"; Docker daemon not reachable).
+    The other nine build jobs and the sdist passed.
+  Fix (local commit "matplotlib: fix build", third fix, each on a
+  different problem: ed07c3936 setuptools-scm, 7381db9de numpy/timeouts,
+  this one): patches/matplotlib/3.10.9/0004, backport of
+  matplotlib#30581 (MPLBACKEND=Agg and canvas.draw() in that test, in
+  upstream since 3.11.0); comment of the 3.10.9 entry updated.
+  Checked under QEMU in porting-agent/ubuntu-24.04-riscv (linux/riscv64
   sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5),
-  uv 0.14.0, numpy 2.4.3: test_dates.py plus the failing axes/svg/
-  category/collections/contour date tests and the two timeout tests:
-  103 passed; test_multi_font_type42 passed in 575 s;
-  test_fontcache_thread_safe exceeded its 20 s subprocess limit under
-  emulation only (it passed at 20 s natively in 3.11.2 run 52236094602).
-  The full riscv64 suite was not run locally (about 2.5 h natively).
-  Next: the orchestrator rebuilds 3.10.9 on main. If
+  published 3.10.9 cp312 wheel, TeX Live, GTK 3, Xvfb: test_texmanager.py
+  unpatched 1 failed (same assertion); with 0004 11 passed (about 2 min).
+  The four patches apply to v3.10.9.
+  Next: the orchestrator rebuilds 3.10.9 on main. If the two build jobs
+  fail again on the runner, that is a flake (rerun). A test failure on a
+  problem other than these three is a new problem. If
   test_fontcache_thread_safe fails natively, raise the timeout in patch
-  0001; any other failure is a new problem.
+  0001.
