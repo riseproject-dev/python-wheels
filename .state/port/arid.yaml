@@ -1,40 +1,32 @@
 status: porting
 version: 2.2.4
-worker: 53238247699
+run: null
 notes: |
-  Gap: arid 2.2.4 (latest on PyPI) publishes only platform wheels, no sdist
-  and no py3-none-any wheel: py3-none-manylinux_2_17_{x86_64,aarch64},
-  macOS x86_64/arm64, win_amd64. Nothing installs on riscv64. No
-  pypi.riseproject.dev entry (404), no package/arid pull request, no
-  build-arid.yml on main.
+  Port committed on local package/arid (one commit, workflow only:
+  .github/workflows/build-arid.yml; no patches, package file unchanged).
+  PyPI latest is still 2.2.4 (py3-none wheels for manylinux x86_64/aarch64,
+  macOS, Windows; no riscv64). No pypi.riseproject.dev entry, no earlier
+  package/arid branch or pull request.
 
-  Shape (gotcha 145, the magika case): maturin `bindings = "bin"`. The wheel
-  holds only arid-2.2.4.data/scripts/arid (6.5 MB Rust CLI), the two licence
-  files and a CycloneDX SBOM. py3-none is honest: one wheel serves every
-  interpreter, so the matrix is the single 3.11:manylinux row that
-  check_versions.py --python-targets derived; build once, smoke-test it.
+  Shape: maturin `bindings = "bin"`. build_wheel calls _build-maturin.yml
+  with upstream's maturin v1.14.1 and args `--release --locked
+  --compatibility pypi`, manylinux 2_39. test_wheel runs on each setup
+  matrix row (today one, 3.11:manylinux): upstream's smoke test
+  (`arid --version` == "arid <version>", `--help`), an ELF RISC-V check,
+  licence files in dist-info, and upstream's verify-action fixture
+  (left.py/right.py identical: exit 1, one duplicate group, 5 lines, 50%)
+  via `--summary-only --json`, then a clean run on one file.
 
-  Source: https://github.com/sponge-b0b/arid, tag v2.2.4 (tag = "v" +
-  Cargo.toml version, which equals the PyPI version for 2.x). Cargo crate
-  arid-cli, edition 2024, rust-toolchain.toml pins 1.97.1 (minimal profile).
-  License: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE at the tag,
-  pyproject license-files). Actively maintained (last push 2026-10-18).
+  Local validation: built the wheel in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21
+  under QEMU (rustup honoured rust-toolchain.toml 1.97.1, git deps fetched
+  with --locked): 29 min, arid-2.2.4-py3-none-manylinux_2_39_riscv64.whl,
+  5.9 MB data/scripts/arid plus LICENSE-MIT, LICENSE-APACHE and a CycloneDX
+  SBOM. Ran the workflow's Install wheel and Test wheel steps with uv
+  CPython 3.11 in
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26:
+  all passed. Left to CI: the native riscv64 build, test and publish dry
+  run.
 
-  Upstream recipe: .github/workflows/release.yml. PyO3/maturin-action
-  v1.51.0, maturin-version v1.14.1, manylinux 2_17,
-  args `--release --locked --compatibility pypi --out dist`, Python 3.12.
-  Tests on the wheel: pip install it into a venv, then `arid --version` and
-  `arid --help`; the post-publish check asserts
-  `arid --version` == "arid <version>". The verify-action job also runs a
-  two-identical-files fixture (left.py/right.py) expecting one duplicate
-  group; a similar CLI run on such a fixture is a cheap functional test.
-  Build dependency: maturin>=1.14,<2.0 only.
-
-  Dependencies: no Python runtime dependencies (no Requires-Dist). Cargo.lock
-  is all pure Rust (clap, rayon, ignore, serde, toml, sha2, nix, libc,
-  rustpython-ruff_python_parser/ast/text_size from a git tag
-  https://github.com/RustPython/ruff.git 0.15.19-rustpython, fetched by
-  cargo with --locked). No ring/aws-lc, no bundled C, no arch-specific
-  code found. Risks: the git dependency needs network at build time; the
-  pinned 1.97.1 toolchain must be installable for riscv64gc in the build
-  container.
+  Next: the orchestrator dispatches the build of 2.2.4 on the branch; a
+  worker repairs it if red.
