@@ -63,5 +63,9 @@ versions:
   files:
   - python: 3.12-abi3:manylinux
 - version: 0.13.10
+  tag: polyglot-sql-chio-v0.13.10-20270102070353
   files:
   - python: 3.12-abi3:manylinux
+    filename: polyglot_sql_chio-0.13.10-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9a2fd758109463cdb4ed76188733e48258b6e8b9b6d0c40d07bc2f7bfefdf6fc
+    requires-python: '>=3.12'
