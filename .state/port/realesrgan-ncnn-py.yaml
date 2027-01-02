@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 2.0.0
 notes: |
   Genuine gap. PyPI latest 2.0.0 (2023-12-30, only release since 2023) ships binary wheels only,
