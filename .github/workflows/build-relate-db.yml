@@ -1,0 +1,194 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `python` job of
+# https://github.com/relatedb/relate/blob/v1.7.0/.github/workflows/release.yml
+# and the `python` stage of
+# https://github.com/relatedb/relate/blob/v1.7.0/.sonic/ci.yml
+name: Build relate-db wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/relate-db.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-relate-db.yml'
+      - 'docs/packages/relate-db.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: relate-db
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build relate-db ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      RELATE_VERSION: ${{ matrix.version }}
+    steps:
+      - name: Checkout relate v${{ env.RELATE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: relatedb/relate
+          ref: v${{ env.RELATE_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/relate-db
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/relate-db/${{ env.RELATE_VERSION }}/*.patch
+
+      # The wheel carries only relate's LICENSE; add the notices of the Rust crates and of
+      # the zstd C library that zstd-sys compiles in.
+      - name: Stage third-party licences
+        run: |
+          set -euxo pipefail
+          cp THIRDPARTY-NOTICES.md surfaces/relate-python/NOTICE.THIRDPARTY.md
+          zstd_sys=$(python3 - <<'EOF'
+          import tomllib
+          lock = tomllib.load(open("Cargo.lock", "rb"))
+          print(*sorted({p["version"] for p in lock["package"] if p["name"] == "zstd-sys"}))
+          EOF
+          )
+          test "$(wc -w <<< "$zstd_sys")" -eq 1
+          curl -fsSL --retry 5 "https://static.crates.io/crates/zstd-sys/zstd-sys-${zstd_sys}.crate" \
+            | tar -xzO "zstd-sys-${zstd_sys}/zstd/LICENSE" > surfaces/relate-python/LICENSE.zstd
+          grep -q BSD surfaces/relate-python/LICENSE.zstd
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          working-directory: surfaces/relate-python
+          target: riscv64gc-unknown-linux-gnu
+          args: --release --out dist -i python${{ matrix.python-version }}
+          manylinux: '2_39'
+
+      - name: Check wheel
+        run: |
+          python3 - surfaces/relate-python/dist/*.whl <<'EOF'
+          import os, sys, zipfile
+          assert len(sys.argv) == 2, sys.argv[1:]
+          name = os.path.basename(sys.argv[1])
+          prefix = f"relate_db-{os.environ['RELATE_VERSION']}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_"
+          assert name.startswith(prefix) and name.endswith("_riscv64.whl"), name
+          names = set(zipfile.ZipFile(sys.argv[1]).namelist())
+          assert "relate/_native.abi3.so" in names, sorted(names)
+          assert "relate/.agents/skills/relate/SKILL.md" in names, sorted(names)
+          dist_info = f"relate_db-{os.environ['RELATE_VERSION']}.dist-info/licenses/"
+          for lic in ("LICENSE", "LICENSE.zstd", "NOTICE.THIRDPARTY.md"):
+              assert dist_info + lic in names, lic
+          so = zipfile.ZipFile(sys.argv[1]).read("relate/_native.abi3.so")[:20]
+          assert so[:4] == b"\x7fELF" and int.from_bytes(so[18:20], "little") == 243, so
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: relate-db-${{ env.RELATE_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: surfaces/relate-python/dist/*.whl
+          if-no-files-found: error
+
+  test_wheels:
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    name: Test relate-db ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      RELATE_VERSION: ${{ matrix.version }}
+      PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+      PIP_PREFER_BINARY: 'true'
+      UV_PYTHON_PREFERENCE: only-managed
+    steps:
+      - name: Checkout relate v${{ env.RELATE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: relatedb/relate
+          ref: v${{ env.RELATE_VERSION }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: relate-db-${{ env.RELATE_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: ${{ runner.temp }}/wheelhouse
+
+      # The sdist and folder codec tests run cargo, as upstream's test stage does.
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772  # master
+        with:
+          toolchain: stable
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: false
+
+      - name: Install wheel and test dependencies
+        run: |
+          set -euxo pipefail
+          uv python install ${{ matrix.python-version }}
+          "$(uv python find ${{ matrix.python-version }})" -m venv "${RUNNER_TEMP}/venv"
+          echo "${RUNNER_TEMP}/venv/bin" >> "$GITHUB_PATH"
+          "${RUNNER_TEMP}/venv/bin/python" -m pip install --upgrade pip
+          "${RUNNER_TEMP}/venv/bin/python" -m pip install pytest pyarrow neo4j-viz maturin
+          "${RUNNER_TEMP}/venv/bin/python" -m pip install --no-index --find-links "${RUNNER_TEMP}/wheelhouse" relate-db
+          "${RUNNER_TEMP}/venv/bin/python" -m pip list
+
+      - name: Run tests
+        working-directory: surfaces/relate-python
+        run: |
+          python -c 'import relate, sys; assert relate.__file__.startswith(sys.prefix), relate.__file__'
+          python -m pytest python/tests/ -v
+
+  publish:
+    name: Publish relate-db ${{ matrix.version }}
+    needs: [setup, build_wheels, test_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: relate-db
+      version: ${{ matrix.version }}
