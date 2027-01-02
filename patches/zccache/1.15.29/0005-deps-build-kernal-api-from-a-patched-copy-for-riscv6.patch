@@ -1,0 +1,64 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 2 Jan 2027 03:49:52 +0000
+Subject: [PATCH] deps: build kernal-api from a patched copy for riscv64
+
+Upstream-Status: Inappropriate [the riscv64 fix belongs to kernal-api, a crate of crates.io that zccache pins]
+
+zccache-core enables the `crash` feature of kernal-api 0.1.48, which
+enables `snapshot`. Its src/snapshot/unwind.rs imports the framehop
+unwinder types for x86_64 and aarch64 only, so the riscv64 build fails:
+
+  error[E0425]: cannot find type `ArchUnwinder` in this scope
+  error[E0425]: cannot find type `ArchCache` in this scope
+
+The rest of kernal-api already handles other architectures: the Linux
+capture() returns SnapshotError::Unsupported there, and the crash
+module skips its snapshot sample. The patch of the crate itself is
+kept in python-wheels as crates/kernal-api-0.1.48.patch, next to this
+one: it gives unwind.rs a fallback for those architectures.
+
+Point kernal-api at vendor/kernal-api with [patch.crates-io], and drop
+its registry source and checksum from the lockfile, as cargo writes
+them for a path source. The build workflow fills vendor/kernal-api
+from the published crate, checked against the checksum that the
+upstream lockfile has for it
+(97cc78a92f4ecfb24118484cbe2f3c817be6420546b391976273062a8d04dc0f),
+and applies the crate patch.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ Cargo.lock | 2 --
+ Cargo.toml | 6 ++++++
+ 2 files changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/Cargo.lock b/Cargo.lock
+index dbd108e8..dfcd513e 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1462,8 +1462,6 @@ dependencies = [
+ [[package]]
+ name = "kernal-api"
+ version = "0.1.48"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "97cc78a92f4ecfb24118484cbe2f3c817be6420546b391976273062a8d04dc0f"
+ dependencies = [
+  "blake3",
+  "crash-handler",
+diff --git a/Cargo.toml b/Cargo.toml
+index 3b452a7d..cb5020b3 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -202,3 +202,9 @@ split-debuginfo = "packed"
+ # with its version string alone turned back to "0.6.3" so that it still
+ # satisfies the "0.6" requirement of crash-handler 0.7.0.
+ crash-context = { path = "vendor/crash-context" }
++# kernal-api 0.1.48 has no riscv64 branch for the framehop unwinder types of
++# src/snapshot/unwind.rs. The build workflow unpacks its published crate into
++# vendor/kernal-api, after checking it against the checksum this lockfile had
++# for it, and applies the crates/kernal-api-0.1.48.patch of the python-wheels
++# patch directory of this version to it.
++kernal-api = { path = "vendor/kernal-api" }
+-- 
+2.56.1
+

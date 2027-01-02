@@ -1,0 +1,94 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] snapshot: build the unwinder on architectures framehop lacks
+
+Upstream-Status: To upstream [not yet submitted; python-wheels does not open issues/PRs on third-party repos]
+
+A patch to the published kernal-api 0.1.48 crate, relative to its root.
+The build workflow of zccache 1.15.29 unpacks the crate into
+vendor/kernal-api and applies it there.
+
+src/snapshot/unwind.rs imports the framehop unwinder types for x86_64
+and aarch64 only, so the crate fails to compile on riscv64 with
+"cannot find type `ArchUnwinder`" and "`ArchCache`". The rest of the
+snapshot code already covers the other architectures: the Linux
+capture() returns SnapshotError::Unsupported before any sample is
+taken, and registers_from_context() has a fallback. framehop builds
+its x86_64 types on every host, so use them there only to keep
+FrameResolver and the unwinder builders compiling, and give
+unwind_sample() a fallback that returns the instruction pointer alone,
+as resolve_with_limit() does for a thread outside its window.
+
+The [workspace] table keeps the vendored copy out of the zccache
+workspace, as a path dependency below the workspace root would
+otherwise join it. Cargo caps the lints of a crate of crates.io but not
+of a path dependency, so `warnings = "deny"` of [lints.rust] becomes
+"warn": the published crate builds with the same warnings, and the
+architectures outside x86_64 and aarch64 leave some imports unused.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/Cargo.toml b/Cargo.toml
+index c57fe41..c819c0c 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -9,6 +9,10 @@
+ # will likely look very different (and much more reasonable).
+ # See Cargo.toml.orig for the original contents.
+ 
++# Keep this out of the zccache workspace: it is a vendored, patched copy of
++# a crate of crates.io, not a zccache crate.
++[workspace]
++
+ [package]
+ edition = "2021"
+ rust-version = "1.95.0"
+@@ -1159,8 +1163,11 @@ await_holding_refcell_ref = "deny"
+ cognitive_complexity = "warn"
+ too_many_lines = "warn"
+ 
++# Cargo caps the lints of a crate of crates.io, but not of a path
++# dependency: keep warnings from failing the build of this copy, as they do
++# not fail the build of the published crate.
+ [lints.rust]
+-warnings = "deny"
++warnings = "warn"
+ 
+ [profile.dev]
+ codegen-units = 1
+diff --git a/src/snapshot/unwind.rs b/src/snapshot/unwind.rs
+index 39536a9..accd62e 100644
+--- a/src/snapshot/unwind.rs
++++ b/src/snapshot/unwind.rs
+@@ -32,6 +32,14 @@ use framehop::aarch64::{
+ use framehop::x86_64::{
+     CacheX86_64 as ArchCache, UnwindRegsX86_64 as ArchRegs, UnwinderX86_64 as ArchUnwinder,
+ };
++// framehop has unwinders for x86_64 and aarch64 only. On every other
++// architecture `capture()` returns `SnapshotError::Unsupported` before any
++// sample is taken, so nothing is unwound there: the x86_64 types only keep
++// `FrameResolver` and the unwinder builders compiling, and `unwind_sample`
++// below returns the instruction pointer alone, as `resolve_with_limit` does
++// for a thread outside its window.
++#[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
++use framehop::x86_64::{CacheX86_64 as ArchCache, UnwinderX86_64 as ArchUnwinder};
+ 
+ /// Build the architecture's register set from a captured sample.
+ ///
+@@ -175,6 +183,17 @@ pub(crate) fn build_unwinder(modules: &[LoadedModule]) -> ArchUnwinder<Vec<u8>>
+ ///
+ /// Crate-private for the same reason as `build_unwinder`: the unwinder and
+ /// cache parameters are framehop types.
++#[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
++pub(crate) fn unwind_sample(
++    _unwinder: &ArchUnwinder<Vec<u8>>,
++    _cache: &mut ArchCache,
++    sample: &ThreadSample,
++    _modules: &[LoadedModule],
++) -> Vec<u64> {
++    vec![instruction_pointer(sample)]
++}
++
++#[cfg(any(target_arch = "aarch64", target_arch = "x86_64"))]
+ pub(crate) fn unwind_sample(
+     unwinder: &ArchUnwinder<Vec<u8>>,
+     cache: &mut ArchCache,

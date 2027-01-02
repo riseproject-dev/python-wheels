@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 2 Jan 2027 03:32:19 +0000
+Subject: [PATCH] cargo: fix mimalloc-pprof's mi_atomic_pause() fallback on
+ riscv64
+
+Upstream-Status: Inappropriate [works around a bug of the mimalloc-pprof crate, a transitive dependency pinned by kernal-api]
+
+mimalloc-pprof 1.1.0, which kernal-api 0.1.48 pins, compiles a vendored
+amalgamated mimalloc. Its mi_atomic_pause() has branches for Windows,
+x86, aarch64 and arm only, and the generic fallback that riscv64 takes
+calls `mi_atomic_thread_fence(mi_memory_order_seq_cst)`. Those names
+exist only in the MSVC C wrapper of the file, so with C11 atomics the
+riscv64 build fails:
+
+  error: implicit declaration of function 'mi_atomic_thread_fence'
+  error: 'mi_memory_order_seq_cst' undeclared
+
+Everywhere else the file writes the same fence as
+`mi_atomic(thread_fence)(mi_memory_order(seq_cst))`, which expands to
+`atomic_thread_fence(memory_order_seq_cst)`. mimalloc-pprof 1.1.1 has
+the same fallback. Define the two names to that in the C flags of the
+riscv64gc-unknown-linux-gnu target, through the [env] table of the
+cargo configuration, which cargo passes to build scripts and cc-rs
+reads, so the fallback compiles to a sequentially consistent fence.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ .cargo/config.toml | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/.cargo/config.toml b/.cargo/config.toml
+index bff29e6e..fe4585d8 100644
+--- a/.cargo/config.toml
++++ b/.cargo/config.toml
+@@ -1,2 +1,12 @@
+ [build]
+ rustflags = ["--cfg", "tokio_unstable"]
++
++[env]
++# mimalloc-pprof 1.1.0 (pinned by kernal-api) has no riscv64 branch in its
++# mi_atomic_pause(), and its generic fallback calls
++# `mi_atomic_thread_fence(mi_memory_order_seq_cst)`, names that only its MSVC
++# wrapper would define; the other atomics of the file are written
++# `mi_atomic(thread_fence)(mi_memory_order(seq_cst))`, which is
++# `atomic_thread_fence(memory_order_seq_cst)` with C11 atomics. Define the two
++# names to that for riscv64 so the fallback compiles.
++CFLAGS_riscv64gc_unknown_linux_gnu = "-Dmi_atomic_thread_fence=atomic_thread_fence -Dmi_memory_order_seq_cst=memory_order_seq_cst"
+-- 
+2.56.1
+

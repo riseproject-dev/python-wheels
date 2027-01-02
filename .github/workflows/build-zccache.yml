@@ -73,6 +73,34 @@ jobs:
       - name: Apply patches
         run: git apply --verbose python-wheels/patches/zccache/${{ env.ZCCACHE_VERSION }}/*.patch
 
+      # A crates/<crate>-<version>.patch of the patch directory patches a crate of
+      # crates.io that the patches above point [patch.crates-io] at, in
+      # vendor/<crate>. Unpack its published source, checked against the checksum
+      # that the upstream Cargo.lock has for it, and apply the patch to it.
+      - name: Vendor patched crates
+        run: |
+          shopt -s nullglob
+          for p in python-wheels/patches/zccache/"${ZCCACHE_VERSION}"/crates/*.patch; do
+            base="$(basename "${p}" .patch)"
+            crate="${base%-*}"
+            version="${base##*-}"
+            checksum="$(git show HEAD:Cargo.lock | awk -v name="${crate}" -v version="${version}" '
+              /^\[\[package\]\]$/ { n = 0; v = 0 }
+              $0 == "name = \"" name "\"" { n = 1 }
+              n && $0 == "version = \"" version "\"" { v = 1 }
+              n && v && /^checksum = / { gsub(/"/, "", $3); print $3; exit }')"
+            if [ -z "${checksum}" ]; then
+              echo "::error::Cargo.lock of zccache ${ZCCACHE_VERSION} has no ${crate} ${version} from crates.io"
+              exit 1
+            fi
+            curl --proto '=https' --tlsv1.2 -sSfL --retry 3 -o "${RUNNER_TEMP}/${base}.crate" \
+              "https://static.crates.io/crates/${crate}/${base}.crate"
+            echo "${checksum}  ${RUNNER_TEMP}/${base}.crate" | sha256sum -c -
+            mkdir -p "vendor/${crate}"
+            tar -xzf "${RUNNER_TEMP}/${base}.crate" --strip-components=1 -C "vendor/${crate}"
+            git apply --verbose -p1 --directory="vendor/${crate}" "${p}"
+          done
+
       - name: Write container script
         run: |
           cat > riscv64-build.sh <<'EOF'
