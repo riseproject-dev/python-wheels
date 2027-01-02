@@ -211,7 +211,8 @@ versions:
   comment: We patch matplotlib to increase threading and PostScript font test timeouts
     in places where the native RISC-V runners seem to have issues, and backport a
     fix from upstream for a timezone test that fails with the 2026 tzdata update
-    for British Columbia.
+    for British Columbia, and a fix from upstream that runs a TeX test on the
+    Agg backend instead of an interactive one.
   patched: true
   files:
   - python: 3.11:manylinux
