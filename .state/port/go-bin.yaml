@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 1.27.5
 notes: |
   Gap: go-bin 1.27.5 (PyPI latest, no sdist) ships py3-none wheels for linux
