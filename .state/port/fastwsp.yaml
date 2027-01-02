@@ -1,39 +1,44 @@
 status: porting
 version: 0.9.24
-worker: 53233703393
+run: null
 notes: |
-  Genuine riscv64 gap. fastwsp 0.9.24 (latest on PyPI) ships cp311-abi3 wheels
-  for manylinux2014 x86_64/aarch64, musllinux_1_2 x86_64/aarch64, macOS and
-  Windows, plus an sdist. No riscv64 wheel on PyPI; pypi.riseproject.dev has no
-  fastwsp project (404). No build-fastwsp.yml on main, no package/fastwsp PR.
+  Genuine riscv64 gap, the triage holds: fastwsp 0.9.24 (still the latest on
+  PyPI) ships cp311-abi3 wheels for x86_64/aarch64 manylinux and musllinux,
+  none for riscv64; pypi.riseproject.dev has no fastwsp (404). No runtime
+  dependencies. No pull request existed before this iteration.
 
-  Build system: maturin (>=1.16,<2), PyO3 0.30 with abi3-py311, so the target
-  is 3.11-abi3 on manylinux and musllinux. Repo layout at tag v0.9.24:
-  lib/python (crate fastwsp-py, cdylib _fastwsp, its own Cargo.lock; maturin
-  manifest-path python/Cargo.toml in the sdist) depends on lib/rust (crate
-  fastwsp, feature "trained"). Pure Rust, no C/C++, no vendored binaries, no
-  arch-specific code (only "x86_64" string literals in a tokenizer doc test).
-  Cargo.lock crates: pyo3*, libc, once_cell, portable-atomic, proc-macro2,
-  quote, syn, heck, target-lexicon, unicode-ident, all riscv64-clean.
+  Port: local package/fastwsp adds .github/workflows/build-fastwsp.yml,
+  based on upstream's platforms.yml `wheels` job. Setup matrix rows for
+  0.9.24: cp311-abi3 manylinux and musllinux. maturin-action in lib/python
+  with --release --locked, in the manylinux_2_39 / musllinux_1_2 riscv64
+  images; upstream's `tools/platform.sh rust out $MUSL` runs on the runner
+  (the musl target built with +crt-static); the Python half is the wheel
+  install, `unittest discover -s tests` and tools/host.sh python (the musl
+  half in the musllinux image on cp311). Skipped: the regress/timing/memory
+  comparison against the previous release, which has no riscv64 wheel.
+  The musllinux wheel vendors libgcc_s, so a gpl_sources job (gcc) feeds
+  the publish. No patches.
 
-  Upstream recipe: .github/workflows/platforms.yml (called from check.yml)
-  builds each wheel with PyO3/maturin-action in lib/python,
-  args "--release --locked --out dist", manylinux: auto or musllinux_1_2.
-  release.yml builds nothing, it republishes check.yml's attested files.
-  Tests: tools/platform.sh rust out [<musl target>] (cargo tests, seed sweep,
-  identity/timing/memory runs) and tools/platform.sh python <wheel-dir>
-  <previous-version> <out>: installs the wheel in a fresh venv, then
-  `python -m unittest discover -s tests` from the repo root (stdlib only), then
-  tools/host.sh python, then regress/timing/memory runs against the previous
-  release installed with --only-binary from PyPI. That previous-version step
-  has no riscv64 wheel to install, so the port should run the wheel install +
-  unittest (+ host.sh) and skip the comparison against the previous release.
-  Musl tests run in a python:3.13-alpine container upstream.
+  Local (QEMU, porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26;
+  build images musllinux_1_2_riscv64@sha256:eba51a6a58e972a724d54b739b1b04a54f81b1b4272ae2d007d670735b118011,
+  manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21),
+  120-minute budget spent:
+  - musllinux wheel built in 33 min: fastwsp-0.9.24-cp311-abi3-musllinux_1_2_riscv64.whl,
+    fastwsp/_fastwsp.abi3.so + fastwsp.libs/libgcc_s, LICENSE and NOTICE;
+    the workflow's Check wheel step passes. Its tests/ run passed about 150
+    of 1411 tests in 75 min with no failure before it was stopped.
+  - manylinux wheel built in 40 min: ..._manylinux_2_39_riscv64.whl, check
+    passes, installs and imports on cp311. host/python: 19 of 20 passed;
+    test_the_memory_a_call_grows_stays_and_the_next_call_begins_from_it
+    saw peak RSS grow 2 MiB between calls (limit 1 MiB). It reads
+    ru_maxrss, which under qemu-user includes the emulator's translation
+    cache, so it is taken as an emulation artifact; CI on native riscv64
+    decides.
+  - A static musl `cargo test --target riscv64gc-unknown-linux-musl` with
+    +crt-static links and runs on the glibc porting image.
+  Left to CI: the Rust half (tests, seed sweep, identity, timing, memory),
+  the full tests/ suite on both platforms, and the musl host/python run.
 
-  Dependencies: requires_dist is empty; no runtime dependencies. Build deps
-  are maturin and Rust only. Nothing to port first.
-
-  License: Apache-2.0 (LICENSE and NOTICE at tag v0.9.24, pyproject
-  license = "Apache-2.0", license-files LICENSE, NOTICE). Repo not archived,
-  actively released (frequent tags; v0.9.24 latest). Risk: very frequent
-  releases mean many declared versions later; nothing else known.
+  Next: if the host/python memory test fails on the riscv64 runner too,
+  look at the size of the page step there before touching anything.
