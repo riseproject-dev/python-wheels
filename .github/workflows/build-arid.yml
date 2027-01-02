@@ -1,0 +1,166 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build` job of
+# https://github.com/sponge-b0b/arid/blob/v2.2.4/.github/workflows/release.yml
+name: Build arid wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/arid.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-arid.yml'
+      - 'docs/packages/arid.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: arid
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build arid ${{ matrix.version }} manylinux_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    # `[tool.maturin] bindings = "bin"`: the wheel is one compiled executable
+    # with no ABI tag, so a single native build covers every interpreter.
+    uses: $/.github/workflows/_build-maturin.yml
+    with:
+      package: arid
+      version: ${{ matrix.version }}
+      repository: sponge-b0b/arid
+      ref: v${{ matrix.version }}
+      artifact-tag: manylinux_riscv64
+      timeout-minutes: 360
+      maturin-version: v1.14.1
+      maturin-args: --release --locked --compatibility pypi
+
+  test_wheel:
+    name: Test arid ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      ARID_VERSION: ${{ matrix.version }}
+      # Without this uv would reuse the runner image's system CPython for 3.12
+      # and download a standalone build for the others.
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: arid-${{ env.ARID_VERSION }}-${{ matrix.platform }}_riscv64
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install --reinstall --no-index --find-links . arid
+
+      # Upstream's wheel smoke test and its post-publish version check, then the
+      # two-identical-files fixture of its verify-action job.
+      - name: Test wheel
+        run: |
+          set -euo pipefail
+          test "$(arid --version)" = "arid ${ARID_VERSION}"
+          arid --help >/dev/null
+          file "$(command -v arid)" | grep -q 'ELF 64-bit LSB.*RISC-V'
+          python - <<'PY'
+          import importlib.metadata as md
+
+          shipped = {p.name for p in md.files("arid") if ".dist-info/" in str(p)}
+          assert {"LICENSE-MIT", "LICENSE-APACHE"} <= shipped, sorted(shipped)
+          PY
+
+          work=$(mktemp -d)
+          cd "$work"
+          mkdir action-e2e
+          cat > action-e2e/left.py <<'PY'
+          def duplicated_calculation():
+              alpha = 1
+              beta = 2
+              gamma = alpha + beta
+              delta = gamma * 2
+              return delta
+          PY
+          cp action-e2e/left.py action-e2e/right.py
+
+          set +e
+          arid action-e2e --no-config --project-root . --min-lines 4 --summary-only --json > summary.json
+          rc=$?
+          set -e
+          cat summary.json
+          [ "$rc" -eq 1 ]
+          python - <<'PY'
+          import json
+          import os
+
+          summary = json.load(open("summary.json"))
+          expected = {
+              "tool_version": os.environ["ARID_VERSION"],
+              "complete": True,
+              "files": 2,
+              "files_with_duplicates": 2,
+              "duplicate_groups": 1,
+              "occurrences": 2,
+              "duplicate_lines": 5,
+              "duplication_percent": 50.0,
+          }
+          for key, value in expected.items():
+              assert summary[key] == value, (key, summary[key], value)
+          PY
+
+          rm action-e2e/right.py
+          arid action-e2e --no-config --project-root . --min-lines 4
+
+  publish:
+    name: Publish arid ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: arid
+      version: ${{ matrix.version }}
