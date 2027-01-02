@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 2 Jan 2027 00:00:00 +0000
+Subject: [PATCH] pyproject.toml: ship the bundled UnRAR license text
+
+Upstream-Status: To upstream [not yet submitted; needs a pull request against noaione/unrar2-cffi]
+
+The extension statically links the UnRAR C++ library from unrarsrc/
+(cloned from pmachapman/unrar at build time), whose freeware license
+requires its text to accompany redistributed binaries. The wheel only
+shipped the Apache-2.0 LICENSE of the wrapper. List both files in
+license-files, which lands them under <wheel>.dist-info/licenses/, and
+declare the combined terms in the license expression.
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 19b3206..e05227e 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -6,7 +6,8 @@ authors = [
+     {name = "Davide Romanini", email = "davide.romanini@gmail.com"},
+ ]
+ readme = "README.md"
+-license = "Apache-2.0"
++license = "Apache-2.0 AND LicenseRef-UnRAR"
++license-files = ["LICENSE", "unrarsrc/license.txt"]
+ keywords = ["rar", "unrar", "archive", "cffi"]
+ classifiers = [
+     "Development Status :: 3 - Alpha",
+-- 
+2.43.0
