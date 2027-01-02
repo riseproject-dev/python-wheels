@@ -1,43 +1,27 @@
 status: backfilling
-run: 53261162052
-worker: 53274603022
+run: null
 notes: |
-  Run 53233789887 (attempt 1), the first build with the setup matrix
-  (fix 08dac76af), built 9 of 12 legs. Three musllinux legs failed, each
-  a different way:
-  - cp315-musllinux, "Test wheel": `import pandas` in test_flarm.py and
-    test_full.py raised RecursionError, then a circular-import error,
-    inside pandas' Cython init. The image's CPython 3.15 has
-    _Py_HAVE_UNRELIABLE_PTHREAD_GETATTR_NP #undef, because its configure
-    check passes under emulation. On real hardware, musl reports the
-    ~128 KiB mapped main-thread stack as the C stack limit. This is not
-    an rs1090 defect. The fix is the sitecustomize.py of build-pandas.yml
-    and build-pyarrow.yml, copied into the musllinux test venv. It resets
-    the stack protection to RLIMIT_STACK on 3.15. pandas' cp315 and cp315t
-    musl legs pass natively with it (run 52123625089).
-  - cp312-musllinux: silent in `rustc --crate-name rs1090` for 74 min,
-    cancelled at timeout-minutes 90. Raised to 120, the next rung. Other
-    musl legs compile that crate in a few minutes, so this was a
-    musl-hosted rustc wedge (gotcha 636).
-  - cp315t-musllinux: musl-hosted rustc SIGSEGV on the rs1090-python
-    cdylib, nothing printed (gotcha 639). No change: the new build runs it
-    again.
-  Local "rs1090: fix build" commit (the second fix attempt): the test-step
-  sitecustomize and timeout 90 -> 120.
+  Run 53261162052 (attempt 1) tested fix 98c7fc7da (the test-step
+  sitecustomize and timeout 90 -> 120). It built 10 of 12 legs. The
+  cp315 and cp315t musllinux legs passed, so the RecursionError is fixed.
+  Two musllinux legs were cancelled at timeout-minutes 120, silent in
+  rustc:
+  - cp312-musllinux (job 164940348462): nothing after "Compiling
+    rs1090-python" for 99 min. This is its second wedge: in run
+    53233789887 it hung in `rustc --crate-name rs1090` until the
+    90-minute limit.
+  - cp314-musllinux (job 164940348523): nothing after "Compiling rs1090"
+    for 105 min.
+  On cp313-musllinux in the same run, both crates compiled in 6.5 min
+  and the whole cargo build took 16 min. This is the musl-hosted rustc
+  wedge of gotchas 636 and 639, not a slow build.
+  Local commit "rs1090: fix build" (timeout raise, not counted as a fix):
+  timeout-minutes 120 -> 180, the next rung. Only the YAML was validated.
 
-  Local check under QEMU, in
-  musllinux_1_2_riscv64@sha256:eba51a6a58e972a724d54b739b1b04a54f81b1b4272ae2d007d670735b118011:
-  cp315 wheel built with maturin 1.16.0 and rustc 1.101.0 in 24 min. The
-  changed Test wheel step passed 57 tests. QEMU cannot show the
-  RecursionError, because it maps the full guest stack (musl reports
-  ~20 MiB there). A probe confirmed that sitecustomize loads cleanly on
-  cp315 and cp315t.
-
-  Next: read the failed legs of the new run. If cp315/cp315t musl still
-  hit RecursionError, check that sitecustomize was imported. If the musl
-  rustc SIGSEGVs or wedges again on a leg that had no build error, that
-  is a runner/toolchain flake: rerun. A repeat on the same leg after
-  reruns is the gotcha 639 pattern. Dropping musllinux is not allowed
-  here, so that needs a maintainer.
+  Next: read the musl legs of the new run. If a leg wedges again with no
+  build error, or rustc SIGSEGVs, that is gotcha 639. cp312-musllinux
+  would then have hung three times. Dropping musllinux is not allowed in
+  a backfill, so set needs-maintainer and ask whether to keep retrying
+  the musl legs or to drop musllinux for rs1090 under gotcha 639.
   For the next version: patches/rs1090/0.10.0 does not apply to v0.10.0
   (same pyproject.toml change) and needs the same refresh as 0.9.0.
