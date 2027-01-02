@@ -1,3 +1,21 @@
 status: backfilling
-run: 53238309588
-worker: 53243079805
+run: null
+notes: |
+  Run 53238309588 (attempt 1): the build job (164867480516) was green, and
+  publish (164880952912) failed in "Validate complete wheel set":
+  stretchable-1.1.8-cp38-abi3-...whl targets 3.8-abi3, below the 3.11 floor.
+  Cause: upstream's pyo3 abi3-py38 feature, and a workflow that hard-coded a
+  cp312 manylinux build and no musllinux leg, while the package file declares
+  3.11-abi3:manylinux and 3.11-abi3:musllinux.
+  Fix (local commit "stretchable: fix build", the first for this package):
+  patches/stretchable/1.1.8/0001-abi3-cp311-floor.patch (abi3-py38 ->
+  abi3-py311), and the build job runs one cibuildwheel `only:` build per
+  setup-matrix row (cp311 manylinux and musllinux), then checks the wheel tag.
+  Local check under QEMU with cibuildwheel 4.2.0 and the workflow's CIBW_*
+  settings: manylinux_2_39_riscv64@sha256:c5517da0eb76... and
+  musllinux_1_2_riscv64@sha256:eba51a6a58e9... both built cp311-abi3 wheels,
+  abi3audit --strict was clean and 5 tests passed, in about 2 h each (most of
+  it a maturin 1.7.6 source build). `pipeline publish --validate-only` passed
+  on both. Porting image: ubuntu-24.04-riscv@sha256:338b6782c409...
+  Next: the orchestrator dispatches the build on main. If musllinux hangs in
+  rustc, see gotcha 639 and the codegen-units setting of build-spacy-alignments.yml.
