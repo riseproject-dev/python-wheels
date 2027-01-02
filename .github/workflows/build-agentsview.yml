@@ -1,0 +1,341 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on the `build-release` and `frontend` targets of
+# https://github.com/kenn-io/agentsview/blob/v0.53.0/Makefile and the Go test
+# and frontend build jobs of its .github/workflows/ci.yml. The agentsview PyPI
+# wheels are cut by Kenn's private release tooling, so the riscv64 binary is
+# repackaged into the launcher wheel downloaded unmodified from the matching
+# PyPI release.
+name: Build agentsview wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/agentsview.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-agentsview.yml'
+      - 'docs/packages/agentsview.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: agentsview
+      version: ${{ inputs.version }}
+
+  # Bun has no riscv64 build; the embedded web UI is architecture-independent.
+  build_frontend:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build agentsview ${{ matrix.version }} frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      AGENTSVIEW_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout agentsview v${{ env.AGENTSVIEW_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: kenn-io/agentsview
+          ref: v${{ env.AGENTSVIEW_VERSION }}
+          persist-credentials: false
+
+      # Upstream moved the frontend from npm to bun in 0.53.0.
+      - name: Read the frontend package manager
+        id: frontend
+        run: echo "package-manager=$(jq -r '.packageManager | split("@")[0]' frontend/package.json)" >> "$GITHUB_OUTPUT"
+
+      - if: steps.frontend.outputs.package-manager == 'bun'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6  # v2.2.0
+        with:
+          bun-version-file: frontend/package.json
+
+      - if: steps.frontend.outputs.package-manager == 'npm'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Build the frontend
+        run: make frontend
+
+      - name: Collect the licences of the bundled npm packages
+        run: |
+          python3 -I - frontend > frontend-licenses.txt <<'EOF'
+          import json, pathlib, sys
+
+          root = pathlib.Path(sys.argv[1])
+          seen = set()
+          todo = [(root, name) for name in json.loads((root / "package.json").read_text()).get("dependencies", {})]
+          while todo:
+              base, name = todo.pop()
+              for d in [base, *base.parents]:
+                  pkg = d / "node_modules" / name
+                  if (pkg / "package.json").is_file():
+                      break
+              else:
+                  sys.exit(f"{name} is not installed")
+              pkg = pkg.resolve()
+              if pkg in seen:
+                  continue
+              seen.add(pkg)
+              meta = json.loads((pkg / "package.json").read_text())
+              todo += [(pkg, dep) for dep in meta.get("dependencies", {})]
+              files = sorted(p for p in pkg.iterdir() if p.is_file() and p.name.upper().startswith(("LICEN", "COPYING", "NOTICE")))
+              if not files:
+                  sys.exit(f"{meta['name']} ships no licence file")
+              for lic in files:
+                  print(f"== {meta['name']} {meta.get('version', '')} ({lic.name}) ==")
+                  print(lic.read_text(errors="replace"))
+          print(f"{len(seen)} npm packages", file=sys.stderr)
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: agentsview-${{ env.AGENTSVIEW_VERSION }}-frontend
+          path: |
+            internal/web/dist/
+            frontend-licenses.txt
+          include-hidden-files: true
+          if-no-files-found: error
+
+  build_wheel:
+    needs: [setup, build_frontend]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build agentsview ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    env:
+      AGENTSVIEW_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout agentsview v${{ env.AGENTSVIEW_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: kenn-io/agentsview
+          ref: v${{ env.AGENTSVIEW_VERSION }}
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Install the C toolchain for cgo (sqlite)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends gcc libc6-dev make
+
+      - name: Download the frontend
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: agentsview-${{ env.AGENTSVIEW_VERSION }}-frontend
+          path: .
+
+      - name: Build the agentsview binary
+        run: |
+          make -o frontend build-release VERSION="v${AGENTSVIEW_VERSION}" COMMIT="$(git rev-parse HEAD)"
+          ./agentsview --version | tee version.txt
+          grep -qx "agentsview v${AGENTSVIEW_VERSION} (commit $(git rev-parse HEAD), built .*)" version.txt
+
+      - name: Run Go tests
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          CGO_CFLAGS="-O2 -g -I$PWD/.sqlite-include -DSQLITE_NO_SYNC" go test -tags fts5 -count=1 -timeout=60m ./internal/db ./internal/parser
+
+      # The binary statically links its Go modules and the npm packages of the web UI.
+      - name: Collect licences
+        run: |
+          set -euo pipefail
+          out=THIRD_PARTY_NOTICES
+          : > "$out"
+          go list -tags fts5 -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' ./cmd/agentsview \
+            | sort -u | while read -r path version dir; do
+              found=
+              for lic in "$dir"/LICENSE* "$dir"/LICENCE* "$dir"/COPYING* "$dir"/NOTICE*; do
+                [ -f "$lic" ] || continue
+                found=1
+                printf '== %s %s (%s) ==\n' "$path" "$version" "${lic##*/}" >> "$out"
+                cat "$lic" >> "$out"
+                printf '\n' >> "$out"
+              done
+              # The bindings module ships sqlite-vec's C source without its licence.
+              if [ -z "$found" ] && [ "$path" = github.com/asg017/sqlite-vec-go-bindings ]; then
+                for lic in LICENSE-MIT LICENSE-APACHE; do
+                  printf '== %s %s (sqlite-vec %s) ==\n' "$path" "$version" "$lic" >> "$out"
+                  curl -fsSL "https://raw.githubusercontent.com/asg017/sqlite-vec/${version}/${lic}" >> "$out"
+                  printf '\n' >> "$out"
+                done
+                found=1
+              fi
+              if [ -z "$found" ]; then
+                echo "::error::no licence file in $path $version"
+                exit 1
+              fi
+            done
+          cat frontend-licenses.txt >> "$out"
+          grep -c '^== ' "$out"
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Package the wheel
+        run: |
+          set -euxo pipefail
+          uv pip install pip wheel
+          python -m pip download --no-deps --only-binary=:all: --dest refwheel \
+            --platform manylinux_2_28_x86_64 --python-version 3.12 --implementation py --abi none \
+            "agentsview==${AGENTSVIEW_VERSION}"
+          wheel unpack -d refwheel refwheel/agentsview-*.whl
+
+          pkg="refwheel/agentsview-${AGENTSVIEW_VERSION}"
+          distinfo="${pkg}/agentsview-${AGENTSVIEW_VERSION}.dist-info"
+          script="${pkg}/agentsview-${AGENTSVIEW_VERSION}.data/scripts/agentsview"
+          test -f "$script"
+          install -m 0755 agentsview "$script"
+          sed -i "s/^Tag: .*/Tag: py3-none-manylinux_2_39_riscv64/" "${distinfo}/WHEEL"
+          mkdir -p "${distinfo}/licenses"
+          install -m 0644 LICENSE THIRD_PARTY_NOTICES "${distinfo}/licenses/"
+          rm -f "${distinfo}/RECORD"
+
+          mkdir -p dist
+          wheel pack -d dist "$pkg"
+
+      - name: Check the wheel ships the riscv64 agentsview binary
+        run: |
+          python3 -I - dist/*.whl <<'EOF'
+          import os, sys, zipfile
+          path = sys.argv[1]
+          version = os.environ["AGENTSVIEW_VERSION"]
+          assert path.endswith(f"agentsview-{version}-py3-none-manylinux_2_39_riscv64.whl"), path
+          with zipfile.ZipFile(path) as zf:
+              names = zf.namelist()
+              licenses = sorted(n.rsplit("/", 1)[-1] for n in names if ".dist-info/licenses/" in n)
+              assert licenses == ["LICENSE", "THIRD_PARTY_NOTICES"], licenses
+              script = f"agentsview-{version}.data/scripts/agentsview"
+              header = zf.read(script)[:20]
+              assert header[:4] == b"\x7fELF", header
+              assert header[18] == 0xF3, header  # e_machine EM_RISCV
+              assert (zf.getinfo(script).external_attr >> 16) & 0o111, "binary is not executable"
+          print(path, "ok")
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: agentsview-${{ env.AGENTSVIEW_VERSION }}-py3-none-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test agentsview ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      AGENTSVIEW_VERSION: ${{ matrix.version }}
+      # Without this uv would reuse the runner image's system CPython for 3.12
+      # and download a standalone build for the others.
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: agentsview-${{ env.AGENTSVIEW_VERSION }}-py3-none-${{ matrix.platform }}_riscv64
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install --reinstall --no-index --find-links . agentsview
+
+      - name: Test wheel
+        run: |
+          set -euo pipefail
+          agentsview --version | grep -q "^agentsview v${AGENTSVIEW_VERSION} "
+          python -m agentsview --version | grep -q "^agentsview v${AGENTSVIEW_VERSION} "
+
+          work=$(mktemp -d)
+          export HOME="$work/home"
+          sid=0198c0de-5b7d-7a52-9c38-0c5e4f1a2b6d
+          sessions="$HOME/.codex/sessions/2026/12/01"
+          mkdir -p "$sessions"
+          cat > "$sessions/rollout-2026-12-01T10-00-00-$sid.jsonl" <<JSONL
+          {"type":"session_meta","timestamp":"2026-12-01T10:00:00Z","payload":{"id":"$sid","cwd":"/work/demo"}}
+          {"type":"response_item","timestamp":"2026-12-01T10:00:01Z","payload":{"role":"user","content":[{"type":"input_text","text":"Explain the riscvquokka allocator"}]}}
+          {"type":"response_item","timestamp":"2026-12-01T10:00:05Z","payload":{"role":"assistant","content":[{"type":"output_text","text":"The allocator hands out slabs."}]}}
+          JSONL
+
+          AGENTSVIEW_NO_DAEMON=1 agentsview source sync --full | tee "$work/sync.log"
+          grep -q "Database: 1 sessions, 2 messages" "$work/sync.log"
+
+          agentsview serve --no-browser --port 18080 > "$work/serve.log" 2>&1 &
+          trap 'kill %1 || true' EXIT
+          for _ in $(seq 60); do
+            curl -fsS http://127.0.0.1:18080/ -o "$work/index.html" && break
+            sleep 2
+          done
+          grep -q '<div id="app"' "$work/index.html"
+          curl -fsS "http://127.0.0.1:18080/api/v1/sessions?include_one_shot=true" -o "$work/sessions.json"
+          grep -q "$sid" "$work/sessions.json"
+          curl -fsS "http://127.0.0.1:18080/api/v1/search?q=riscvquokka&include_one_shot=true" -o "$work/search.json"
+          grep -q '<mark>riscvquokka</mark>' "$work/search.json"
+
+  publish:
+    name: Publish agentsview ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: agentsview
+      version: ${{ matrix.version }}
