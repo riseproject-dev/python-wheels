@@ -1,43 +1,34 @@
 status: porting
 version: 0.13.2
-run: 53222865197
-worker: 53232545614
+run: null
 notes: |
   Genuine gap: xoscar 0.13.2 (still the latest on PyPI) ships manylinux
   x86_64/aarch64 wheels, no riscv64 one; nothing on pypi.riseproject.dev.
   The package file on main also declares 0.10.1-0.13.1 as pending; the port
   builds 0.13.2 only, the rest are built on main after the merge.
 
-  Port (commit "xoscar: add riscv64 build workflow" on package/xoscar):
-  build-xoscar.yml uses _build-cibuildwheel.yml on tag v<version> with
-  submodules: recursive, package-dir python/, matrix from the setup job
-  (cp311-cp315t manylinux). build-system.requires pins numpy==2.2.6,
-  scipy==1.9.2/1.16.3, pandas==1.5.1 and oldest-supported-numpy, with no
-  riscv64 wheels, so the build preinstalls upstream's floors (setuptools,
-  packaging, wheel, numpy, cython, cmake, requests, cloudpickle) and uses
-  pip --no-build-isolation; scipy/pandas are runtime-only. Environment adds
-  the RISE index with PIP_PREFER_BINARY=true. Tests are upstream's
-  (CI/test_functionality.py, CI/test_free_threading.py). Upstream wheels
-  carry no licence file, so pre-build copies LICENSE plus LICENSE.pygloo,
-  LICENSE.rendezvous (cpp/collective), LICENSE.gloo, LICENSE.fmt and
-  LICENSE.pybind11 into python/; verify_wheels asserts the wheel tag, the
-  7 extension modules and those 6 licence files. No patches. libuv is not
-  built on Linux (USE_LIBUV OFF).
+  PR #6735 (draft). Build run 53222865197 on 717df4e0: all 7 build jobs
+  (cp311-cp315t manylinux) built and passed upstream's tests; only the
+  "Check xoscar 0.13.2 cp311" job failed, at the licence assertion with an
+  empty set. The cp311 wheel does carry LICENSE, LICENSE.pygloo,
+  LICENSE.rendezvous, LICENSE.gloo, LICENSE.fmt and LICENSE.pybind11, but at
+  the root of xoscar-0.13.2.dist-info/: setuptools<70, upstream's pin for
+  Python < 3.12, predates the dist-info/licenses/ layout.
 
-  Local validation: porting image
+  Repair (commit "xoscar: accept licence files at the root of dist-info"):
+  the check now collects LICENSE* files anywhere under .dist-info/.
+  Reproduced locally in the porting image
   ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  under QEMU (binfmt flags POCF), system Python 3.12, the workflow's
-  before-build list and pip wheel --no-build-isolation: wheel built in 36
-  min with all 7 .so and the 6 licence files; upstream tests on it passed
-  (2 passed, 3 skipped free-threading tests). Every build and test dependency
-  resolved to a wheel (numpy 2.5.5, cython 3.3.2, cmake 4.5.2, pandas 3.1.2,
-  scipy 1.15.2, psutil 7.2.2 abi3, uvloop 0.24.0). Left to CI: the manylinux
-  image, auditwheel and the other interpreters.
+  (QEMU binfmt flags POCF) on the CI artifacts of that run: the old step
+  fails on the cp311 wheel with "AssertionError: set()", the new step
+  passes on cp311 and cp312 (licenses/ layout). A few minutes in total.
 
-  Risks for CI: psutil has no cp315t wheel on any index, so the cp315t test
-  env builds it from its C sdist (as on every arch). The Gloo/actor-pool
-  tests use localhost TCP with 60 s timeouts. Build is ~36 min under QEMU,
-  timeout-minutes is 180.
+  Earlier port notes: build-xoscar.yml uses _build-cibuildwheel.yml on tag
+  v<version>, submodules recursive, package-dir python/, pip
+  --no-build-isolation on preinstalled upstream floors (the numpy/scipy/
+  pandas build pins have no riscv64 wheel), RISE index with
+  PIP_PREFER_BINARY=true, upstream tests CI/test_functionality.py and
+  CI/test_free_threading.py, licence files copied into python/ in pre-build.
 
-  Next: the orchestrator dispatches the build on the pull request branch;
-  a repair worker acts on any red job.
+  Next: the orchestrator dispatches the build of the new head commit; a
+  repair worker acts on any red job.
