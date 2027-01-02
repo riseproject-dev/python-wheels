@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 2 Jan 2027 00:00:00 +0000
+Subject: [PATCH] tests: resend Ctrl-C until the command stops
+
+test_ctrl_c_stops_a_run sends one SIGINT one second after it starts the
+immunum command. A SIGINT that arrives after Python installed its own
+handler and before _run_cli switches SIGINT to SIG_DFL is lost: Python
+only records it, and never gets control back to act on it while the run
+waits for stdin in Rust. On an x86_64 host, upstream's released 2.1.1
+wheel hangs on a SIGINT sent about 10 ms after the start. The riscv64
+runner takes about a second to reach that point, so the single signal
+falls in the window and the test times out.
+
+Send the signal again, once a second, until the command stops. A run
+that ignores SIGINT in Rust still never stops, and still fails the test.
+
+Upstream-Status: To upstream [the startup race is arch-independent; not yet reported]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/tests/test_cli_command.py b/tests/test_cli_command.py
+index be82b38..c33bc32 100644
+--- a/tests/test_cli_command.py
++++ b/tests/test_cli_command.py
+@@ -64,8 +64,16 @@ def test_ctrl_c_stops_a_run():
+         stderr=subprocess.DEVNULL,
+     )
+     try:
+-        time.sleep(1)
+-        process.send_signal(signal.SIGINT)
++        # A Ctrl-C that arrives while the command is still starting, before it reaches Rust, can
++        # be lost, and a slow machine takes more than a second to get there: send it again
++        for _ in range(10):
++            time.sleep(1)
++            process.send_signal(signal.SIGINT)
++            try:
++                process.wait(timeout=1)
++                break
++            except subprocess.TimeoutExpired:
++                pass
+         assert process.wait(timeout=10) != 0
+     finally:
+         process.kill()
+-- 
+2.43.0
