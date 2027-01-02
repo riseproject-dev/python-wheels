@@ -1,56 +1,33 @@
 status: porting
 version: 1.8.43.0
-run: 53222344751
-worker: 53228670421
+run: null
 notes: |
-  Port of 1.8.43.0 committed on package/parsanol (no PR existed before
-  this iteration): .github/workflows/build-parsanol.yml plus
-  patches/parsanol/{1.8.43.0,1.8.44.0}/0001-build-the-binding-against-
-  the-cpython-3.11-limited-api.patch (abi3-py39 -> abi3-py311 in
-  ext/parsanol_native/Cargo.toml, Upstream-Status: Inappropriate). PyPI
-  latest is now 1.8.44.0 (declared on main by the orchestrator along with
-  137 older versions); the port builds 1.8.43.0 only. The 1.8.44.0 patch
-  copy was checked to apply at its commit 4da5f09.
+  PR #6734 (draft, no maintainer feedback). Build run 53222344751 on
+  77921f6: manylinux cp311-abi3 green (318 passed, 25 skipped, about 42
+  min); musllinux failed after 46 min in "Vendor, build, and retag": the
+  limited API check used `grep -r --include=`, which BusyBox grep in
+  musllinux_1_2_riscv64 rejects ("unrecognized option: include=output").
+  Repair commit on package/parsanol: the check finds the pyo3-ffi build
+  script output with find, matching both cargo layouts
+  (build/pyo3-ffi-<hash>/output and the new build/pyo3-ffi/<hash>/run/stdout,
+  which the cargo in the images uses), with the same assertions.
 
-  Source: upstream pushes no tags. The workflow checks out the last
-  first-parent commit of parsanol-py whose pyproject.toml declares the
-  version and is older than the first PyPI upload of that version. For
-  1.8.43.0 that is 9d8ff00; its src/parsanol/*.py is byte-identical to the
-  PyPI x86_64 wheel (e53c316, later with the same version, differs).
-  Submodule parsanol-rs (test corpus) fetched at depth 1.
+  Local (QEMU, quay.io/pypa/musllinux_1_2_riscv64@sha256:eba51a6a58e972a724d54b739b1b04a54f81b1b4272ae2d007d670735b118011,
+  the image the workflow uses; the porting image was not needed):
+  reproduced the BusyBox error with the old command, then ran the whole
+  musllinux cp311-abi3 leg with the workflow's own steps (about 1h31 of
+  engine and binding build): limited API check passed (Py_3_11, no
+  Py_3_12), verify step OK for
+  parsanol-1.8.43.0-cp311-abi3-musllinux_1_2_riscv64.whl, tests 318
+  passed, 25 skipped. A first find pattern matched nothing on the real
+  tree; the committed one was checked on it.
 
-  Workflow mirrors upstream wheels.yml: docker run of
-  quay.io/pypa/manylinux_2_39_riscv64 / musllinux_1_2_riscv64 on the
-  riscv64 runner, scripts/vendor_engine.sh (its riscv64 branch builds the
-  parsanol-ffi cdylib and the PyO3 binding), pip wheel, scripts/
-  retag_wheel.py to <wheel-tag>-<platform tag> from the setup matrix
-  (cp311-abi3, manylinux_2_39_riscv64 / musllinux_1_2_riscv64). It asserts
-  pyo3-ffi emitted Py_LIMITED_API + Py_3_11 and no Py_3_12, the two .so
-  are RISC-V ELF, Root-Is-Purelib false, and LICENSE.parsanol-rs (engine
-  MIT licence, copied from the fetched engine tree) in dist-info/licenses.
-  Tests as upstream: pytest tests with PARSANOL_CORPUS_DIR on cp311 in the
-  same image, plus an import check that _native loads from site-packages.
-  No glibc 2.17 assertion (the wheel promises 2.39). No auditwheel, as
-  upstream: the musl wheel needs the system libgcc_s like upstream's.
+  Unchanged from the first port: source is the last first-parent commit
+  of parsanol-py declaring the version before its PyPI upload (9d8ff00
+  for 1.8.43.0), patch abi3-py39 -> abi3-py311 for 1.8.43.0 and
+  1.8.44.0. PyPI latest is 1.8.44.0; the port builds 1.8.43.0 only.
+  Older declared versions (non-abi3 targets) may need another recipe;
+  they are backfill work after the merge.
 
-  Local (QEMU, pypa images used directly as the workflow does:
-  manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21,
-  musllinux_1_2_riscv64@sha256:eba51a6a58e972a724d54b739b1b04a54f81b1b4272ae2d007d670735b118011;
-  the porting image was not needed):
-  ref lookup and patch apply OK; both engine cdylibs built (about 77 min
-  each, the engine is 130k lines with lto=true, codegen-units=1); the
-  binding build reached the pyo3 build script (Py_3_11 limited API
-  confirmed) and was stopped at the 120-min budget while compiling the
-  engine rlib. A tiny riscv64 musl cdylib showed the default target links
-  libc dynamically (no -crt-static needed). Packaging, licence pickup,
-  retag and the verify step were checked on the host with the riscv64
-  libparsanol.so. Wheel build of the binding, tests, musl leg: left to CI.
-  Expect each riscv64 job to take over an hour.
-
-  Risks: setuptools warns that the project.license table form stops being
-  supported on 2027-02-18; upstream's build is unpinned (setuptools>=68).
-  Older declared versions (0.1.x to 1.8.35.0, non-abi3 targets) may need
-  another recipe; they are backfill work after the merge.
-
-  Next: the orchestrator dispatches the build of 1.8.43.0 on the PR branch.
+  Next: the orchestrator dispatches the build of the new head commit.
   On a red job, reproduce the failing step from the CI log.
