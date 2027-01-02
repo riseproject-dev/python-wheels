@@ -151,7 +151,13 @@ jobs:
           enable-cache: false
 
       - run: python3 scripts/check-package.py dist/*.whl
-      - run: uvx --from twine==7.0.0 twine check --strict dist/*.whl
+      # twine pulls in cffi and cryptography, which have no riscv64 wheels on PyPI.
+      - name: Check wheel metadata
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+          UV_NO_BUILD_PACKAGE: cffi cryptography
+        run: uvx --from twine==7.0.0 twine check --strict dist/*.whl
 
       - name: Test installed wheel outside the checkout
         run: python3 scripts/test-wheel.py
