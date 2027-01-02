@@ -1,5 +1,6 @@
 status: porting
 version: 0.1.0
+worker: 53224507525
 notes: |
   Gap: PyPI ripgrep-python 0.1.0 (only release, uploaded 2025-08-11) ships
   cp38-abi3 manylinux wheels for x86_64, i686, aarch64, armv7l, ppc64le and
