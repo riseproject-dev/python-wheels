@@ -1,3 +1,19 @@
 status: backfilling
-run: 53210472802
-worker: 53236826188
+run: null
+notes: |
+  Run 53210472802 (attempt 1), job 164777991538: the cp312-abi3 wheel built
+  (about 3.5 h), repaired and audited. The test command then failed with
+  "cd: crates/polyglot-sql-python: No such file or directory". Run
+  51681663217 failed the same way. _build-cibuildwheel.yml prefixes
+  relative cibw-test-sources with the checkout directory polyglot-sql-chio/.
+  Fix (first attempt on this problem): the test command does
+  `cd polyglot-sql-chio/crates/polyglot-sql-python`.
+  Local check: a riscv64 wheel of python-v0.13.10 was cross-built with maturin
+  --zig. The test command was then run under QEMU with the cibuildwheel layout
+  in quay.io/pypa/manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21
+  and in porting-agent ubuntu-24.04-riscv linux/riscv64
+  sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  (pip upgraded first: its pip 24.0 rejects manylinux riscv64 tags). It
+  passed in both, with 326 passed and 2 skipped, in under 3 min each.
+  Next: the build run that the orchestrator dispatches. A failure there would
+  be past the test cd. No version of this package has been published yet.
