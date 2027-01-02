@@ -1,70 +1,52 @@
 status: porting
 version: 0.53.0
-worker: 53247910599
+run: null
 notes: |
-  Gap: agentsview 0.53.0 (latest on PyPI) ships only
-  py3-none-{manylinux_2_28_x86_64,manylinux_2_28_aarch64,macosx_14_0_*,win_*}
-  wheels, no sdist, no riscv64 wheel. Nothing on pypi.riseproject.dev; no
-  package/agentsview PR; no build workflow on main. Each wheel is a thin
-  Python launcher (agentsview/__init__.py, os.execvp) plus a ~210 MB Go
-  executable at agentsview-0.53.0.data/scripts/agentsview (WHEEL:
-  Root-Is-Purelib false, Tag py3-none-manylinux_2_28_x86_64, Generator
-  kenn-dist). The platform tag is load-bearing (vendored-binary, gotchas 35,
-  183): riscv64 users get nothing today.
+  Port of 0.53.0, the version on main and the latest on PyPI (checked
+  2027-01-02). No PR or package/agentsview branch existed before this run; this
+  run left one commit on package/agentsview adding build-agentsview.yml only.
 
-  Source: https://github.com/kenn-io/agentsview, tag v0.53.0 =
-  fa8943e0f2d7470e03fcc3acab3f491fae39021d. License MIT (LICENSE at the tag,
-  "Copyright (c) 2026 Kenn Software LLC"). The binary statically links many
-  Go modules and the SQLite amalgamation; the port worker should check whether
-  the wheel needs their notices, as other Go-binary ports here do.
+  Workflow shape:
+  - build_frontend (ubuntu-24.04, x86_64): `make frontend` with bun from
+    frontend/package.json (0.53.0) or Node 24 + npm (0.44.0-0.52.0; upstream
+    switched npm -> bun in 0.53.0). Bun has no riscv64 build. Uploads
+    internal/web/dist plus the licences of the 191 bundled npm packages.
+  - build_wheel (ubuntu-24.04-riscv): setup-go from go.mod, apt gcc,
+    `make -o frontend build-release VERSION=v<ver> COMMIT=<sha>`, then upstream
+    `go test -tags fts5 ./internal/db ./internal/parser` (SQLITE_NO_SYNC as in
+    upstream CI), licence collection (every Go module; sqlite-vec-go-bindings
+    v0.1.6 ships no licence, so sqlite-vec's LICENSE-MIT/LICENSE-APACHE at the
+    same tag are fetched), then repacks the unmodified launcher of the PyPI
+    manylinux_2_28_x86_64 wheel with the riscv64 binary at
+    .data/scripts/agentsview, tag py3-none-manylinux_2_39_riscv64 (kenn-dist,
+    which cuts upstream wheels, is private; duckdb-cli precedent).
+  - test_wheel (setup matrix, cp311 manylinux): --version via the console
+    script and `python -m agentsview`, offline `source sync` of an inline Codex
+    session fixture, then `agentsview serve` and curl of the UI, the sessions
+    API and the FTS search API.
 
-  Upstream build/release recipe:
-  - Release artifacts are built by kenn-io/kenn-dist
-    (.github/workflows/build-from-pins.yml, per the SLSA provenance of
-    agentsview_0.53.0_linux_amd64.tar.gz); that repo is not public. The
-    wheel packaging logic is public: scripts/build_wheels.py (PLATFORM_MAP of
-    linux_amd64/linux_arm64 -> manylinux_2_28_*, takes
-    agentsview_<ver>_<platform>.tar.gz and writes one py3-none wheel per
-    platform) with scripts/build_wheels_test.py. Its macOS tag (11_0) differs
-    from PyPI (14_0), so it may lag kenn-dist; compare the PyPI wheel layout
-    (launcher __init__.py, __main__.py, .data/scripts binary, RECORD).
-  - Binary: Makefile build-release = `CGO_ENABLED=1 go build -tags fts5
-    -ldflags "$(LDFLAGS_RELEASE)" -trimpath -o agentsview ./cmd/agentsview`,
-    after `make sqlite-vec-header` (copies mattn/go-sqlite3's
-    sqlite3-binding.h to .sqlite-include/sqlite3.h; CGO_CFLAGS must be
-    "-O2 -g -I.sqlite-include"), `pricing-snapshot` (go run
-    ./internal/pricing/cmd/litellm-snapshot -restore, writes
-    internal/pricing/snapshot/litellm_snapshot.json.gz, embedded via go:embed)
-    and `frontend` (embedded into internal/web/dist). go.mod needs Go 1.27.5
-    (go.dev ships linux-riscv64 tarballs). Released x86_64 binary build info:
-    -tags=fts5, CGO_ENABLED=1, -trimpath, dynamically linked against glibc.
-  - Frontend: frontend/ uses bun 1.4.5 (packageManager, bun.lock; CI uses
-    oven-sh/setup-bun). Bun has no riscv64 build. The assets are
-    arch-independent: build them on an x86_64 job and pass the dist as an
-    artifact, or cross-compile the whole binary on x86_64.
-  - Tests: upstream CI runs `go test -tags fts5` over the Go packages (Makefile
-    test targets, ci.yml); some suites need Postgres/ClickHouse/testcontainers
-    (skip those). For the wheel, a smoke test of `agentsview --version`/`help`
-    after pip install on riscv64 is the minimum.
+  Local validation (porting image digest linux/riscv64
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571,
+  index sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
+  qemu-riscv64 binfmt flags POCF):
+  - frontend job steps on the x86 host for 0.53.0 (bun), 0.52.0 and 0.44.0
+    (npm): built, licence walk complete.
+  - build_wheel steps in the container: binary built in 57 min under QEMU
+    (riscv64 ELF, version string matches); licences (375 entries), repack and
+    the wheel check step passed.
+  - test_wheel steps on Python 3.11 in the container: passed.
+  - The Go tests were left to CI: after 58 min under QEMU (SQLite recompiled
+    with -DSQLITE_NO_SYNC, db.test running for 17 min with no failure) the
+    120-minute local budget ran out and the run was stopped.
+  - `agentsview daemon start` cannot work under qemu-user: the daemon records
+    its start time from /proc/self/stat, which qemu fabricates, and clients
+    read the real /proc/<pid>/stat, so the identity never matches. This does
+    not happen on real hardware, but the test uses `serve` to stay verifiable
+    locally.
 
-  Feasibility evidence (this triage):
-  - `GOOS=linux GOARCH=riscv64 CGO_ENABLED=1 CC=riscv64-linux-gnu-gcc go build
-    -tags fts5 -trimpath ./cmd/agentsview` (Debian trixie cross gcc, header
-    and snapshot prepared as above, placeholder web/dist) built a 208 MB
-    RISC-V ELF with no errors. cgo deps: mattn/go-sqlite3 v1.14.53,
-    asg017/sqlite-vec-go-bindings v0.1.6; purego (used only on darwin) has
-    riscv64 support anyway; modernc.org/sqlite is pure Go.
-  - No Python runtime/build dependencies (Requires-Dist empty,
-    Requires-Python >=3.9). Target from check_versions: 3.11:manylinux only.
+  Known limits on riscv64 (upstream-side, not build defects): built-in local
+  semantic search (kennembed bundle lists no linux_riscv64) and self-update
+  (no riscv64 release asset) are unavailable.
 
-  Risks:
-  - Optional built-in local semantic search downloads a pinned "kennembed"
-    native bundle (llama.cpp/ggml + onnxruntime) from go.kenn.io/kit
-    internal/embedassets/bundles.go; it lists darwin_arm64, linux_amd64,
-    linux_arm64, windows_amd64, windows_arm64 only. On riscv64 that feature
-    is unavailable unless an Ollama or remote embeddings endpoint is used.
-    The core (session import, FTS search, web UI, usage tracking) does not
-    depend on it.
-  - The selfupdate path (go.kenn.io/kit/selfupdate) looks up release assets
-    by GOARCH; there are no riscv64 assets, so self-update will not work.
-  - Large binary (~210 MB uncompressed, ~75 MB wheel).
+  Next: the orchestrator dispatches the build of 0.53.0 on the PR branch. If
+  red, check the Go test step first (only step not run locally to completion).
