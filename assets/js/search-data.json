@@ -9696,7 +9696,7 @@
   },"1385": {
     "doc": "shap",
     "title": "shap",
-    "content": "Source code: https://github.com/shap/shap . Select version: 0.55.0 (latest) 0.54.1 pip install shap --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: shap-v0.55.0-20270102033954 . Sources of bundled GPL libraries (gcc) . pip install shap==0.54.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: shap-v0.54.1-20261228224804 . Sources of bundled GPL libraries (gcc) . ",
+    "content": "Source code: https://github.com/shap/shap . Select version: 0.55.0 (latest) 0.54.1 0.53.0 pip install shap --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: shap-v0.55.0-20270102033954 . Sources of bundled GPL libraries (gcc) . pip install shap==0.54.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: shap-v0.54.1-20261228224804 . Sources of bundled GPL libraries (gcc) . pip install shap==0.53.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: shap-v0.53.0-20270102070320 . Sources of bundled GPL libraries (gcc) . ",
     "url": "/project/shap/#shap",
     
     "relUrl": "/project/shap/#shap"
