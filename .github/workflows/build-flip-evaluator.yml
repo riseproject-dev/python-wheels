@@ -1,0 +1,121 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/NVlabs/flip/blob/b475eb4bf394ab877c42166c9eb0a84a02cc5b14/.github/workflows/flip-deploy.yml
+name: Build flip-evaluator wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/flip-evaluator.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-flip-evaluator.yml'
+      - 'docs/packages/flip-evaluator.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: flip-evaluator
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build flip-evaluator ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: flip-evaluator
+      version: ${{ matrix.version }}
+      repository: NVlabs/flip
+      # Upstream pushes no tags; this commit ("Update to FLIP v1.7") is byte-identical to the 1.7 PyPI sdist. Move it with the version.
+      ref: b475eb4bf394ab877c42166c9eb0a84a02cc5b14
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 60
+      # The wheel compiles in tinyexr (with OpenEXR code), stb, nanobind and robin_map; upstream ships only its own LICENSE.
+      pre-build: |-
+        sed -n '/^Copyright (c) .*Syoyo Fujita/,/^\/\/ End of OpenEXR license/p' src/cpp/tool/tinyexr.h > LICENSE.tinyexr
+        sed -n '/^This software is available under 2 licenses/,/^\*\//p' src/cpp/tool/stb_image.h > LICENSE.stb
+        nanobind_url="$(curl -fsSL --retry 5 https://pypi.org/pypi/nanobind/json | python3 -c 'import json, sys; print(next(f["url"] for f in json.load(sys.stdin)["urls"] if f["filename"].endswith(".whl")))')"
+        curl -fsSL --retry 5 -o "${RUNNER_TEMP}/nanobind.whl" "${nanobind_url}"
+        python3 - "${RUNNER_TEMP}/nanobind.whl" <<'EOF'
+        import re, sys, zipfile
+        wheel = zipfile.ZipFile(sys.argv[1])
+        licence = next(n for n in wheel.namelist() if n.endswith(".dist-info/licenses/LICENSE"))
+        open("LICENSE.nanobind", "wb").write(wheel.read(licence))
+        header = wheel.read("nanobind/ext/robin_map/include/tsl/robin_map.h").decode()
+        notice = re.match(r"/\*\*\n(.*?)\n \*/", header, re.S).group(1)
+        open("LICENSE.robin-map", "w").write(re.sub(r"(?m)^ \* ?", "", notice) + "\n")
+        EOF
+        for f in LICENSE.tinyexr LICENSE.stb LICENSE.nanobind LICENSE.robin-map; do test -s "$f"; done
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # Upstream only runs `flip -h`; also run src/tests/test.py, which sets no exit status. Its per-pixel checks fail with upstream's own x86_64 wheel, so require the mean checks.
+      cibw-test-requires: numpy matplotlib
+      cibw-test-sources: src/tests images
+      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-command: flip -h && cd src/tests && python test.py --python | tee test.log && test "$(grep -c 'PASSED mean test' test.log)" = 2
+      post-build: |-
+        python3 - "${GITHUB_WORKSPACE}"/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        names = zipfile.ZipFile(sys.argv[1]).namelist()
+        assert any(n.startswith("flip_evaluator/nbflip.") and n.endswith(".so") for n in names), names
+        licences = {n.split(".dist-info/licenses/", 1)[1] for n in names if ".dist-info/licenses/" in n and not n.endswith("/")}
+        assert licences == {"LICENSE", "LICENSE.nanobind", "LICENSE.robin-map", "LICENSE.stb", "LICENSE.tinyexr"}, licences
+        EOF
+
+  gpl_sources:
+    name: Collect GPL sources for flip-evaluator ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: flip-evaluator
+      version: ${{ matrix.version }}
+      # The extension links OpenMP, so auditwheel vendors the image's libgomp.
+      packages: gcc
+
+  publish:
+    name: Publish flip-evaluator ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: flip-evaluator
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: flip-evaluator-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
