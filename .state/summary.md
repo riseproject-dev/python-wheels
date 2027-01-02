@@ -20,7 +20,6 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [passagemath-modules:10.8.16](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-modules.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [blochsim:0.0.37](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blochsim.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53137570486) |  | [#6710](https://github.com/riseproject-dev/python-wheels/pull/6710) |  |
 | [bool-hybrid-array:9.13.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bool-hybrid-array.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53148262029) |  | [#6706](https://github.com/riseproject-dev/python-wheels/pull/6706) |  |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
@@ -31,7 +30,7 @@ State files:
 | [agentsview:0.53.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/agentsview/0.53.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53274016189) |  |  |  |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/bpy/5.3.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53118025354) |  |  |  |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/envpool/1.3.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53265097676) |  |  |  |
-| [matplotlib:3.10.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/matplotlib/3.10.9.yaml) | backfilling |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53260926709) |  |  | worker launched |
+| [matplotlib:3.10.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/matplotlib/3.10.9.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/53260926709) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/53281128386) |  |  |
 | [mini-racer:0.14.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mini-racer/0.14.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53159289777) |  |  |  |
 | [mocpy:0.21.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mocpy/0.21.0.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/53113583484) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/53276079540) |  |  |
 | [opendp:0.17.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opendp/0.17.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53154907810) |  |  |  |
