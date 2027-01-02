@@ -1,3 +1,28 @@
 status: backfilling
-run: 53221049581
-worker: 53226233173
+run: null
+notes: |
+  Run 53221049581 (attempt 1): every build_wheels job passed (the
+  musllinux slots are the pending targets); the test job
+  "Test matplotlib 3.10.9 - Python 3.12 on ubuntu-24.04-riscv"
+  (job 164811605050) stopped at --maxfail=50 after 38 minutes. Each
+  failure was "DeprecationWarning: Version scheme 'release-branch-semver'
+  has been renamed to 'semver-pep440-release-branch'", raised by
+  setuptools-scm 10.3.4 when the editable install computes
+  matplotlib.__version__; filterwarnings = error makes it a failure.
+  Cause: the install list for releases before 3.11 in the test job took
+  an unbounded setuptools-scm, while 3.10.9 declares
+  setuptools_scm>=7,<10. 3.11+ install their dependency groups, which
+  carry that bound.
+  Fix: local commit "matplotlib: fix build" bounds it to
+  'setuptools_scm>=7,<10' in that list (first fix for this problem; the
+  earlier fix eb26fb1d2 was for an unrelated 3.11.2 webagg test).
+  Checked under QEMU in porting-agent/ubuntu-24.04-riscv (linux/riscv64
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571),
+  uv 0.14.0, Python 3.12.3, the job's dependency and editable install
+  steps (no OS test packages or GUI toolkits), then pytest of
+  test_arrow_patches.py, test_artist.py and test_animation.py, about
+  35 minutes per variant: unbounded (10.3.4) gave 23 failed, 60 passed;
+  bounded (9.2.2) gave 83 passed, 28 skipped. The full suite was not run
+  locally.
+  Next: the orchestrator rebuilds 3.10.9 on main. If the test job then
+  fails on something else, that is a new problem.
