@@ -1,0 +1,140 @@
+# SPDX-FileCopyrightText: 2027 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://github.com/noaione/unrar2-cffi/blob/v0.5.0/.github/workflows/build.yml
+name: Build unrar2-cffi wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/unrar2-cffi.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-unrar2-cffi.yml'
+      - 'docs/packages/unrar2-cffi.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: unrar2-cffi
+      version: ${{ inputs.version }}
+
+  build_sdist:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build unrar2-cffi ${{ matrix.version }} sdist
+    runs-on: ubuntu-latest
+    env:
+      UNRAR2_CFFI_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout unrar2-cffi v${{ env.UNRAR2_CFFI_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: noaione/unrar2-cffi
+          ref: v${{ env.UNRAR2_CFFI_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout patches
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/unrar2-cffi
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/unrar2-cffi/${{ env.UNRAR2_CFFI_VERSION }}/*.patch
+
+      # Upstream pins the UnRAR revision in its own workflow at each release tag.
+      - name: Set up unrar
+        run: |
+          set -euo pipefail
+          UNRAR_REV=$(sed -n 's/^ *UNRAR_REV: *\([0-9a-f]\{40\}\) *$/\1/p' .github/workflows/build.yml)
+          test -n "$UNRAR_REV"
+          git clone https://github.com/pmachapman/unrar.git unrarsrc
+          git -C unrarsrc checkout "$UNRAR_REV"
+          rm -rf unrarsrc/.git
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Build sdist
+        run: |
+          set -euo pipefail
+          uv pip install build
+          python -m build --sdist .
+          test -f "dist/unrar2_cffi-${UNRAR2_CFFI_VERSION}.tar.gz"
+
+      - name: Upload sdist artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: unrar2-cffi-${{ matrix.version }}-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  build_wheels:
+    needs: [setup, build_sdist]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build unrar2-cffi ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: unrar2-cffi
+      version: ${{ matrix.version }}
+      source: artifact-sdist
+      source-artifact: unrar2-cffi-${{ matrix.version }}-sdist
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-environment-linux: PIP_PREFER_BINARY=true
+      cibw-test-requires: pytest
+      cibw-test-command: >-
+        python -c "import importlib.metadata as m; f={str(p) for p in m.files('unrar2-cffi') if '.dist-info/licenses/' in str(p)}; assert any(p.endswith('/licenses/unrarsrc/license.txt') for p in f), f" &&
+        pytest {project}/tests -vvv
+
+  publish:
+    name: Publish unrar2-cffi ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: unrar2-cffi
+      version: ${{ matrix.version }}
