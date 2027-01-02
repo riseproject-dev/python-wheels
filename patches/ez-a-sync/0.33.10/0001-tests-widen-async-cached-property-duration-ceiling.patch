@@ -1,0 +1,24 @@
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Subject: [PATCH] tests: widen the async cached-property duration ceiling
+
+test_cached_property_async awaits a cached property whose getter sleeps 2 s
+and asserts the whole test took under 2.1 s, to prove the getter ran once.
+On the riscv64 runners event-loop overhead puts it at 2.3-2.6 s in the full
+suite, and at 2.13 s when it runs alone under emulation. A ceiling of 3 s
+still fails a second run of the getter, which takes at least 4 s.
+
+Upstream-Status: Inappropriate [wall-clock ceiling sized for upstream's x86_64 runners, the riscv64 runners are slower]
+---
+diff --git a/tests/a_sync/test_base.py b/tests/a_sync/test_base.py
+index 93cef46..d0de8bc 100644
+--- a/tests/a_sync/test_base.py
++++ b/tests/a_sync/test_base.py
+@@ -284,7 +284,7 @@ async def test_cached_property_async(cls: type, i: int):
+     # Did it only run once?
+     duration = time.time() - start
+     # For TestSync, the duration can be higher because the calls execute inside of a threadpool which limits the amount of concurrency.
+-    target_duration = 5 if isinstance(async_instance, TestSync) else 2.1
++    target_duration = 5 if isinstance(async_instance, TestSync) else 3
+     assert (
+         duration < target_duration
+     ), "There is a 2 second sleep in 'test_cached_property' but it should only run once."

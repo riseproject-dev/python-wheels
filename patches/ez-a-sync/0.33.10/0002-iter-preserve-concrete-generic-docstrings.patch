@@ -1,0 +1,50 @@
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Subject: [PATCH] iter: preserve concrete generic docstrings
+
+At v0.33.10, _init_subclass reads the type argument of a typed iterable
+subclass such as ASyncIterable[int] only through typing.get_args of its
+original bases, which comes back empty, so the docstrings keep :obj:`T`.
+The 16 docstring and typevar tests of tests/iter/test_iterables.py fail on
+x86_64 and riscv64 alike. Upstream fixed it after the release.
+
+Upstream-Status: Backport [https://github.com/BobTheBuidler/ez-a-sync/commit/5143f54afdafa717006418b7c7c815cccb36e76f]
+---
+diff --git a/a_sync/iter.pyx b/a_sync/iter.pyx
+index 3301ec9..b8f5abe 100644
+--- a/a_sync/iter.pyx
++++ b/a_sync/iter.pyx
+@@ -862,12 +862,34 @@ cdef void _init_subclass(cls, dict kwargs):
+ 
+     cdef object base
+     cdef tuple args
++    cdef tuple cls_args
+     cdef str module, qualname, name
++    cls_args = get_args(cls)
++    if not cls_args:
++        cls_args = getattr(cls, "__args__", ())
++    if cls_args and not isinstance(type_argument := cls_args[0], TypeVar):
++        module = getattr(type_argument, "__module__", "")
++        qualname = getattr(type_argument, "__qualname__", "")
++        name = getattr(type_argument, "__name__", "")
++
++        if module and qualname:
++            type_string = ":class:`~{}.{}`".format(module, qualname)
++        elif module and name:
++            type_string = ":class:`~{}.{}`".format(module, name)
++        elif qualname:
++            type_string = ":class:`{}`".format(qualname)
++        elif name:
++            type_string = ":class:`{}`".format(name)
++        else:
++            type_string = str(type_argument)
++
+     for base in getattr(cls, "__orig_bases__", []):
+         if not hasattr(base, "__args__"):
+             continue
+         
+         args = get_args(base)
++        if not args:
++            args = getattr(base, "__args__", ())
+         if base in (ASyncIterable, ASyncIterator, ASyncFilter, ASyncSorter):
+             raise Exception(base, args)
+             
