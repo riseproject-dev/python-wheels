@@ -1,6 +1,7 @@
 status: porting
 version: 1.8.43.0
 run: 53239409296
+worker: 53263288517
 notes: |
   PR #6734 (draft, no maintainer feedback), head 19b98bf. Build run
   53239409296 (attempt 1) on 19b98bf: manylinux cp311-abi3 green;
