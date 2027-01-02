@@ -1,34 +1,30 @@
 status: porting
 version: 1.8.43.0
 run: 53239409296
-worker: 53252514903
+rerun: true
 notes: |
-  PR #6734 (draft, no maintainer feedback). Build run 53222344751 on
-  77921f6: manylinux cp311-abi3 green (318 passed, 25 skipped, about 42
-  min); musllinux failed after 46 min in "Vendor, build, and retag": the
-  limited API check used `grep -r --include=`, which BusyBox grep in
-  musllinux_1_2_riscv64 rejects ("unrecognized option: include=output").
-  Repair commit on package/parsanol: the check finds the pyo3-ffi build
-  script output with find, matching both cargo layouts
-  (build/pyo3-ffi-<hash>/output and the new build/pyo3-ffi/<hash>/run/stdout,
-  which the cargo in the images uses), with the same assertions.
+  PR #6734 (draft, no maintainer feedback), head 19b98bf. Build run
+  53239409296 (attempt 1) on 19b98bf: manylinux cp311-abi3 green;
+  musllinux cp311-abi3 cancelled by the 120-minute job timeout on
+  riscv-runner-12, in "Vendor, build, and retag": the log stops at
+  "Compiling parsanol v1.8.43" at 03:16 and shows no output until the
+  cancellation at 05:07.
 
-  Local (QEMU, quay.io/pypa/musllinux_1_2_riscv64@sha256:eba51a6a58e972a724d54b739b1b04a54f81b1b4272ae2d007d670735b118011,
-  the image the workflow uses; the porting image was not needed):
-  reproduced the BusyBox error with the old command, then ran the whole
-  musllinux cp311-abi3 leg with the workflow's own steps (about 1h31 of
-  engine and binding build): limited API check passed (Py_3_11, no
-  Py_3_12), verify step OK for
-  parsanol-1.8.43.0-cp311-abi3-musllinux_1_2_riscv64.whl, tests 318
-  passed, 25 skipped. A first find pattern matched nothing on the real
-  tree; the committed one was checked on it.
+  Judged a runner stall, not a defect: the crate graph is identical
+  (rustc 1.101.0, syn 3.0.15, serde_json 1.0.158, same image digest
+  sha256:eba51a6a58e972a724d54b739b1b04a54f81b1b4272ae2d007d670735b118011)
+  to the previous musllinux run 53222344751 on riscv-runner-49, where
+  that same crate compiled in 14 min. The manylinux leg of this run
+  compiled it in 12 min. The head commit only changed the post-build
+  limited API check, and the whole musllinux leg already passed under
+  QEMU with it (318 passed, 25 skipped). Nothing run locally this
+  iteration. No commit; rerun requested.
 
-  Unchanged from the first port: source is the last first-parent commit
-  of parsanol-py declaring the version before its PyPI upload (9d8ff00
-  for 1.8.43.0), patch abi3-py39 -> abi3-py311 for 1.8.43.0 and
-  1.8.44.0. PyPI latest is 1.8.44.0; the port builds 1.8.43.0 only.
-  Older declared versions (non-abi3 targets) may need another recipe;
-  they are backfill work after the merge.
+  Unchanged: source is 9d8ff00 of parsanol-py (the last first-parent
+  commit declaring 1.8.43.0 before its PyPI upload), patch abi3-py39 ->
+  abi3-py311. PyPI latest is 1.8.44.0; the port builds 1.8.43.0 only.
 
-  Next: the orchestrator dispatches the build of the new head commit.
-  On a red job, reproduce the failing step from the CI log.
+  Next: if the musllinux job stalls or times out again at the same
+  crate after the rerun, treat it as deterministic: reproduce under
+  QEMU and consider limiting codegen parallelism or memory use for that
+  crate in the musllinux build, or raising timeout-minutes.
