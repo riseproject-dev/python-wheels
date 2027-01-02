@@ -1,18 +1,18 @@
 ## Pipeline
 
 **75.7 %** of packages ported\
-**12.17 %** of declared versions published
+**12.18 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1732 of 2288 packages ported
-- 1644 of 13507 declared versions published
-- 11845 versions of 1618 packages pending, which would queue 48447 riscv64 jobs
+- 1645 of 13507 declared versions published
+- 11844 versions of 1618 packages pending, which would queue 48446 riscv64 jobs
 
 State files:
 
 - **Needs you:** 14 needs-maintainer
-- **Moving:** 92 triaged, 35 backfilling, 8 porting
+- **Moving:** 92 triaged, 34 backfilling, 8 porting
 - **Waiting:** 161 blocked, 92 blocked-on-dependency
 - **Closed:** 359 parked, 242 no-gap, 18 not-applicable
 
@@ -20,6 +20,7 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
+| [sqlbabel-cli:0.177.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sqlbabel-cli.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [blochsim:0.0.37](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blochsim.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53137570486) |  | [#6710](https://github.com/riseproject-dev/python-wheels/pull/6710) |  |
 | [bool-hybrid-array:9.13.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bool-hybrid-array.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53148262029) |  | [#6706](https://github.com/riseproject-dev/python-wheels/pull/6706) |  |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
@@ -53,7 +54,6 @@ State files:
 | [rs1090:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/rs1090/0.9.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [scikit-surprise:1.1.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/scikit-surprise/1.1.5.yaml) | backfilling |  |  |  |  | build waits for room |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/shiboken6-generator/6.12.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [sqlbabel-cli:0.177.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/sqlbabel-cli/0.177.0.yaml) | backfilling | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/53193411361) |  |  |  |
 | [stretchable:1.1.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/stretchable/1.1.8.yaml) | backfilling |  |  |  |  | build waits for room |
 | [surrealdb:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/surrealdb/2.0.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [tcod:21.2.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/tcod/21.2.5.yaml) | backfilling |  |  |  |  | build waits for room |
