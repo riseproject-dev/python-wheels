@@ -1,3 +1,38 @@
-status: backfilling
+status: blocked-on-dependency
 run: 53240595772
-worker: 53278319073
+blocked_on:
+- passagemath-modules==10.8.16
+notes: |
+  Run 53240595772 (attempt 1) failed in every build job, and the cause is
+  the same in all of them. The build requirements of passagemath-ntl 10.8.16
+  pin passagemath-modules ~= 10.8.16.0. No riscv64 wheel of
+  passagemath-modules 10.8.16 exists on PyPI or on pypi.riseproject.dev
+  (RISE has 10.8.17 only, for all ten targets), so pip built it from its
+  sdist inside the cibuildwheel build env:
+  - manylinux (cp311, cp312, cp313, cp314, cp314t; 15 to 36 min): the
+    passagemath-modules sdist build failed in its bundled spkgs (bzip2
+    configure "cannot guess build type", openssl), "Failed to build
+    passagemath-modules", then "make gsl-ensure failed".
+  - musllinux cp314 (job 164874784433): the passagemath-modules sdist build
+    took 5h16m (03:26 to 08:42). The ntl build then ran ntl-ensure and
+    m4ri-ensure but not mpfi-ensure, because the modules build had used the
+    same ~/.sage/sage-10.8.16 tree. It failed with "fatal error: mpfi.h: No
+    such file or directory" (polynomial_integer_dense_ntl.cpp).
+  - musllinux cp311, cp312, cp313, cp314t: cancelled at timeout-minutes 360,
+    still in the same passagemath-modules sdist build.
+  In the green 10.8.17 run 52663395985 (about 1 h per job), pip installed the
+  RISE wheel of passagemath-modules, and the ntl build ran mpfi-ensure
+  itself. The workflow and the patches are not at fault: no fix commit, no
+  rerun, and no timeout raise. A longer timeout would only hide the missing
+  wheel.
+
+  passagemath-modules 10.8.16 is pending on main. Its backfill
+  (.state/backfill/passagemath-modules/10.8.16.yaml) was in flight with
+  build run 53268137830 in progress at 2027-01-02T09:30Z.
+
+  Next: once passagemath-modules 10.8.16 is published for all ten targets,
+  the orchestrator sets this version back to backfilling. It then needs a
+  new build (run: null), which should take about 1 h per job, as 10.8.17
+  did. passagemath-ntl 10.8.12 to 10.8.15 pin their own passagemath-modules
+  versions and will be blocked in the same way until those versions are
+  published.
