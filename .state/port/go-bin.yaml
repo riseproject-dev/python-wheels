@@ -1,5 +1,6 @@
 status: porting
 version: 1.27.5
+worker: 53227803554
 notes: |
   Gap: go-bin 1.27.5 (PyPI latest, no sdist) ships py3-none wheels for linux
   amd64/arm64/386/s390x/ppc64le, windows and macOS, and none for riscv64.
