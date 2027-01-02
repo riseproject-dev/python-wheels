@@ -159,11 +159,24 @@ versions:
     sha256: 48895ebeac57d7cecdc54ac485ec32f63e8fe946d479eca82ffafcd6165010dd
     requires-python: '>=3.11'
 - version: 1.1.1
+  tag: navigator-auth-v1.1.1-20270102094713
   files:
   - python: 3.11:manylinux
+    filename: navigator_auth-1.1.1-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2328417a8aba09b45a8b9b319dd26eefe0f9118d096d7649f6f11b20733d650d
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: navigator_auth-1.1.1-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 468dd6a8516420bdbaf8f6b64b477884311841dcb252c398f73101c8de6b9921
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: navigator_auth-1.1.1-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e3e84744fb267aa23a433359405f74a6bd282110be962a2c3dbfcad1feed6545
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: navigator_auth-1.1.1-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 53eb740f013fab7833bfd167cb0da7d15c753da37b830bf98d9236b5f1523edf
+    requires-python: '>=3.11'
 - version: 1.1.2
   files:
   - python: 3.11:manylinux
