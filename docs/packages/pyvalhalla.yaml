@@ -12,5 +12,13 @@ versions:
   - python: 3.12-abi3:manylinux
 - version: 3.9.3
   patched: true
+  tag: pyvalhalla-v3.9.3-20270102051224
   files:
   - python: 3.12-abi3:manylinux
+    filename: pyvalhalla-3.9.3-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: cec8db1a60a2f2e0efb6ae5ecb0d3a628f551960b794b974e1452206c47fa942
+    requires-python: '>=3.9.0'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: geos, jbigkit, keyutils, libcap, libidn2, libssh, libunistring, libxcrypt,
+      zstd, lz4, pcre2, systemd, zeromq, czmq, freexl, librttopo, libspatialite
