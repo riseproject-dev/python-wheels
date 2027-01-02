@@ -77,6 +77,9 @@ jobs:
         PATH="$PATH:$HOME/.cargo/bin"
         MATURIN_PEP517_ARGS="--features abi3"
       cibw-test-requires: "pytest"
+      # _build-cibuildwheel.yml checks upstream out into polyglot-sql-chio/
+      # and prefixes relative test sources with it, so they land under
+      # polyglot-sql-chio/ in the test working directory.
       cibw-test-sources: "crates/polyglot-sql-python/tests crates/polyglot-sql-python/pyproject.toml"
       # test_duckdb_datafusion_execution.py self-skips without the
       # optional duckdb/datafusion engines installed; test_compat.py
@@ -87,7 +90,7 @@ jobs:
       cibw-test-command: >
         python -c "import polyglot_sql._polyglot_sql as m; assert m.__file__.endswith('.so'), m.__file__"
         && python -c "import polyglot_sql; assert polyglot_sql.parse_one('SELECT 1', dialect='postgres')"
-        && cd crates/polyglot-sql-python
+        && cd polyglot-sql-chio/crates/polyglot-sql-python
         && python -m pytest -v tests
 
   publish:
