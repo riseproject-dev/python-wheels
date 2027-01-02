@@ -208,6 +208,11 @@ versions:
   - python: 3.14t:musllinux
 - version: 3.10.9
   tag: matplotlib-v3.10.9-20260902125649
+  comment: We patch matplotlib to increase threading and PostScript font test timeouts
+    in places where the native RISC-V runners seem to have issues, and backport a
+    fix from upstream for a timezone test that fails with the 2026 tzdata update
+    for British Columbia.
+  patched: true
   files:
   - python: 3.11:manylinux
     filename: matplotlib-3.10.9-cp311-cp311-manylinux_2_39_riscv64.whl

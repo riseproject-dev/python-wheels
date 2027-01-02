@@ -1,0 +1,44 @@
+From 05bd36e150a96dfbc0b04e5b5bb6b151303a826d Mon Sep 17 00:00:00 2001
+From: Kyle Sunden <git@ksunden.space>
+Date: Fri, 29 May 2026 15:37:59 -0500
+Subject: [PATCH] Update timezone test to only use past dates
+
+So British Columbia passed a law and our tests broke. BC no longer is going to observe DST, and so our test which used the 'Canada/Pacific' tz and tested dates going out ~200 years broke due to an [update](https://lists.iana.org/hyperkitty/list/tz-announce@iana.org/message/VX2Z3CBO6KHTYZNBBKFFWM7ZCI6TVCXP/) of the IANA Timezone database became off by an hour for future dates.
+
+This updates the test to only use past dates, spanning only 20 years instead of 200, but still tests that the tick no longer is the original date, as is expected.
+
+Upstream-Status: Backport [https://github.com/matplotlib/matplotlib/pull/31780]
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ lib/matplotlib/tests/test_dates.py | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/lib/matplotlib/tests/test_dates.py b/lib/matplotlib/tests/test_dates.py
+index 73f10cec5..a3408d7f3 100644
+--- a/lib/matplotlib/tests/test_dates.py
++++ b/lib/matplotlib/tests/test_dates.py
+@@ -890,13 +890,13 @@ def test_auto_date_locator_intmult_tz():
+         locator.axis.set_view_interval(*mdates.date2num([date1, date2]))
+         return locator
+ 
+-    results = ([datetime.timedelta(weeks=52*200),
+-                ['1980-01-01 00:00:00-08:00', '2000-01-01 00:00:00-08:00',
+-                 '2020-01-01 00:00:00-08:00', '2040-01-01 00:00:00-08:00',
+-                 '2060-01-01 00:00:00-08:00', '2080-01-01 00:00:00-08:00',
+-                 '2100-01-01 00:00:00-08:00', '2120-01-01 00:00:00-08:00',
+-                 '2140-01-01 00:00:00-08:00', '2160-01-01 00:00:00-08:00',
+-                 '2180-01-01 00:00:00-08:00', '2200-01-01 00:00:00-08:00']
++    results = ([datetime.timedelta(weeks=52*20),
++                ['1996-01-01 00:00:00-08:00', '1998-01-01 00:00:00-08:00',
++                 '2000-01-01 00:00:00-08:00', '2002-01-01 00:00:00-08:00',
++                 '2004-01-01 00:00:00-08:00', '2006-01-01 00:00:00-08:00',
++                 '2008-01-01 00:00:00-08:00', '2010-01-01 00:00:00-08:00',
++                 '2012-01-01 00:00:00-08:00', '2014-01-01 00:00:00-08:00',
++                 '2016-01-01 00:00:00-08:00']
+                 ],
+                [datetime.timedelta(weeks=52),
+                 ['1997-01-01 00:00:00-08:00', '1997-02-01 00:00:00-08:00',
+-- 
+2.56.1
+

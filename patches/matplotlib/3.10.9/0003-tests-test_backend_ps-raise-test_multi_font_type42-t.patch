@@ -1,0 +1,34 @@
+From c84c4c62259c0b23d644ab96967705524d9af6f9 Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 04:05:07 +0000
+Subject: [PATCH] tests: test_backend_ps: raise test_multi_font_type42 timeout
+
+The type 42 embedding of this release computes the font bounding box by
+drawing every glyph of WenQuanYi Zen Hei through fontTools. It is the
+slowest test of the suite on x86_64 (23 s), and on the native riscv64
+runners it ran into the 300 s --timeout of the test job. Give this one
+test 1200 s; every other test keeps the global timeout.
+
+Upstream-Status: Inappropriate [native runner specific]
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ lib/matplotlib/tests/test_backend_ps.py | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/lib/matplotlib/tests/test_backend_ps.py b/lib/matplotlib/tests/test_backend_ps.py
+index cc9687958..25c301d09 100644
+--- a/lib/matplotlib/tests/test_backend_ps.py
++++ b/lib/matplotlib/tests/test_backend_ps.py
+@@ -331,6 +331,7 @@ def test_multi_font_type3():
+     fig.text(0.15, 0.475, "There are 几个汉字 in between!")
+ 
+ 
++@pytest.mark.timeout(1200)
+ @image_comparison(["multi_font_type42.eps"], tol=1.6)
+ def test_multi_font_type42():
+     fp = fm.FontProperties(family=["WenQuanYi Zen Hei"])
+-- 
+2.56.1
+

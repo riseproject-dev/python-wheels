@@ -301,10 +301,11 @@ jobs:
             # Releases before 3.11 declare no dependency groups; this is the
             # list their tests.yml installs, with the setuptools_scm bound of
             # their build requirements. pytest 9.1 rejects the class scoped
-            # fixtures of these releases (matplotlib#31897).
+            # fixtures of these releases (matplotlib#31897), and their date
+            # code trips the generic timedelta deprecation of numpy 2.5.
             uv pip install --upgrade --only-binary :all: \
               'contourpy>=1.0.1' cycler fonttools kiwisolver importlib_resources \
-              numpy packaging pillow 'pyparsing!=3.1.0' python-dateutil \
+              'numpy<2.5' packaging pillow 'pyparsing!=3.1.0' python-dateutil \
               'setuptools_scm>=7,<10' 'meson-python>=0.13.1,<0.17.0' \
               'pybind11>=2.13.2,!=2.13.3' \
               -r requirements/testing/all.txt 'pytest<9.1'
