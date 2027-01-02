@@ -3,6 +3,13 @@ source-code: https://github.com/mortencombat/stretchable
 license: MIT
 versions:
 - version: 1.1.8
+  tag: stretchable-v1.1.8-20270102074743
   files:
   - python: 3.11-abi3:manylinux
+    filename: stretchable-1.1.8-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0e770df174fb36f41b77ac39cf1496e07ef018c260f5cc4cfdee913fd0f0dc79
+    requires-python: '>=3.8'
   - python: 3.11-abi3:musllinux
+    filename: stretchable-1.1.8-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 4c2fcb498ab5b95e7e2325e74120872547ef2fdb8665eaa9094508be6b9d4146
+    requires-python: '>=3.8'
