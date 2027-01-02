@@ -1,3 +1,21 @@
 status: backfilling
-run: 53243515060
-worker: 53252511432
+run: null
+notes: |
+  Run 53243515060 (attempt 1): all six build jobs failed in
+  "Prepare for cibuildwheel" after about 1 minute, e.g. job 164884112015
+  (cp312-abi3-manylinux). The pre-build step pins the cuda extra to
+  shap-cuda==<version> and checks the pin with grep. The cuda extra first
+  appears in 0.54, so v0.53.0's pyproject.toml has no such line and grep
+  exits 1. Apart from that extra (and uv workspace settings), v0.53.0's
+  pyproject.toml matches v0.54.1's, which built green.
+  Fix (local commit "shap: fix build", the first for this problem): the
+  pin and its check now run only when pyproject.toml mentions shap-cuda.
+  Checked in porting image
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  (linux/riscv64, QEMU): the old step exits 1 on v0.53.0; the new step
+  passes on v0.53.0, v0.54.1 and v0.55.0, and the last two keep the pin.
+  pip wheel of v0.53.0 on CPython 3.12 built a cp312-abi3 wheel with
+  _cext.abi3.so and _cutils.abi3.so in 5m43s. cibuildwheel, tests and the
+  free-threaded and musllinux targets were not run locally.
+  Next: the orchestrator rebuilds 0.53.0 on main. If it fails, read the
+  failing step; this pre-build problem should be gone.
