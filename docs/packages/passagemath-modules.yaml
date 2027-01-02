@@ -51,17 +51,51 @@ versions:
   - python: 3.14t:manylinux
   - python: 3.14t:musllinux
 - version: 10.8.16
+  tag: passagemath-modules-v10.8.16-20270102095222
   files:
   - python: 3.11:manylinux
+    filename: passagemath_modules-10.8.16-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 345db66416a331fa591e2571964a3b5543780f2042e79ab22858e16ecfe7d477
+    requires-python: <3.15,>=3.11
   - python: 3.11:musllinux
+    filename: passagemath_modules-10.8.16-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 613ec49be412857ce9cb28f1578db624e33a95fd443990da22ed01a99816fdf0
+    requires-python: <3.15,>=3.11
   - python: 3.12:manylinux
+    filename: passagemath_modules-10.8.16-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d81e5c9fd52e5b9cebd8a1da154c2f859a46c16836fea01057777262b171a359
+    requires-python: <3.15,>=3.11
   - python: 3.12:musllinux
+    filename: passagemath_modules-10.8.16-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: d66125e74b6fd348333b2a497545902610a630ebb00c69a8ff7511dcf2845872
+    requires-python: <3.15,>=3.11
   - python: 3.13:manylinux
+    filename: passagemath_modules-10.8.16-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b524f745c94a546b65bc4adfbb0bcac13cedf7724f120bbb7ee5b7428dfbb788
+    requires-python: <3.15,>=3.11
   - python: 3.13:musllinux
+    filename: passagemath_modules-10.8.16-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 7315fafb771bb30d1ab58781ae45344c3189956c7310d685f9b4c7ac04f87654
+    requires-python: <3.15,>=3.11
   - python: 3.14:manylinux
+    filename: passagemath_modules-10.8.16-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: bfeb6820429712b69527157d417bf8f1de83b2bf33f1b12456bd1559001bacfe
+    requires-python: <3.15,>=3.11
   - python: 3.14:musllinux
+    filename: passagemath_modules-10.8.16-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 19e8fda7571e95d23111b02a359e3e9c233a85734aebb868db7b4b6ce3dfc82a
+    requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
+    filename: passagemath_modules-10.8.16-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5389e14ff1a17a01dc6f08cf91d7d35de86bbf029055c0042a5ba70dfbe75648
+    requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
+    filename: passagemath_modules-10.8.16-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: e030475fc21fbdd849c926dbc6917bf6c4207520e1dadbd7f2f72c384cabc8d5
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc, gmp, mpfr, mpc and gsl
 - version: 10.8.17
   tag: passagemath-modules-v10.8.17-20261228224328
   files:
