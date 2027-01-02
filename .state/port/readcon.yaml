@@ -1,5 +1,6 @@
 status: porting
 version: 0.29.0
+worker: 53233190737
 notes: |
   Genuine gap. readcon 0.29.0 (PyPI latest, 2027-01-01) ships cp310-cp315/cp314t/cp315t
   manylinux2014 x86_64+aarch64 wheels, macOS and Windows, no musllinux and no riscv64;
