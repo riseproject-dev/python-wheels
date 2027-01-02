@@ -1,0 +1,257 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# ddtrace-native's repository (github.com/DataDog/datadog-apm-python) is private,
+# so the PyPI sdist is the only public source and is what gets built. Its
+# native/ crate and profiler are dd-trace-py's, built the way build-ddtrace.yml
+# builds them.
+name: Build ddtrace-native wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/ddtrace-native.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ddtrace-native.yml'
+      - 'docs/packages/ddtrace-native.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: ddtrace-native
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build ddtrace-native ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: ddtrace-native
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 600
+      pre-build: |-
+        mkdir -p tests
+        cat > tests/test_smoke.py <<'PYTEST'
+        """Smoke tests for the riscv64 ddtrace-native wheel.
+
+        Upstream publishes no test suite, so these load every compiled extension of
+        the wheel and drive each one through its own API.
+        """
+
+        import gc
+        import importlib
+        import platform
+        import threading
+
+        import pytest
+
+        EXTENSIONS = [
+            "_ddtrace_native._native",
+            "_ddtrace_native._msgpack",
+            "_ddtrace_native._threads",
+            "_ddtrace_native.profiling.collector._memalloc",
+            "_ddtrace_native.profiling.ddup._ddup",
+            "_ddtrace_native.profiling.stack._stack",
+            "_ddtrace_native.profiling.gc_pause._gc_pause",
+            "_ddtrace_native.profiling.gc_monitor._gc_monitor",
+        ]
+
+        LIBDATADOG_ARCH = platform.machine() in ("x86_64", "aarch64")
+
+
+        @pytest.mark.parametrize("name", EXTENSIONS)
+        def test_extension_is_compiled(name):
+            module = importlib.import_module(name)
+            assert module.__file__.endswith(".so"), module.__file__
+
+
+        @pytest.mark.parametrize("name", ["ddup", "stack", "gc_pause", "gc_monitor"])
+        def test_profiling_extension_is_available(name):
+            package = importlib.import_module(f"_ddtrace_native.profiling.{name}")
+            assert package.is_available, package.failure_msg
+
+
+        def test_package_reexports_native():
+            import _ddtrace_native
+
+            assert _ddtrace_native.HTTPClient is importlib.import_module("_ddtrace_native._native").HTTPClient
+
+
+        def test_ddsketch():
+            from _ddtrace_native._native import DDSketch
+
+            sketch = DDSketch()
+            for value in range(1, 101):
+                sketch.add(float(value))
+            assert sketch.count == 100
+            assert len(sketch.to_proto()) > 0
+
+
+        def test_msgpack_encoding():
+            from _ddtrace_native._msgpack import Packer, packb
+
+            assert packb({"a": 1, "b": [1, 2]}) == b"\x82\xa1a\x01\xa1b\x92\x01\x02"
+            assert packb(-1) == b"\xff"
+            assert packb(2**32) == b"\xcf\x00\x00\x00\x01\x00\x00\x00\x00"
+            assert packb(1.5) == b"\xcb\x3f\xf8\x00\x00\x00\x00\x00\x00"
+            packer = Packer()
+            assert packer.pack("riscv64") == b"\xa7riscv64"
+
+
+        def test_periodic_thread_runs_and_stops():
+            from _ddtrace_native._threads import PERIODIC_STOP, PeriodicThread
+
+            calls = []
+            done = threading.Event()
+
+            def target():
+                calls.append(1)
+                if len(calls) == 3:
+                    done.set()
+                    return PERIODIC_STOP
+
+            thread = PeriodicThread(0.01, target, name="riscv64-smoke", no_wait_at_start=True)
+            thread.start()
+            assert done.wait(60)
+            thread.join(60)
+            assert len(calls) == 3
+
+
+        def test_memalloc_tracks_allocations():
+            from _ddtrace_native.profiling.collector import _memalloc
+
+            assert _memalloc.start(32, 1024, False)
+            try:
+                assert _memalloc.is_started()
+                blobs = [bytearray(4096) for _ in range(256)]
+                _memalloc.heap()
+                del blobs
+            finally:
+                _memalloc.stop()
+            assert not _memalloc.is_started()
+
+
+        def test_gc_pause_records_collections():
+            from _ddtrace_native.profiling.gc_pause import _gc_pause
+
+            _gc_pause.start(0)
+            try:
+                for _ in range(3):
+                    gc.collect()
+                window = _gc_pause.drain()
+            finally:
+                _gc_pause.stop()
+            assert sum(window.pause_count) + len(window.events) >= 3
+
+
+        def test_libdatadog_arch_specific_features():
+            from _ddtrace_native import _native
+
+            assert hasattr(_native, "crashtracker_init") == LIBDATADOG_ARCH
+            assert hasattr(_native, "sync_otel_thread_context") == LIBDATADOG_ARCH
+        PYTEST
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin"
+      # pyproject.toml pins cmake<3.28, and the only riscv64 wheel below that
+      # (RISE's cmake 3.27.7) is linked against glibc, so the build tools are
+      # preinstalled, with a cmake that has manylinux and musllinux wheels.
+      cibw-before-build: pip install "setuptools>=61" "setuptools-rust<2" "cython>=3,<4" "cmake>=4.1" "patchelf>=0.17.0.0"
+      cibw-build-frontend: "pip; args: --no-build-isolation"
+      cibw-test-requires: pytest
+      cibw-test-sources: tests
+      cibw-test-command: python -m pytest -v ddtrace-native/tests
+      post-build: |-
+        python3 - <<'PY'
+        import glob
+        import zipfile
+
+        wheels = glob.glob("../wheelhouse/*.whl")
+        assert len(wheels) == 1, wheels
+        name = wheels[0].rsplit("/", 1)[-1]
+        tag = "${{ matrix.wheel-tag }}"
+        platform = "${{ matrix.platform }}"
+        assert name.startswith(f"ddtrace_native-${{ matrix.version }}-{tag}-{tag}-{platform}_"), name
+        assert name.endswith("_riscv64.whl"), name
+        libc = "musl" if platform == "musllinux" else "gnu"
+        members = zipfile.ZipFile(wheels[0]).namelist()
+        for module in (
+            "_native",
+            "_msgpack",
+            "_threads",
+            "profiling/libdd_wrapper",
+            "profiling/collector/_memalloc",
+            "profiling/ddup/_ddup",
+            "profiling/stack/_stack",
+            "profiling/gc_pause/_gc_pause",
+            "profiling/gc_monitor/_gc_monitor",
+        ):
+            prefix = f"_ddtrace_native/{module}.cpython-"
+            assert any(m.startswith(prefix) and m.endswith(f"-riscv64-linux-{libc}.so") for m in members), module
+        for notice in ("LICENSE", "LICENSE.Apache", "LICENSE.BSD3", "NOTICE"):
+            assert f"ddtrace_native-${{ matrix.version }}.dist-info/licenses/{notice}" in members, notice
+        print(name)
+        PY
+
+  gpl_sources:
+    name: Collect GPL sources for ddtrace-native ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: ddtrace-native
+      version: ${{ matrix.version }}
+      # auditwheel vendors libstdc++ and libgcc_s into the musllinux wheels.
+      packages: gcc
+
+  publish:
+    name: Publish ddtrace-native ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: ddtrace-native
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: ddtrace-native-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc

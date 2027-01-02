@@ -1,0 +1,118 @@
+From 37071a63c73c4113efc09b639f2ec0b5324e63b2 Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 18:38:57 +0000
+Subject: [PATCH 1/3] native: build the OTel thread context only where
+ libdatadog supports it
+
+libdatadog's libdd-otel-thread-ctx exposes a thread-local pointer through
+the TLSDESC dialect, and its build script hard-fails on any Linux
+architecture other than x86_64/aarch64:
+
+    panic!("Unsupported architecture `{}` for otel-thread-ctx on Linux.
+            Only x86_64 and aarch64 are currently supported.")
+
+native/Cargo.toml declares it, and the otel-thread-ctx feature of
+libdd-library-config, under `cfg(target_os = "linux")`, so the whole
+_native crate fails to build on riscv64. Narrow every `target_os =
+"linux"` gate around the feature (the dependency block, the module, its
+registration, the ThreadLocalMetadata field and the lld/version-script
+link setup in build.rs) to the two architectures libdatadog supports.
+On other architectures `_native` has no sync_otel_thread_context, as on
+macOS, and build.rs declares its own rerun-if-changed: without one, cargo
+reruns the script on any change in the package, including the target
+directory inside native/, and setuptools-rust's second cargo call
+rebuilds the whole crate with fat LTO.
+
+The same change is carried for dd-trace-py's src/native, which this
+crate is copied from (patches/ddtrace/).
+
+Upstream-Status: To upstream [blocked on riscv64 TLSDESC support in libdatadog's libdd-otel-thread-ctx]
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ native/Cargo.toml        |  2 +-
+ native/build.rs          | 12 +++++++++++-
+ native/lib.rs            |  4 ++--
+ native/library_config.rs |  4 ++--
+ 4 files changed, 16 insertions(+), 6 deletions(-)
+
+diff --git a/native/Cargo.toml b/native/Cargo.toml
+index c8ec56b..4801690 100644
+--- a/native/Cargo.toml
++++ b/native/Cargo.toml
+@@ -79,7 +79,7 @@ tracing = { version = "0.1", default-features = false }
+ zip = { version = "4.6", default-features = false, features = ["deflate", "bzip2"] }
+ pyo3-ffi = { version = "0.30", optional = true }
+ 
+-[target.'cfg(target_os = "linux")'.dependencies]
++[target.'cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")))'.dependencies]
+ libdd-library-config = { git = "https://github.com/DataDog/libdatadog", rev = "v52.0.0", features = ["otel-thread-ctx"]}
+ libdd-otel-thread-ctx = { git = "https://github.com/DataDog/libdatadog", rev = "v52.0.0", features = ["thread-exit-autoclean"] }
+ 
+diff --git a/native/build.rs b/native/build.rs
+index 7aea389..a2c9d4e 100644
+--- a/native/build.rs
++++ b/native/build.rs
+@@ -64,7 +64,17 @@ fn main() {
+         pyo3_build_config::add_extension_module_link_args();
+     }
+ 
+-    if env::var("CARGO_CFG_TARGET_OS").ok().as_deref() == Some("linux") {
++    if env::var("CARGO_CFG_TARGET_OS").ok().as_deref() == Some("linux")
++        && matches!(
++            env::var("CARGO_CFG_TARGET_ARCH").ok().as_deref(),
++            Some("x86_64") | Some("aarch64")
++        )
++    {
+         configure_otel_thread_context_export();
++    } else {
++        // Without a rerun-if directive, cargo reruns this script whenever a file
++        // of the package changes, the per-Python target directory included, so
++        // every later cargo call would rebuild the whole crate.
++        println!("cargo:rerun-if-changed=build.rs");
+     }
+ }
+diff --git a/native/lib.rs b/native/lib.rs
+index 94543bc..e421a80 100644
+--- a/native/lib.rs
++++ b/native/lib.rs
+@@ -21,7 +21,7 @@ mod ffe;
+ mod http_client;
+ mod library_config;
+ mod log;
+-#[cfg(target_os = "linux")]
++#[cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")))]
+ mod otel_thread_ctx;
+ mod packages;
+ mod process_metrics;
+@@ -72,7 +72,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
+     m.add_class::<library_config::PyAnonymousFileHandle>()?;
+     m.add_wrapped(wrap_pyfunction!(library_config::store_metadata))?;
+ 
+-    #[cfg(target_os = "linux")]
++    #[cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")))]
+     {
+         m.add_wrapped(wrap_pyfunction!(otel_thread_ctx::sync_otel_thread_context))?;
+     }
+diff --git a/native/library_config.rs b/native/library_config.rs
+index 96cd3ae..07019e9 100644
+--- a/native/library_config.rs
++++ b/native/library_config.rs
+@@ -1,4 +1,4 @@
+-#[cfg(target_os = "linux")]
++#[cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")))]
+ use libdd_library_config::tracer_metadata::ThreadLocalMetadata;
+ use libdd_library_config::{
+     tracer_metadata::{store_tracer_metadata, AnonymousFileHandle, TracerMetadata},
+@@ -132,7 +132,7 @@ pub fn store_metadata(data: &PyTracerMetadata) -> PyResult<PyAnonymousFileHandle
+         service_version: data.service_version.clone(),
+         process_tags: data.process_tags.clone(),
+         container_id: data.container_id.clone(),
+-        #[cfg(target_os = "linux")]
++        #[cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")))]
+         threadlocal_metadata: Some(ThreadLocalMetadata {
+             attribute_keys: vec![],
+             schema_version: None,
+-- 
+2.56.1
+
