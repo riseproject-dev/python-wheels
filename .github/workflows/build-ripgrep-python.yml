@@ -1,0 +1,107 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` job of
+# https://github.com/LinXueyuanStdio/ripgrep-python/blob/8c015dff46321fd09436fd8479215c5b4d0cd19c/.github/workflows/publish.yml
+# and the `test-local` target of its Makefile. Upstream pushed no tag for 0.1.0:
+# 8c015dff is the commit whose tree matches the PyPI sdist file for file.
+name: Build ripgrep-python wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/ripgrep-python.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ripgrep-python.yml'
+      - 'docs/packages/ripgrep-python.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: ripgrep-python
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build ripgrep-python ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: ripgrep-python
+      version: ${{ matrix.version }}
+      repository: LinXueyuanStdio/ripgrep-python
+      ref: 8c015dff46321fd09436fd8479215c5b4d0cd19c
+      patches: true
+      patches-required: true
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        MATURIN_PEP517_ARGS="--locked"
+      cibw-test-requires: "pytest"
+      cibw-test-sources: "tests"
+      # test_basic.py targets a RipGrep class that 0.1.0 no longer has and fails on every
+      # architecture; upstream's CI stopped running it in 3c58f1de.
+      cibw-test-command: >
+        python -c "import pyripgrep.pyripgrep as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        python -m pytest -v ripgrep-python/tests --ignore=ripgrep-python/tests/test_basic.py
+      post-build: |-
+        python3 - "$GITHUB_WORKSPACE"/wheelhouse/*.whl <<'PY'
+        import os, sys, zipfile
+        assert len(sys.argv) == 2, sys.argv
+        whl = sys.argv[1]
+        name = os.path.basename(whl)
+        prefix = "ripgrep_python-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_"
+        assert name.startswith(prefix) and name.endswith("_riscv64.whl"), name
+        names = zipfile.ZipFile(whl).namelist()
+        sos = [n for n in names if n.endswith(".so")]
+        assert sos == ["pyripgrep/pyripgrep.abi3.so"], names
+        licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+        assert licences == {"LICENSE"}, licences
+        print(name, "ok")
+        PY
+
+  publish:
+    name: Publish ripgrep-python ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: ripgrep-python
+      version: ${{ matrix.version }}
